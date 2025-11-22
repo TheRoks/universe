@@ -1,0 +1,53 @@
+import { useRef, useMemo, useEffect } from 'react';
+import { useFrame } from '@react-three/fiber';
+import type { ThreeEvent } from '@react-three/fiber';
+import { Mesh, SphereGeometry } from 'three';
+import { useTexture } from '@react-three/drei';
+import { Body } from 'astronomy-engine';
+import { useTime } from '../../hooks/useTime';
+import { getMoonPosition } from '../../utils/astronomy';
+import type { MoonData } from '../../data/bodies';
+
+interface MoonProps {
+  data: MoonData;
+  parentBody: Body;
+}
+
+export const Moon = ({ data, parentBody }: MoonProps) => {
+  const meshRef = useRef<Mesh>(null);
+  const { timeRef, isTrueScale, setFocusedBody } = useTime();
+  const texture = useTexture(data.textureUrl);
+
+  useFrame(() => {
+    if (meshRef.current) {
+      const [x, y, z] = getMoonPosition(parentBody, data, timeRef.current);
+      meshRef.current.position.set(x, y, z);
+    }
+  });
+
+  // Visual scale adjustment
+  const trueScaleSize = (data.radius / 149600000) * 20;
+  const visualScaleSize = data.radius * 0.00002;
+  const size = isTrueScale ? trueScaleSize : visualScaleSize;
+
+  // Memoize geometry to prevent recreation on every render
+  const geometry = useMemo(() => new SphereGeometry(size, 32, 32), [size]);
+
+  // Dispose geometry when it changes
+  useEffect(() => {
+    return () => {
+      geometry.dispose();
+    };
+  }, [geometry]);
+
+  const handleMoonClick = (e: ThreeEvent<MouseEvent>) => {
+    e.stopPropagation();
+    setFocusedBody(data.id);
+  };
+
+  return (
+    <mesh ref={meshRef} castShadow receiveShadow onClick={handleMoonClick} geometry={geometry}>
+      <meshStandardMaterial map={texture} color={data.color} />
+    </mesh>
+  );
+};

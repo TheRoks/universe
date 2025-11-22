@@ -1,0 +1,75 @@
+import { useRef, useMemo, useEffect } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { useTexture } from '@react-three/drei';
+import { SphereGeometry } from 'three';
+import * as THREE from 'three';
+import { useTime } from '../../hooks/useTime';
+
+interface SunProps {
+  meshRef?: React.Ref<THREE.Mesh>;
+}
+
+export const Sun = ({ meshRef }: SunProps) => {
+  const internalRef = useRef<THREE.Mesh>(null);
+  // We need to handle both callback refs and object refs if we want to support both
+  // But for now, we can just use the passed ref if it exists, or internal
+  // However, merging refs is cleaner.
+
+  // Simple approach: Use internal ref for the mesh, and sync to external ref
+  useEffect(() => {
+    if (!meshRef) return;
+
+    if (typeof meshRef === 'function') {
+      meshRef(internalRef.current);
+    } else {
+      // We are syncing refs
+      // eslint-disable-next-line react-hooks/immutability
+      meshRef.current = internalRef.current;
+    }
+  }, [meshRef]);
+
+  const ref = internalRef;
+  const { isTrueScale, setFocusedBody } = useTime();
+  const texture = useTexture('https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/sunmap.jpg');
+
+  useFrame(() => {
+    if (ref.current) {
+      ref.current.rotation.y += 0.001;
+    }
+  });
+
+  // Sun radius ~696,340 km
+  const trueScaleSize = (696340 / 149600000) * 20;
+  const visualScaleSize = 2;
+  const size = isTrueScale ? trueScaleSize : visualScaleSize;
+
+  // Memoize geometry to prevent recreation on every render
+  const geometry = useMemo(() => new SphereGeometry(size, 64, 64), [size]);
+
+  // Dispose geometry when it changes
+  useEffect(() => {
+    return () => {
+      geometry.dispose();
+    };
+  }, [geometry]);
+
+  return (
+    <group>
+      <mesh
+        ref={ref}
+        onClick={(e) => { e.stopPropagation(); setFocusedBody('sun'); }}
+        castShadow={false}
+        receiveShadow={false}
+        geometry={geometry}
+      >
+        <meshBasicMaterial
+          map={texture}
+          toneMapped={false}
+          color="#ffdd88"
+        />
+      </mesh>
+
+      <pointLight castShadow intensity={2} distance={2000} decay={0} shadow-mapSize={[2048, 2048]} shadow-bias={-0.0001} />
+    </group>
+  );
+};
