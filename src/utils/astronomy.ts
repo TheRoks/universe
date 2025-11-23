@@ -15,26 +15,17 @@ interface PositionCache {
 
 const planetCache = new Map<Body, PositionCache>();
 const moonCache = new Map<string, PositionCache>();
-const THROTTLE_MS = 33; // ~30 FPS update rate for physics
+// const THROTTLE_MS = 33; // ~30 FPS update rate for physics - REMOVED to fix jitter
 
 export const getPlanetPosition = (body: Body, date: Date): [number, number, number] => {
   const currentTime = date.getTime();
   const now = performance.now();
   const cached = planetCache.get(body);
 
-  // Return cached position if calculated recently (throttling)
-  // BUT only if the requested time is close to the cached time.
-  // If the requested time is significantly different (e.g. orbit calculation), we must recalculate.
+  // Return cached position ONLY if asking for the exact same time
   if (cached) {
     const timeDiff = Math.abs(currentTime - cached.time);
-    // If asking for the exact same time, return cached
     if (timeDiff === 0) return cached.position;
-
-    // If asking for a time close to cached (animation loop) AND we are throttled, return cached
-    // We use 1 hour (3600000ms) as the threshold for "close" - orbits step by days
-    if (timeDiff < 3600000 && (now - cached.wallTime) < THROTTLE_MS) {
-      return cached.position;
-    }
   }
 
   // Calculate new position
@@ -57,9 +48,10 @@ export const getMoonPosition = (parentBody: Body, moonData: MoonData, date: Date
   const now = performance.now();
   const cached = moonCache.get(cacheKey);
 
-  // Return cached position if calculated recently (throttling)
-  if (cached && (now - cached.wallTime) < THROTTLE_MS) {
-    return cached.position;
+  // Return cached position ONLY if asking for the exact same time
+  if (cached) {
+    const timeDiff = Math.abs(currentTime - cached.time);
+    if (timeDiff === 0) return cached.position;
   }
 
   // Calculate new position

@@ -16,6 +16,7 @@ interface TimeContextType {
   setShowLabels: (show: boolean) => void;
   isTouring: boolean;
   setIsTouring: (isTouring: boolean) => void;
+  advanceTime: (delta: number) => void;
 }
 
 const TimeContext = createContext<TimeContextType | undefined>(undefined);
@@ -30,29 +31,29 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [showLabels, setShowLabels] = useState(true);
   const [isTouring, setIsTouring] = useState(false);
 
+  const speedRef = useRef(speed);
+  const targetSpeedRef = useRef(speed);
+
   useEffect(() => {
-    let animationFrame: number;
-    let lastTimestamp: number;
+    targetSpeedRef.current = speed;
+  }, [speed]);
 
-    const loop = (timestamp: number) => {
-      if (!lastTimestamp) lastTimestamp = timestamp;
-      const delta = (timestamp - lastTimestamp) / 1000; // seconds
-      lastTimestamp = timestamp;
+  // We no longer run the loop here. Instead, we expose a function to advance time
+  // which will be called by the TimeUpdater component inside the Canvas.
+  // This ensures time updates are synchronized with the render loop.
 
-      if (isPlaying) {
-        // Update the ref directly without triggering a re-render
-        if (timeRef.current) {
-          const daysToAdd = speed * delta;
-          const newTime = timeRef.current.getTime() + daysToAdd * 24 * 60 * 60 * 1000;
-          timeRef.current.setTime(newTime);
-        }
-      }
-      animationFrame = requestAnimationFrame(loop);
-    };
+  const advanceTime = (delta: number) => {
+    if (isPlaying && timeRef.current) {
+      // Smoothly interpolate speed
+      // Lerp factor: higher = faster transition
+      const damping = 2.0;
+      speedRef.current += (targetSpeedRef.current - speedRef.current) * Math.min(1, delta * damping);
 
-    animationFrame = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(animationFrame);
-  }, [isPlaying, speed]);
+      const daysToAdd = speedRef.current * delta;
+      const newTime = timeRef.current.getTime() + daysToAdd * 24 * 60 * 60 * 1000;
+      timeRef.current.setTime(newTime);
+    }
+  };
 
   return (
     <TimeContext.Provider value={{
@@ -67,6 +68,7 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setShowLabels,
       isTouring,
       setIsTouring,
+      advanceTime,
     }}>
       {children}
     </TimeContext.Provider>

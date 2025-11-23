@@ -36,8 +36,6 @@ export const Orbit = ({ body, color = '#6699cc' }: { body: Body; color?: string 
       lineWidth={1}         // Thinner for subtlety
       transparent
       opacity={0.35}        // More subtle opacity
-      depthTest={false}     // Ensure visibility against background
-      renderOrder={1}       // Render after background
     />
   );
 };

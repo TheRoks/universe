@@ -69,9 +69,6 @@ export const InfoPanel = () => {
         <h1 style={{ margin: '0 0 10px 0', fontSize: isMobile ? '1.2em' : '1.5em', background: 'linear-gradient(45deg, #ff00cc, #3333ff)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
           Solar System 3D
         </h1>
-        <p style={{ margin: '0 0 10px 0', fontSize: isMobile ? '0.8em' : '0.9em', color: '#ccc' }}>
-          A realistic visualization of planetary orbits using <strong>astronomy-engine</strong>.
-        </p>
         <ul style={{ margin: 0, paddingLeft: '20px', fontSize: isMobile ? '0.75em' : '0.85em', color: '#aaa' }}>
           <li><strong>Click</strong> on any planet to see details</li>
           <li><strong>Drag</strong> to rotate view</li>
