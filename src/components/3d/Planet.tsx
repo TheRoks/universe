@@ -143,11 +143,23 @@ const PlanetMesh = ({ data, size }: { data: PlanetData; size: number }) => {
   // eslint-disable-next-line react-hooks/rules-of-hooks
   const cloudMap = data.cloudMapUrl ? useTexture(data.cloudMapUrl) : undefined;
 
+  const planetRef = useRef<Mesh>(null);
   const cloudsRef = useRef<Mesh>(null);
 
-  useFrame(() => {
+  // Calculate rotation speed based on rotation period
+  // rotationPeriod is in hours, we want radians per frame (at 60fps)
+  // Add time acceleration factor to make rotation visible (3600x = 1 hour per second)
+  const TIME_ACCELERATION = 3600; // Speed up time by 3600x
+  const baseRotationSpeed = (2 * Math.PI) / (Math.abs(data.rotationPeriod) * 3600); // radians per second
+  const rotationSpeed = baseRotationSpeed * TIME_ACCELERATION * (data.rotationPeriod < 0 ? -1 : 1);
+
+  useFrame((_state, delta) => {
+    if (planetRef.current) {
+      planetRef.current.rotation.y += rotationSpeed * delta;
+    }
     if (cloudsRef.current) {
-      cloudsRef.current.rotation.y += 0.0005;
+      // Clouds rotate slightly faster than the surface (only 5% faster to see planet texture)
+      cloudsRef.current.rotation.y += rotationSpeed * delta * 1.05;
     }
   });
 
@@ -163,7 +175,7 @@ const PlanetMesh = ({ data, size }: { data: PlanetData; size: number }) => {
 
   return (
     <>
-      <mesh castShadow receiveShadow geometry={planetGeometry}>
+      <mesh ref={planetRef} castShadow receiveShadow geometry={planetGeometry}>
         <meshStandardMaterial
           map={texture}
           bumpMap={bumpMap}
@@ -178,7 +190,7 @@ const PlanetMesh = ({ data, size }: { data: PlanetData; size: number }) => {
           <meshStandardMaterial
             map={cloudMap}
             transparent
-            opacity={0.8}
+            opacity={0.4}
             depthWrite={false}
             side={2}
           />
