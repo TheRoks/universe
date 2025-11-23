@@ -62,7 +62,10 @@ export const CameraController = ({ controlsRef }: CameraControllerProps) => {
     // 2. Calculate Ideal Camera Position (Cinematic Angle)
     // We calculate this every frame so it tracks the planet
     const fovFactor = 0.4142;
-    const distance = Math.max((viewRadius / fovFactor) * 0.5, 3);
+    // Increase distance on mobile to ensure planets fit in narrower viewport
+    const isMobile = window.innerWidth < 768;
+    const distanceMultiplier = isMobile ? 0.8 : 0.5; // Further back on mobile
+    const distance = Math.max((viewRadius / fovFactor) * distanceMultiplier, 3);
 
     // Vector from Sun to Planet (for rim lighting)
     let sunToPlanet = currentPlanetPos.clone().normalize();

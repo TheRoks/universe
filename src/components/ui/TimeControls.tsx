@@ -17,6 +17,7 @@ export const TimeControls = () => {
   const currentTime = useCurrentTime();
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const [showPresets, setShowPresets] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(!isMobile);
 
   const setCurrentTime = (date: Date) => {
     if (timeRef.current) {
@@ -40,7 +41,11 @@ export const TimeControls = () => {
   const togglePlay = () => setIsPlaying(!isPlaying);
 
   useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    const handleResize = () => {
+      const mobile = window.innerWidth < 768;
+      setIsMobile(mobile);
+      if (!mobile) setIsExpanded(true);
+    };
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
@@ -51,6 +56,31 @@ export const TimeControls = () => {
     setCurrentTime(new Date(date));
     setShowPresets(false);
   };
+
+  if (!isExpanded) {
+    return (
+      <button
+        onClick={() => setIsExpanded(true)}
+        style={{
+          position: 'absolute',
+          bottom: 20,
+          left: '50%',
+          transform: 'translateX(-50%)',
+          padding: '8px 12px',
+          background: 'rgba(0,0,0,0.7)',
+          color: 'white',
+          border: '1px solid rgba(255,255,255,0.2)',
+          borderRadius: '20px',
+          backdropFilter: 'blur(5px)',
+          zIndex: 10,
+          cursor: 'pointer',
+          fontSize: '0.9em'
+        }}
+      >
+        ⏱️ Time
+      </button>
+    );
+  }
 
   return (
     <div style={{
@@ -72,8 +102,25 @@ export const TimeControls = () => {
       zIndex: 10,
       fontSize: isMobile ? '0.85em' : '1em'
     }}>
-      <div style={{ textAlign: 'center', fontSize: '1.2em', fontWeight: 'bold' }}>
+      <div style={{ textAlign: 'center', fontSize: '1.2em', fontWeight: 'bold', position: 'relative' }}>
         {format(currentTime, 'yyyy-MM-dd HH:mm')}
+        {isMobile && (
+          <button
+            onClick={() => setIsExpanded(false)}
+            style={{
+              position: 'absolute',
+              right: 0,
+              top: '50%',
+              transform: 'translateY(-50%)',
+              background: 'none',
+              border: 'none',
+              color: '#aaa',
+              fontSize: '1em',
+              padding: '5px',
+              cursor: 'pointer'
+            }}
+          >✕</button>
+        )}
       </div>
 
       <div style={{ display: 'flex', gap: '10px', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap' }}>

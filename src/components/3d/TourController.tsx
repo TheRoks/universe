@@ -60,7 +60,7 @@ export const TourController = ({ cameraControlsRef }: TourControllerProps) => {
 
       // Adjust speed based on the planet to make it cinematic
       // Inner planets orbit fast, so we slow down time.
-      // Outer planets orbit slow, so we speed up time.
+      // Outer planets orbit slow, so we speed up time (but not too much to avoid wild moon orbits).
       let newSpeed = 1;
       switch (targetId) {
         case 'sun': newSpeed = 0.5; break;
@@ -68,10 +68,10 @@ export const TourController = ({ cameraControlsRef }: TourControllerProps) => {
         case 'venus': newSpeed = 0.8; break;
         case 'earth': newSpeed = 1; break;
         case 'mars': newSpeed = 1.5; break;
-        case 'jupiter': newSpeed = 5; break;
-        case 'saturn': newSpeed = 8; break;
-        case 'uranus': newSpeed = 15; break;
-        case 'neptune': newSpeed = 20; break;
+        case 'jupiter': newSpeed = 2; break;
+        case 'saturn': newSpeed = 3; break;
+        case 'uranus': newSpeed = 4; break;
+        case 'neptune': newSpeed = 5; break;
         default: newSpeed = 1;
       }
       setSpeed(newSpeed);

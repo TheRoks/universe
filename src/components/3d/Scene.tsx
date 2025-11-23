@@ -14,6 +14,13 @@ import * as THREE from 'three';
 export const Scene = () => {
   const cameraControlsRef = useRef<CameraControls>(null);
   const [sun, setSun] = useState<THREE.Mesh | null>(null);
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   // Enable dolly to cursor
   useEffect(() => {
@@ -47,22 +54,22 @@ export const Scene = () => {
         {/* Enhanced Bloom for stars and bright objects */}
         {/* Lower threshold to make planets glow slightly, high intensity for impact */}
         <Bloom
-          intensity={1.5}
-          luminanceThreshold={0.2} // Lower threshold to catch planets
+          intensity={isMobile ? 0.5 : 1.5}
+          luminanceThreshold={0.2}
           luminanceSmoothing={0.9}
-          kernelSize={KernelSize.LARGE}
-          mipmapBlur
+          kernelSize={isMobile ? KernelSize.SMALL : KernelSize.LARGE}
+          mipmapBlur={!isMobile}
         />
 
         <Vignette
-          offset={0.3} // offset from center
-          darkness={0.6} // darkness of the vignette
-          eskil={false} // use eskil's vignette technique
+          offset={0.3}
+          darkness={0.6}
+          eskil={false}
           blendFunction={BlendFunction.NORMAL}
         />
 
-        {/* GodRays requires a valid sun mesh. We cast null to any to satisfy strict EffectComposer types. */}
-        {sun ? (
+        {/* GodRays - Disable on mobile for performance */}
+        {sun && !isMobile ? (
           <GodRays
             sun={sun}
             blendFunction={BlendFunction.SCREEN}

@@ -7,10 +7,14 @@ export const InfoPanel = () => {
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const [isTablet, setIsTablet] = useState(window.innerWidth >= 768 && window.innerWidth < 1024);
 
+  const [isExpanded, setIsExpanded] = useState(!isMobile);
+
   useEffect(() => {
     const handleResize = () => {
-      setIsMobile(window.innerWidth < 768);
+      const mobile = window.innerWidth < 768;
+      setIsMobile(mobile);
       setIsTablet(window.innerWidth >= 768 && window.innerWidth < 1024);
+      if (!mobile) setIsExpanded(true); // Auto-expand on desktop
     };
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
@@ -53,8 +57,55 @@ export const InfoPanel = () => {
 
   const responsiveStyles = getResponsiveStyles();
 
+  // Minimized State
+  if (!isExpanded && bodyData) {
+    return (
+      <button
+        onClick={() => setIsExpanded(true)}
+        style={{
+          position: 'absolute',
+          top: 10,
+          right: 10,
+          padding: '8px 12px',
+          background: 'rgba(0,0,0,0.7)',
+          color: 'white',
+          border: '1px solid rgba(255,255,255,0.2)',
+          borderRadius: '20px',
+          backdropFilter: 'blur(5px)',
+          zIndex: 1000,
+          cursor: 'pointer',
+          fontSize: '0.9em'
+        }}
+      >
+        ℹ️ {bodyData.name}
+      </button>
+    );
+  }
+
   // If no body is focused, show the welcome panel
   if (!bodyData) {
+    if (!isExpanded) return (
+      <button
+        onClick={() => setIsExpanded(true)}
+        style={{
+          position: 'absolute',
+          top: 10,
+          right: 10,
+          padding: '8px 12px',
+          background: 'rgba(0,0,0,0.7)',
+          color: 'white',
+          border: '1px solid rgba(255,255,255,0.2)',
+          borderRadius: '20px',
+          backdropFilter: 'blur(5px)',
+          zIndex: 1000,
+          cursor: 'pointer',
+          fontSize: '0.9em'
+        }}
+      >
+        ℹ️ Info
+      </button>
+    );
+
     return (
       <div style={{
         position: 'absolute',
@@ -66,9 +117,17 @@ export const InfoPanel = () => {
         border: '1px solid rgba(255,255,255,0.1)',
         boxShadow: '0 8px 32px rgba(0,0,0,0.3)'
       }}>
-        <h1 style={{ margin: '0 0 10px 0', fontSize: isMobile ? '1.2em' : '1.5em', background: 'linear-gradient(45deg, #ff00cc, #3333ff)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-          Solar System 3D
-        </h1>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start' }}>
+          <h1 style={{ margin: '0 0 10px 0', fontSize: isMobile ? '1.2em' : '1.5em', background: 'linear-gradient(45deg, #ff00cc, #3333ff)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+            Solar System 3D
+          </h1>
+          {isMobile && (
+            <button
+              onClick={() => setIsExpanded(false)}
+              style={{ background: 'none', border: 'none', color: '#aaa', fontSize: '1.2em', padding: '0 5px' }}
+            >✕</button>
+          )}
+        </div>
         <ul style={{ margin: 0, paddingLeft: '20px', fontSize: isMobile ? '0.75em' : '0.85em', color: '#aaa' }}>
           <li><strong>Click</strong> on any planet to see details</li>
           <li><strong>Drag</strong> to rotate view</li>
@@ -90,16 +149,24 @@ export const InfoPanel = () => {
       border: '1px solid rgba(255,255,255,0.2)',
       boxShadow: '0 8px 32px rgba(0,0,0,0.4)'
     }}>
-      <h2 style={{
-        margin: '0 0 16px 0',
-        fontSize: '2em',
-        background: `linear-gradient(135deg, ${bodyData.color}, #ffffff)`,
-        WebkitBackgroundClip: 'text',
-        WebkitTextFillColor: 'transparent',
-        fontWeight: 'bold'
-      }}>
-        {bodyData.name}
-      </h2>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start' }}>
+        <h2 style={{
+          margin: '0 0 16px 0',
+          fontSize: '2em',
+          background: `linear-gradient(135deg, ${bodyData.color}, #ffffff)`,
+          WebkitBackgroundClip: 'text',
+          WebkitTextFillColor: 'transparent',
+          fontWeight: 'bold'
+        }}>
+          {bodyData.name}
+        </h2>
+        {isMobile && (
+          <button
+            onClick={() => setIsExpanded(false)}
+            style={{ background: 'none', border: 'none', color: '#aaa', fontSize: '1.5em', padding: '0 5px', marginTop: '-5px' }}
+          >✕</button>
+        )}
+      </div>
 
       {bodyData.description && (
         <p style={{

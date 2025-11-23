@@ -5,12 +5,41 @@ import { useState, useEffect } from 'react';
 export const FocusControls = () => {
   const { focusedBody, setFocusedBody, showConstellations, setShowConstellations, showLabels, setShowLabels, isTouring, setIsTouring } = useTime();
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+  const [isExpanded, setIsExpanded] = useState(!isMobile);
 
   useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    const handleResize = () => {
+      const mobile = window.innerWidth < 768;
+      setIsMobile(mobile);
+      if (!mobile) setIsExpanded(true);
+    };
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
+
+  if (!isExpanded) {
+    return (
+      <button
+        onClick={() => setIsExpanded(true)}
+        style={{
+          position: 'absolute',
+          top: 10,
+          left: 10,
+          padding: '8px 12px',
+          background: 'rgba(0,0,0,0.7)',
+          color: 'white',
+          border: '1px solid rgba(255,255,255,0.2)',
+          borderRadius: '20px',
+          backdropFilter: 'blur(5px)',
+          zIndex: 1000,
+          cursor: 'pointer',
+          fontSize: '0.9em'
+        }}
+      >
+        🔍 Focus
+      </button>
+    );
+  }
 
   return (
     <div style={{
@@ -25,7 +54,15 @@ export const FocusControls = () => {
       zIndex: 1000,
       fontSize: isMobile ? '0.9em' : '1em',
     }}>
-      <div style={{ marginBottom: '5px', fontSize: '0.9em', color: '#aaa' }}>Focus Target</div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '5px' }}>
+        <div style={{ fontSize: '0.9em', color: '#aaa' }}>Focus Target</div>
+        {isMobile && (
+          <button
+            onClick={() => setIsExpanded(false)}
+            style={{ background: 'none', border: 'none', color: '#aaa', fontSize: '1.2em', padding: '0 5px', cursor: 'pointer' }}
+          >✕</button>
+        )}
+      </div>
       <select
         value={focusedBody || ''}
         onChange={(e) => setFocusedBody(e.target.value || null)}
