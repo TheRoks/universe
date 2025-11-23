@@ -1,0 +1,6 @@
+{
+  // Cloudflare Pages configuration for Solar System 3D
+  "name": "planets",
+  "compatibility_date": "2025-11-23",
+  "pages_build_output_dir": "./dist"
+}
