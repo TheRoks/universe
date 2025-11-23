@@ -30,7 +30,7 @@ export const Ring = ({ innerRadius, outerRadius, textureUrl, rotation = [0, 0, 0
   }, [texture]);
 
   return (
-    <mesh rotation={rotation}>
+    <mesh rotation={rotation} castShadow receiveShadow>
       <ringGeometry args={[innerRadius, outerRadius, 64]} />
       <meshStandardMaterial
         map={texture}
