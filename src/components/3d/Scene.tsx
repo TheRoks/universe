@@ -29,12 +29,26 @@ export const Scene = () => {
     }
   }, []);
 
+  // Mobile performance optimizations
+  const starCount = isMobile ? 2000 : 5000; // Reduce stars on mobile
+  const shadowsEnabled = !isMobile; // Disable shadows on mobile
+  const pixelRatio = isMobile ? Math.min(window.devicePixelRatio, 1.5) : window.devicePixelRatio; // Cap pixel ratio on mobile
+
   return (
-    <Canvas shadows gl={{ logarithmicDepthBuffer: true }} camera={{ position: [0, 20, 40], fov: 45, near: 0.000001, far: 20000 }}>
+    <Canvas
+      shadows={shadowsEnabled}
+      dpr={pixelRatio}
+      gl={{
+        logarithmicDepthBuffer: true,
+        antialias: !isMobile, // Disable antialiasing on mobile
+        powerPreference: 'high-performance'
+      }}
+      camera={{ position: [0, 20, 40], fov: 45, near: 0.000001, far: 20000 }}
+    >
       <color attach="background" args={['#000000']} />
       <ambientLight intensity={0.1} />
       <Background />
-      <Stars radius={5000} depth={50} count={5000} factor={6} saturation={0} fade speed={1} />
+      <Stars radius={5000} depth={50} count={starCount} factor={6} saturation={0} fade speed={1} />
       <Constellations />
       <TimeUpdater />
       <SolarSystem sunRef={setSun} />
@@ -52,13 +66,12 @@ export const Scene = () => {
       {/* Post-processing effects */}
       <EffectComposer>
         {/* Enhanced Bloom for stars and bright objects */}
-        {/* Lower threshold to make planets glow slightly, high intensity for impact */}
         <Bloom
-          intensity={isMobile ? 0.5 : 1.5}
+          intensity={1.5}
           luminanceThreshold={0.2}
           luminanceSmoothing={0.9}
-          kernelSize={isMobile ? KernelSize.SMALL : KernelSize.LARGE}
-          mipmapBlur={!isMobile}
+          kernelSize={KernelSize.LARGE}
+          mipmapBlur
         />
 
         <Vignette
@@ -68,8 +81,8 @@ export const Scene = () => {
           blendFunction={BlendFunction.NORMAL}
         />
 
-        {/* GodRays - Disable on mobile for performance */}
-        {sun && !isMobile ? (
+        {/* GodRays */}
+        {sun ? (
           <GodRays
             sun={sun}
             blendFunction={BlendFunction.SCREEN}
