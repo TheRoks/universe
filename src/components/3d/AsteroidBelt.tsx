@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { InstancedMesh, Object3D, MathUtils } from 'three';
 import { AU_SCALE } from '../../utils/astronomy';
@@ -42,9 +42,10 @@ export const AsteroidBelt = () => {
     meshRef.current.rotation.y += 0.0001;
   });
 
-  // Update instances once on mount
-  useMemo(() => {
+  // Update instances when asteroids data changes
+  useEffect(() => {
     if (!meshRef.current) return;
+
     const dummy = new Object3D();
     asteroids.forEach((data, i) => {
       dummy.position.set(data.pos[0] as number, data.pos[1] as number, data.pos[2] as number);

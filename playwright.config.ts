@@ -10,7 +10,17 @@ export default defineConfig({
     // but window.performance.memory is simpler for now (requires flag in Chrome)
     launchOptions: {
       args: ['--enable-precise-memory-info']
-    }
+    },
+    // Screenshot comparison settings
+    screenshot: 'only-on-failure',
+  },
+  // Configure screenshot comparison
+  expect: {
+    toHaveScreenshot: {
+      maxDiffPixels: 5000, // Very high tolerance for animated 3D scenes with rotating planets
+      threshold: 0.3, // Higher threshold for animated scenes
+      animations: 'disabled', // Try to disable animations
+    },
   },
   webServer: {
     command: 'npm run dev',
@@ -19,3 +29,4 @@ export default defineConfig({
     timeout: 120000,
   },
 });
+
