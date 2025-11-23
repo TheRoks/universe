@@ -63,21 +63,23 @@ export const TimeControls = () => {
         onClick={() => setIsExpanded(true)}
         style={{
           position: 'absolute',
-          bottom: 20,
+          bottom: isMobile ? 80 : 20,
           left: '50%',
           transform: 'translateX(-50%)',
-          padding: '8px 12px',
-          background: 'rgba(0,0,0,0.7)',
+          padding: isMobile ? '12px 20px' : '8px 12px',
+          background: 'rgba(20, 20, 30, 0.9)',
           color: 'white',
-          border: '1px solid rgba(255,255,255,0.2)',
-          borderRadius: '20px',
-          backdropFilter: 'blur(5px)',
-          zIndex: 10,
+          border: '2px solid rgba(255,255,255,0.3)',
+          borderRadius: '24px',
+          backdropFilter: 'blur(10px)',
+          zIndex: 1000,
           cursor: 'pointer',
-          fontSize: '0.9em'
+          fontSize: isMobile ? '1em' : '0.9em',
+          fontWeight: 'bold',
+          boxShadow: '0 4px 12px rgba(0,0,0,0.5)'
         }}
       >
-        ⏱️ Time
+        ⏱️ Time Controls
       </button>
     );
   }
@@ -99,7 +101,7 @@ export const TimeControls = () => {
       backdropFilter: 'blur(10px)',
       border: '1px solid rgba(255,255,255,0.1)',
       fontFamily: 'monospace',
-      zIndex: 10,
+      zIndex: 1000,
       fontSize: isMobile ? '0.85em' : '1em'
     }}>
       <div style={{ textAlign: 'center', fontSize: '1.2em', fontWeight: 'bold', position: 'relative' }}>
