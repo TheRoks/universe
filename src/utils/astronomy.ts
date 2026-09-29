@@ -1,5 +1,5 @@
 import { Body, HelioVector, MakeTime, GeoVector, JupiterMoons } from 'astronomy-engine';
-import type { MoonData } from '../data/bodies';
+import type { DwarfPlanetData, MoonData } from '../data/bodies';
 
 // 1 AU = ~150 million km
 // We'll use a scale where 1 AU = 20 Scene Units
@@ -99,6 +99,25 @@ export const getMoonPosition = (parentBody: Body, moonData: MoonData, date: Date
   return result;
 };
 
+
+export const getDwarfPlanetPosition = (body: DwarfPlanetData, date: Date): [number, number, number] => {
+  if (body.astronomyBody) return getPlanetPosition(body.astronomyBody, date);
+
+  const millisecondsPerDay = 24 * 60 * 60 * 1000;
+  const j2000Epoch = Date.UTC(2000, 0, 1, 12);
+  const daysSinceEpoch = (date.getTime() - j2000Epoch) / millisecondsPerDay;
+  const periodDays = body.orbitPeriod * 365.25;
+  const angle = (daysSinceEpoch / periodDays) * 2 * Math.PI;
+  const radius = body.orbitRadius * AU_SCALE;
+
+  // These entries currently use circular, zero-inclination orbits for illustration.
+  return [
+    Math.cos(angle) * radius,
+    0,
+    Math.sin(angle) * radius
+  ];
+};
+
 export const getOrbitalPeriod = (body: Body): number => {
   // Approximate orbital period in days
   switch (body) {
@@ -110,6 +129,7 @@ export const getOrbitalPeriod = (body: Body): number => {
     case Body.Saturn: return 10759;
     case Body.Uranus: return 30687;
     case Body.Neptune: return 60190;
+    case Body.Pluto: return 247.92065 * 365.25;
     default: return 365;
   }
 };

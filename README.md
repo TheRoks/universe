@@ -1,73 +1,69 @@
-# React + TypeScript + Vite
+# Solar System Explorer
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A browser-based solar-system sandbox built with React, TypeScript, Vite, React Three Fiber, Three.js, and Astronomy Engine. Explore modeled bodies in a Sun-centered 3D scene, inspect date-dependent measurements and events, follow guided stories, or switch to an observer's sky.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- Search and focus the Sun, eight planets, configured moons, Ceres, Pluto, Eris, Halley's Comet, Voyager 1 and 2, Cassini, and Perseverance.
+- Set the simulation date and playback rate, pause and reverse time, and switch between visibility-sized and physical body radii.
+- Inspect physical properties with units and links to their JPL/NASA sources; see modeled distances, speeds, and illumination for the selected date.
+- Compare available body radii, masses, and current distances.
+- Browse past and upcoming lunar phases, eclipses, transits, planetary alignments, and seasons. Setting an observer location adds local solar-eclipse predictions.
+- Follow three guided stories about the solar-system layout, eclipse geometry, and small worlds.
+- Copy a scene URL containing the date, playback rate, focus, size mode, labels, constellation backdrop, and trajectory visibility.
+- Enter latitude, longitude, and an IANA time zone for the observer-sky view, or request browser location explicitly. Coordinates stay in memory and are not included in scene links.
+- Toggle the curated spacecraft and comet trajectories.
 
-## React Compiler
+## Controls
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Explore bodies:** search by name or kind, choose a focus target, show labels, and toggle trajectory and constellation overlays.
+- **Time controls:** play or pause, choose a date, set a rate from −365 to +365 simulation days per real second, open the event explorer, change body-size mode, and copy a scene link.
+- **Details panel:** inspect sources and date-dependent values, then choose another object for comparison.
+- **Observer sky and location:** apply manual coordinates and a time zone or explicitly request browser geolocation, then choose the observer-sky view.
+- **Scene navigation:** drag to rotate, scroll to zoom, and click a rendered object to focus it.
 
-## Expanding the ESLint configuration
+## Model and data limits
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+The 3D view is a navigable model, not a literal scale rendering. In the visibility mode body radii are enlarged; physical-radius mode uses the same AU-to-scene scale as planetary positions, which makes the bodies extremely small. Moon orbit distances are enlarged 50×. Several moon paths are circular and flat, while Ceres and Eris use illustrative circular orbits. Pluto and the major planets use Astronomy Engine positions.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+Voyager, Cassini, Perseverance, and Halley paths are static JPL Horizons samples, linearly interpolated only inside their published sample windows. They are not live spacecraft navigation data. Halley's path uses six-month samples and is especially approximate around perihelion. Selecting a mission or comet outside its data window produces no position.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+The **Heliocentric constellation backdrop** is a fixed star-pattern overlay in the Sun-centered scene. It is not a location-aware night sky. The separate observer-sky view calculates topocentric azimuth, altitude, and rise/set times for the Sun, Moon, and planets using the entered location and simulation time. It is a model prediction, not a weather, horizon-obstruction, or visibility service.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Event and planetary calculations use Astronomy Engine. Global eclipse dates do not imply local visibility. Local solar-eclipse results are computed only after observer coordinates are supplied. Approximation notes and date validity are shown with the relevant body or view.
+
+## Data and asset attribution
+
+- Planet and dwarf-planet mean radii, masses, and sidereal rotations link to the [JPL Planetary Physical Parameters](https://ssd.jpl.nasa.gov/planets/phys_par.html). Moon mean radii link to the [JPL Satellite Physical Parameters](https://ssd.jpl.nasa.gov/sats/phys_par/sep.html).
+- Mean temperatures link to NASA's [Solar System Temperatures](https://science.nasa.gov/resource/solar-system-temperatures/). The giant-planet values refer to an atmospheric pressure level comparable to Earth's sea level, not a solid surface.
+- Sampled mission and comet vectors were generated from [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/); the static samples and their frame, interval, and validity metadata are in `src/data/missions.ts` and `src/data/smallBodies.ts`. This app does not call JPL SSD APIs from the browser.
+- Planet, moon, Sun, and ring textures are loaded from the [`threex.planets` image paths](https://github.com/jeromeetienne/threex.planets), whose README attributes its planet maps to PlanetPixelEmporium. The app currently loads these files remotely, so an unavailable or changed upstream asset can affect rendering.
+- The source and license for `public/textures/milky_way.jpg` are not recorded in this repository yet. The asset is JPEG data and is named accordingly.
+
+## Local development
+
+Requires Node.js and npm.
+
+```sh
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Available scripts:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```sh
+npm run build   # TypeScript project build and optimized Vite output
+npm run lint    # ESLint
+npm run preview # Serve the built dist/ directory locally
 ```
+
+## Cloudflare Pages
+
+`wrangler.jsonc` declares the Pages project name `planets` and build output directory `dist`. After building and authenticating Wrangler for the intended Cloudflare account/project, deploy the static output with:
+
+```sh
+npm run build
+npx wrangler pages deploy dist --project-name=planets
+```
+
+Cloudflare Pages also supports connecting the repository for branch-based builds and preview deployments. Confirm the Pages dashboard's project name, production branch, and build settings before publishing; this repository does not contain a deployment workflow or evidence of a current hosted deployment. See Cloudflare's [Wrangler Pages deployment reference](https://developers.cloudflare.com/workers/wrangler/commands/pages/) and [Git integration guide](https://developers.cloudflare.com/pages/configuration/git-integration/).

@@ -53,7 +53,7 @@ export const Scene = () => {
       <TimeUpdater />
       <SolarSystem sunRef={setSun} />
       <CameraController controlsRef={cameraControlsRef} />
-      <TourController cameraControlsRef={cameraControlsRef} />
+      <TourController />
       <CameraControls
         ref={cameraControlsRef}
         maxDistance={4000}

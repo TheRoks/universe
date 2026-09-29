@@ -1,0 +1,103 @@
+import { bodyCatalog } from '../data/bodyCatalog';
+
+export interface SceneUrlState {
+  date?: Date;
+  speed?: number;
+  isPlaying?: boolean;
+  focusedBody?: string | null;
+  isTrueScale?: boolean;
+  showLabels?: boolean;
+  showConstellations?: boolean;
+  showMissionTrajectories?: boolean;
+}
+
+export interface CompleteSceneUrlState {
+  date: Date;
+  speed: number;
+  isPlaying: boolean;
+  focusedBody: string | null;
+  isTrueScale: boolean;
+  showLabels: boolean;
+  showConstellations: boolean;
+  showMissionTrajectories: boolean;
+}
+
+const SCENE_PARAMETERS = ['date', 'rate', 'body', 'play', 'size', 'labels', 'constellations', 'paths'];
+
+const parseBoolean = (value: string | null): boolean | undefined => {
+  if (value === '1') return true;
+  if (value === '0') return false;
+  return undefined;
+};
+
+export const parseSceneUrl = (search: string): SceneUrlState | null => {
+  const params = new URLSearchParams(search);
+  if (!SCENE_PARAMETERS.some((name) => params.has(name))) return null;
+
+  const state: SceneUrlState = {};
+  const dateValue = params.get('date');
+  if (dateValue) {
+    const date = new Date(dateValue);
+    if (Number.isFinite(date.getTime())) state.date = date;
+  }
+
+  const rateValue = params.get('rate');
+  if (rateValue !== null) {
+    const rate = Number(rateValue);
+    if (Number.isFinite(rate) && rate >= -365 && rate <= 365) state.speed = rate;
+  }
+
+  const bodyValue = params.get('body');
+  if (bodyValue !== null) {
+    state.focusedBody = bodyValue === 'free'
+      ? null
+      : bodyCatalog.some((body) => body.id === bodyValue)
+        ? bodyValue
+        : null;
+  }
+
+  const playValue = parseBoolean(params.get('play'));
+  if (playValue !== undefined) state.isPlaying = playValue;
+
+  const sizeValue = params.get('size');
+  if (sizeValue === 'physical') state.isTrueScale = true;
+  if (sizeValue === 'visual') state.isTrueScale = false;
+
+  const labelsValue = parseBoolean(params.get('labels'));
+  if (labelsValue !== undefined) state.showLabels = labelsValue;
+
+  const constellationsValue = parseBoolean(params.get('constellations'));
+  if (constellationsValue !== undefined) state.showConstellations = constellationsValue;
+
+  const pathsValue = parseBoolean(params.get('paths'));
+  if (pathsValue !== undefined) state.showMissionTrajectories = pathsValue;
+
+  return state;
+};
+
+export const createSceneUrl = (state: CompleteSceneUrlState, currentUrl: string): string => {
+  const url = new URL(currentUrl);
+  for (const name of SCENE_PARAMETERS) url.searchParams.delete(name);
+
+  url.searchParams.set('date', state.date.toISOString());
+  url.searchParams.set('rate', String(state.speed));
+  url.searchParams.set('body', state.focusedBody ?? 'free');
+  url.searchParams.set('play', state.isPlaying ? '1' : '0');
+  url.searchParams.set('size', state.isTrueScale ? 'physical' : 'visual');
+  url.searchParams.set('labels', state.showLabels ? '1' : '0');
+  url.searchParams.set('constellations', state.showConstellations ? '1' : '0');
+  url.searchParams.set('paths', state.showMissionTrajectories ? '1' : '0');
+
+  return url.toString();
+};
+
+export const getDefaultSceneUrlState = (): CompleteSceneUrlState => ({
+  date: new Date(),
+  speed: 1,
+  isPlaying: true,
+  focusedBody: 'sun',
+  isTrueScale: false,
+  showLabels: true,
+  showConstellations: false,
+  showMissionTrajectories: false
+});
