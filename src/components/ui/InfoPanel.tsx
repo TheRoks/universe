@@ -39,6 +39,7 @@ export const InfoPanel = () => {
     return (
       <button
         type="button"
+        className="mobile-hit-target"
         aria-label={bodyData ? 'Show details for ' + bodyData.name : 'Show solar system information'}
         aria-expanded={false}
         onClick={() => setIsExpanded(true)}
@@ -67,6 +68,9 @@ export const InfoPanel = () => {
       <section style={{
         position: 'absolute',
         ...responsiveStyles,
+        boxSizing: 'border-box',
+        maxHeight: 'calc(100dvh - 20px)',
+        overflowY: 'auto',
         color: 'white',
         background: 'rgba(0,0,0,0.7)',
         borderRadius: isMobile ? '8px' : '12px',
@@ -81,6 +85,7 @@ export const InfoPanel = () => {
           {isMobile && (
             <button
               type="button"
+              className="mobile-hit-target"
               aria-label="Collapse information panel"
               aria-expanded={isExpanded}
               onClick={() => setIsExpanded(false)}
@@ -89,9 +94,9 @@ export const InfoPanel = () => {
           )}
         </div>
         <ul style={{ margin: 0, paddingLeft: '20px', fontSize: isMobile ? '0.75em' : '0.85em', color: '#aaa' }}>
-          <li><strong>Click</strong> a body or search its name to see details</li>
+          <li><strong>Click or tap</strong> a body, or use Search or Focus Target</li>
           <li><strong>Drag</strong> to rotate the view</li>
-          <li><strong>Scroll</strong> to zoom</li>
+          <li><strong>Scroll or pinch</strong> to zoom</li>
         </ul>
       </section>
     );
@@ -112,6 +117,9 @@ export const InfoPanel = () => {
       style={{
         position: 'absolute',
         ...responsiveStyles,
+        boxSizing: 'border-box',
+        maxHeight: 'calc(100dvh - 20px)',
+        overflowY: 'auto',
         color: 'white',
         background: 'rgba(0,0,0,0.8)',
         borderRadius: isMobile ? '12px' : '16px',
@@ -131,6 +139,7 @@ export const InfoPanel = () => {
         {isMobile && (
           <button
             type="button"
+            className="mobile-hit-target"
             aria-label="Collapse information panel"
             aria-expanded={isExpanded}
             onClick={() => setIsExpanded(false)}
@@ -227,11 +236,12 @@ export const InfoPanel = () => {
         borderTop: '1px solid rgba(255,255,255,0.1)',
         fontSize: '0.85em'
       }}>
-        <summary style={{ cursor: 'pointer', color: '#ddd' }}>Compare with another body</summary>
+        <summary className="mobile-hit-target" style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', color: '#ddd' }}>Compare with another body</summary>
         <label htmlFor="compare-body" style={{ display: 'block', margin: '8px 0 4px', color: '#aaa' }}>
           Select a second body
         </label>
         <select
+          className="mobile-hit-target"
           id="compare-body"
           value={compareBodyId}
           onChange={(event) => setCompareBodyId(event.target.value)}
@@ -291,9 +301,9 @@ export const InfoPanel = () => {
 };
 
 const Metric = ({ label, value }: { label: string; value: string }) => (
-  <div style={{ marginBottom: '10px', display: 'flex', justifyContent: 'space-between', gap: '16px' }}>
+  <div className="info-row">
     <span style={{ color: '#aaa', fontWeight: '500' }}>{label}:</span>
-    <span style={{ color: '#fff', fontWeight: '600', textAlign: 'right' }}>{value}</span>
+    <span className="info-row-value" style={{ color: '#fff', fontWeight: '600' }}>{value}</span>
   </div>
 );
 
@@ -305,9 +315,9 @@ const formatScientificValue = ({ value, unit }: ScientificValue): string => {
 };
 
 const ScientificMetric = ({ label, property }: { label: string; property: ScientificValue }) => (
-  <div style={{ marginBottom: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'start', gap: '12px' }}>
+  <div className="info-row">
     <span style={{ color: '#aaa', fontWeight: '500' }}>{label}:</span>
-    <span style={{ color: '#fff', fontWeight: '600', textAlign: 'right' }}>
+    <span className="info-row-value" style={{ color: '#fff', fontWeight: '600' }}>
       {formatScientificValue(property)}{' '}
       <a href={property.sourceUrl} target="_blank" rel="noreferrer" title={property.sourceNote} aria-label={`Source for ${label}`} style={{ color: '#8bcfff', fontSize: '0.75em', whiteSpace: 'nowrap' }}>source</a>
       {property.sourceNote && <span style={{ display: 'block', color: '#9daebb', fontSize: '0.75em', fontWeight: 'normal' }}>{property.sourceNote}</span>}

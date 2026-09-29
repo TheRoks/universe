@@ -23,3 +23,29 @@ body {
 canvas {
   touch-action: none;
 }
+
+.info-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 12px;
+  align-items: start;
+  margin-bottom: 12px;
+}
+
+.info-row-value {
+  text-align: right;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  .mobile-hit-target {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .info-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+}

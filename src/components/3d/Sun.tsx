@@ -4,6 +4,7 @@ import { useTexture } from '@react-three/drei';
 import { SphereGeometry } from 'three';
 import * as THREE from 'three';
 import { useTime } from '../../hooks/useTime';
+import { BodyLabel } from './BodyLabel';
 
 interface SunProps {
   meshRef?: React.Ref<THREE.Mesh>;
@@ -29,7 +30,7 @@ export const Sun = ({ meshRef }: SunProps) => {
   }, [meshRef]);
 
   const ref = internalRef;
-  const { isTrueScale, setFocusedBody } = useTime();
+  const { isTrueScale, setFocusedBody, focusedBody, showLabels } = useTime();
   const texture = useTexture('https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/sunmap.jpg');
 
   useFrame(() => {
@@ -68,6 +69,10 @@ export const Sun = ({ meshRef }: SunProps) => {
           color="#ffdd88"
         />
       </mesh>
+
+      {showLabels && focusedBody === 'sun' && (
+        <BodyLabel name="Sun" position={[0, size + 0.12, 0]} />
+      )}
 
       {/* Main light source with enhanced shadow settings */}
       <pointLight
