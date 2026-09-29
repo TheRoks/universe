@@ -67,6 +67,9 @@ export const TimeControls = () => {
   if (!isExpanded) {
     return (
       <button
+        type="button"
+        className="mobile-hit-target"
+        aria-expanded={false}
         onClick={() => setIsExpanded(true)}
         style={{
           position: 'absolute',
@@ -109,12 +112,19 @@ export const TimeControls = () => {
       border: '1px solid rgba(255,255,255,0.1)',
       fontFamily: 'monospace',
       zIndex: 1000,
-      fontSize: isMobile ? '0.85em' : '1em'
+      fontSize: isMobile ? '0.85em' : '1em',
+      boxSizing: 'border-box',
+      maxHeight: 'calc(100dvh - 20px)',
+      overflowY: 'auto'
     }}>
       <div style={{ textAlign: 'center', fontSize: '1.2em', fontWeight: 'bold', position: 'relative' }}>
         {format(currentTime, 'yyyy-MM-dd HH:mm')}
         {isMobile && (
           <button
+            type="button"
+            className="mobile-hit-target"
+            aria-label="Collapse time controls"
+            aria-expanded={isExpanded}
             onClick={() => setIsExpanded(false)}
             style={{
               position: 'absolute',
@@ -134,6 +144,8 @@ export const TimeControls = () => {
 
       <div style={{ display: 'flex', gap: '10px', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap' }}>
         <button
+          type="button"
+          className="mobile-hit-target"
           onClick={togglePlay}
           style={{
             cursor: 'pointer',
@@ -149,6 +161,7 @@ export const TimeControls = () => {
         </button>
 
         <input
+          className="mobile-hit-target"
           type="date"
           value={format(currentTime, 'yyyy-MM-dd')}
           onChange={handleDateChange}
@@ -163,6 +176,8 @@ export const TimeControls = () => {
         />
 
         <button
+          type="button"
+          className="mobile-hit-target"
           onClick={() => setShowPresets(!showPresets)}
           style={{
             cursor: 'pointer',
@@ -184,6 +199,7 @@ export const TimeControls = () => {
       <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
         <span style={{ fontSize: '0.8em' }}>Speed:</span>
         <input
+          className="mobile-hit-target"
           type="range"
           min="-365"
           max="365"
@@ -198,7 +214,7 @@ export const TimeControls = () => {
       </div>
 
       <div style={{ display: 'flex', gap: '10px', alignItems: 'center', justifyContent: 'center' }}>
-        <label style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.9em', cursor: 'pointer' }}>
+        <label className="mobile-hit-target" style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.9em', cursor: 'pointer' }}>
           <input
             type="checkbox"
             checked={isTrueScale}
@@ -210,6 +226,7 @@ export const TimeControls = () => {
 
       <button
         type="button"
+        className="mobile-hit-target"
         onClick={() => void handleShareScene()}
         style={{
           padding: '7px 10px',

@@ -43,7 +43,8 @@ export const Scene = () => {
         antialias: !isMobile, // Disable antialiasing on mobile
         powerPreference: 'high-performance'
       }}
-      camera={{ position: [0, 20, 40], fov: 45, near: 0.000001, far: 20000 }}
+      // Frame the inner system on first load; selecting a body still moves in for a close view.
+      camera={{ position: [0, 200, 195], fov: 45, near: 0.000001, far: 20000 }}
     >
       <color attach="background" args={['#000000']} />
       <ambientLight intensity={0.1} />

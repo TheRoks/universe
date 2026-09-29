@@ -58,7 +58,8 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isPlayingState, setIsPlayingState] = useState(true);
   const [speed, setSpeedState] = useState(1);
   const [isTrueScaleState, setIsTrueScaleState] = useState(false);
-  const [focusedBodyState, setFocusedBodyState] = useState<string | null>('sun');
+  // Start with a neutral overview so the initial camera and welcome panel agree.
+  const [focusedBodyState, setFocusedBodyState] = useState<string | null>(null);
   const [showConstellationsState, setShowConstellationsState] = useState(false);
   const [showLabelsState, setShowLabelsState] = useState(true);
   const [showMissionTrajectoriesState, setShowMissionTrajectoriesState] = useState(false);

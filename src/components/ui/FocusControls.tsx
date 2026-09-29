@@ -51,6 +51,7 @@ export const FocusControls = () => {
     return (
       <button
         type="button"
+        className="mobile-hit-target"
         aria-label="Open focus controls"
         aria-expanded={false}
         onClick={() => setIsExpanded(true)}
@@ -86,13 +87,16 @@ export const FocusControls = () => {
       fontFamily: 'Arial, sans-serif',
       zIndex: 1000,
       fontSize: isMobile ? '0.9em' : '1em',
-      minWidth: isMobile ? '190px' : '220px'
+      minWidth: isMobile ? '190px' : '220px',
+      maxHeight: isMobile ? 'calc(100dvh - 20px)' : undefined,
+      overflowY: isMobile ? 'auto' : undefined
     }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
         <div style={{ fontSize: '0.9em', color: '#aaa' }}>Explore bodies</div>
         {isMobile && (
           <button
             type="button"
+            className="mobile-hit-target"
             aria-label="Collapse focus controls"
             aria-expanded={isExpanded}
             onClick={() => setIsExpanded(false)}
@@ -105,6 +109,7 @@ export const FocusControls = () => {
         Search by name or type
       </label>
       <input
+        className="mobile-hit-target"
         id="body-search"
         type="search"
         value={searchQuery}
@@ -136,6 +141,7 @@ export const FocusControls = () => {
             <div role="status" style={{ color: '#bbb', padding: '6px' }}>No matching bodies</div>
           ) : searchResults.map((body) => (
             <button
+              className="mobile-hit-target"
               key={body.id}
               type="button"
               aria-pressed={focusedBody === body.id}
@@ -161,6 +167,7 @@ export const FocusControls = () => {
         Focus target
       </label>
       <select
+        className="mobile-hit-target"
         id="focus-target"
         aria-label="Focus target"
         value={focusedBody || ''}
@@ -199,7 +206,7 @@ export const FocusControls = () => {
             checked={showConstellations}
             onChange={(event) => setShowConstellations(event.target.checked)}
           />
-          <label htmlFor="constellations" style={{ fontSize: '0.9em', cursor: 'pointer' }}>
+          <label className="mobile-hit-target" htmlFor="constellations" style={{ display: 'flex', alignItems: 'center', fontSize: '0.9em', cursor: 'pointer' }}>
             Heliocentric constellation backdrop
           </label>
         </div>
@@ -210,7 +217,7 @@ export const FocusControls = () => {
             checked={showMissionTrajectories}
             onChange={(event) => setShowMissionTrajectories(event.target.checked)}
           />
-          <label htmlFor="mission-trajectories" style={{ fontSize: '0.9em', cursor: 'pointer' }}>
+          <label className="mobile-hit-target" htmlFor="mission-trajectories" style={{ display: 'flex', alignItems: 'center', fontSize: '0.9em', cursor: 'pointer' }}>
             Show spacecraft and comet paths
           </label>
         </div>
@@ -221,8 +228,8 @@ export const FocusControls = () => {
             checked={showLabels}
             onChange={(event) => setShowLabels(event.target.checked)}
           />
-          <label htmlFor="labels" style={{ fontSize: '0.9em', cursor: 'pointer' }}>
-            Show Labels
+          <label className="mobile-hit-target" htmlFor="labels" style={{ display: 'flex', alignItems: 'center', fontSize: '0.9em', cursor: 'pointer' }}>
+            Show Focused Label
           </label>
         </div>
       </div>

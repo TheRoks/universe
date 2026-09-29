@@ -2,7 +2,7 @@ import { useRef, useMemo, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { ThreeEvent } from '@react-three/fiber';
 import { Mesh, Group, SphereGeometry } from 'three';
-import { Html, useTexture } from '@react-three/drei';
+import { useTexture } from '@react-three/drei';
 import type { PlanetData } from '../../data/bodies';
 import { getPlanetPosition } from '../../utils/astronomy';
 import { useTime } from '../../hooks/useTime';
@@ -10,6 +10,7 @@ import { Orbit } from './Orbit';
 import { Ring } from './Ring';
 import { Moon } from './Moon';
 import { Atmosphere } from './Atmosphere';
+import { BodyLabel } from './BodyLabel';
 
 interface PlanetProps {
   data: PlanetData;
@@ -17,7 +18,7 @@ interface PlanetProps {
 
 export const Planet = ({ data }: PlanetProps) => {
   const groupRef = useRef<Group>(null);
-  const { timeRef, isTrueScale, setFocusedBody, showLabels } = useTime();
+  const { timeRef, isTrueScale, setFocusedBody, focusedBody, showLabels } = useTime();
 
   useFrame(() => {
     if (groupRef.current) {
@@ -66,20 +67,8 @@ export const Planet = ({ data }: PlanetProps) => {
           <Moon key={moon.id} data={moon} parentBody={data.astronomyBody} />
         ))}
 
-        {showLabels && (
-          <Html distanceFactor={100}>
-            <div style={{
-              color: 'white',
-              fontSize: '12px',
-              background: 'rgba(0,0,0,0.5)',
-              padding: '2px 4px',
-              borderRadius: '4px',
-              pointerEvents: 'none',
-              whiteSpace: 'nowrap'
-            }}>
-              {data.name}
-            </div>
-          </Html>
+        {showLabels && focusedBody === data.id && (
+          <BodyLabel name={data.name} position={[0, size + 0.12, 0]} />
         )}
       </group>
       <Orbit body={data.astronomyBody} color={data.color} />
