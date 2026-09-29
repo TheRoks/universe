@@ -1,7 +1,9 @@
 import { Sun } from './Sun';
 import { Planet } from './Planet';
-import { planets } from '../../data/bodies';
+import { DwarfPlanet } from './DwarfPlanet';
+import { dwarfPlanets, planets } from '../../data/bodies';
 import { AsteroidBelt } from './AsteroidBelt';
+import { MissionTrajectory } from './MissionTrajectory';
 import * as THREE from 'three';
 
 interface SolarSystemProps {
@@ -16,6 +18,10 @@ export const SolarSystem = ({ sunRef }: SolarSystemProps) => {
       {planets.map((planet) => (
         <Planet key={planet.id} data={planet} />
       ))}
+      {dwarfPlanets.map((planet) => (
+        <DwarfPlanet key={planet.id} data={planet} />
+      ))}
+      <MissionTrajectory />
     </group>
   );
 };

@@ -1,30 +1,21 @@
 import { useTime, useCurrentTime } from '../../hooks/useTime';
 import { format } from 'date-fns';
 import { useState, useEffect } from 'react';
-
-// Significant astronomical events
-const TIME_PRESETS = [
-  { label: 'Today', date: new Date() },
-  { label: 'Solar Eclipse 2024', date: new Date('2024-04-08T18:00:00Z') },
-  { label: 'Great Conjunction 2020', date: new Date('2020-12-21T18:00:00Z') },
-  { label: 'Venus Transit 2012', date: new Date('2012-06-06T01:00:00Z') },
-  { label: 'Moon Landing 1969', date: new Date('1969-07-20T20:17:00Z') },
-  { label: 'Halley\'s Comet 1986', date: new Date('1986-02-09T12:00:00Z') },
-];
+import { createSceneUrl } from '../../utils/sceneUrl';
+import { ModelLegend } from './ModelLegend';
+import { EventExplorer } from './EventExplorer';
 
 export const TimeControls = () => {
-  const { timeRef, isPlaying, setIsPlaying, speed, setSpeed, isTrueScale, setIsTrueScale } = useTime();
+  const { timeRef, isPlaying, setIsPlaying, speed, setSpeed, isTrueScale, setIsTrueScale, focusedBody, showLabels, showConstellations, showMissionTrajectories, setSimulationTime } = useTime();
   const currentTime = useCurrentTime();
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const [showPresets, setShowPresets] = useState(false);
   const [isExpanded, setIsExpanded] = useState(!isMobile);
+  const [shareUrl, setShareUrl] = useState('');
+  const [shareStatus, setShareStatus] = useState('');
 
   const setCurrentTime = (date: Date) => {
-    if (timeRef.current) {
-      timeRef.current.setTime(date.getTime());
-      // Force update display immediately
-      // setDisplayTime(new Date(date)); // No need, the interval will pick it up or we can force it if we expose setDisplayTime
-    }
+    setSimulationTime(date);
   };
 
   const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -40,6 +31,27 @@ export const TimeControls = () => {
 
   const togglePlay = () => setIsPlaying(!isPlaying);
 
+  const handleShareScene = async () => {
+    const url = createSceneUrl({
+      date: new Date(timeRef.current),
+      speed,
+      isPlaying,
+      focusedBody,
+      isTrueScale,
+      showLabels,
+      showConstellations,
+      showMissionTrajectories
+    }, window.location.href);
+    setShareUrl(url);
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard access is unavailable');
+      await navigator.clipboard.writeText(url);
+      setShareStatus('Scene link copied');
+    } catch {
+      setShareStatus('Select the link below and copy it');
+    }
+  };
+
   useEffect(() => {
     const handleResize = () => {
       const mobile = window.innerWidth < 768;
@@ -51,11 +63,6 @@ export const TimeControls = () => {
   }, []);
 
   if (!currentTime) return null;
-
-  const handlePresetClick = (date: Date) => {
-    setCurrentTime(new Date(date));
-    setShowPresets(false);
-  };
 
   if (!isExpanded) {
     return (
@@ -172,43 +179,7 @@ export const TimeControls = () => {
         </button>
       </div>
 
-      {/* Time Presets */}
-      {showPresets && (
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: isMobile ? '1fr' : 'repeat(2, 1fr)',
-          gap: '6px',
-          padding: '8px',
-          background: 'rgba(0, 0, 0, 0.3)',
-          borderRadius: '6px',
-          border: '1px solid rgba(255,255,255,0.1)'
-        }}>
-          {TIME_PRESETS.map((preset) => (
-            <button
-              key={preset.label}
-              onClick={() => handlePresetClick(preset.date)}
-              style={{
-                cursor: 'pointer',
-                padding: isMobile ? '6px 8px' : '8px 12px',
-                background: 'rgba(51, 102, 204, 0.6)',
-                border: '1px solid rgba(255,255,255,0.2)',
-                borderRadius: '4px',
-                color: 'white',
-                fontSize: isMobile ? '0.75em' : '0.85em',
-                fontWeight: '500',
-                transition: 'all 0.2s',
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis'
-              }}
-              onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(51, 102, 204, 0.9)'}
-              onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(51, 102, 204, 0.6)'}
-            >
-              {preset.label}
-            </button>
-          ))}
-        </div>
-      )}
+      {showPresets && <EventExplorer onClose={() => setShowPresets(false)} />}
 
       <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
         <span style={{ fontSize: '0.8em' }}>Speed:</span>
@@ -233,9 +204,47 @@ export const TimeControls = () => {
             checked={isTrueScale}
             onChange={(e) => setIsTrueScale(e.target.checked)}
           />
-          True Scale (Realistic Sizes)
+          Use physical body radii
         </label>
       </div>
+
+      <button
+        type="button"
+        onClick={() => void handleShareScene()}
+        style={{
+          padding: '7px 10px',
+          border: '1px solid rgba(255,255,255,0.2)',
+          borderRadius: '4px',
+          background: '#285b77',
+          color: 'white',
+          cursor: 'pointer'
+        }}
+      >
+        Copy scene link
+      </button>
+      <div role="status" aria-live="polite" style={{ minHeight: '1em', textAlign: 'center', fontSize: '0.75em', color: '#bbb' }}>
+        {shareStatus}
+      </div>
+      {shareUrl && (
+        <input
+          type="url"
+          aria-label="Shareable scene URL"
+          readOnly
+          value={shareUrl}
+          onFocus={(event) => event.currentTarget.select()}
+          style={{
+            boxSizing: 'border-box',
+            width: '100%',
+            padding: '6px',
+            background: '#111',
+            color: '#ddd',
+            border: '1px solid #555',
+            borderRadius: '4px',
+            fontSize: '0.75em'
+          }}
+        />
+      )}
+      <ModelLegend isTrueScale={isTrueScale} />
     </div>
   );
 };

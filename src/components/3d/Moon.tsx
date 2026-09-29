@@ -2,7 +2,7 @@ import { useRef, useMemo, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { ThreeEvent } from '@react-three/fiber';
 import { Mesh, SphereGeometry } from 'three';
-import { useTexture } from '@react-three/drei';
+import { Html, useTexture } from '@react-three/drei';
 import { Body } from 'astronomy-engine';
 import { useTime } from '../../hooks/useTime';
 import { getMoonPosition } from '../../utils/astronomy';
@@ -15,7 +15,7 @@ interface MoonProps {
 
 export const Moon = ({ data, parentBody }: MoonProps) => {
   const meshRef = useRef<Mesh>(null);
-  const { timeRef, isTrueScale, setFocusedBody } = useTime();
+  const { timeRef, isTrueScale, setFocusedBody, showLabels } = useTime();
   const texture = useTexture(data.textureUrl);
 
   useFrame(() => {
@@ -48,6 +48,21 @@ export const Moon = ({ data, parentBody }: MoonProps) => {
   return (
     <mesh ref={meshRef} castShadow receiveShadow onClick={handleMoonClick} geometry={geometry}>
       <meshStandardMaterial map={texture} color={data.color} />
+      {showLabels && (
+        <Html distanceFactor={100} position={[0, size * 1.5, 0]}>
+          <div style={{
+            color: 'white',
+            fontSize: '11px',
+            background: 'rgba(0,0,0,0.55)',
+            padding: '2px 4px',
+            borderRadius: '4px',
+            pointerEvents: 'none',
+            whiteSpace: 'nowrap'
+          }}>
+            {data.name}
+          </div>
+        </Html>
+      )}
     </mesh>
   );
 };

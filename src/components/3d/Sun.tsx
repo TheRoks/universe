@@ -38,8 +38,8 @@ export const Sun = ({ meshRef }: SunProps) => {
     }
   });
 
-  // Sun radius ~696,340 km
-  const trueScaleSize = (696340 / 149600000) * 20;
+  // Approximate NASA nominal mean radius: 695,700 km.
+  const trueScaleSize = (695700 / 149600000) * 20;
   const visualScaleSize = 2;
   const size = isTrueScale ? trueScaleSize : visualScaleSize;
 

@@ -1,10 +1,11 @@
-import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
+import type { SceneUrlState } from '../utils/sceneUrl';
 
 interface TimeContextType {
   timeRef: React.RefObject<Date>;
   isPlaying: boolean;
   setIsPlaying: (playing: boolean) => void;
-  speed: number; // days per second
+  speed: number;
   setSpeed: (speed: number) => void;
   isTrueScale: boolean;
   setIsTrueScale: (isTrueScale: boolean) => void;
@@ -14,22 +15,61 @@ interface TimeContextType {
   setShowConstellations: (show: boolean) => void;
   showLabels: boolean;
   setShowLabels: (show: boolean) => void;
-  isTouring: boolean;
-  setIsTouring: (isTouring: boolean) => void;
+  showMissionTrajectories: boolean;
+  setShowMissionTrajectories: (show: boolean) => void;
+  viewMode: 'solar-system' | 'observer-sky';
+  setViewMode: (mode: 'solar-system' | 'observer-sky') => void;
+  observerLocation: ObserverLocation | null;
+  setObserverLocation: (location: ObserverLocation) => void;
+  activeStoryId: string | null;
+  setActiveStoryId: (id: string | null) => void;
+  activeStoryStepIndex: number;
+  setActiveStoryStepIndex: (index: number | ((current: number) => number)) => void;
+  isStoryPlaying: boolean;
+  setIsStoryPlaying: (playing: boolean) => void;
+  storyRestoreState: StoryRestoreState | null;
+  setStoryRestoreState: (state: StoryRestoreState | null) => void;
+  sceneRevision: number;
+  simulationTimeRevision: number;
+  applySceneUrlState: (state: SceneUrlState) => void;
+  setSimulationTime: (date: Date) => void;
   advanceTime: (delta: number) => void;
+}
+
+export interface ObserverLocation {
+  latitude: number;
+  longitude: number;
+  timeZone: string;
+}
+
+export interface StoryRestoreState {
+  date: Date;
+  speed: number;
+  isPlaying: boolean;
+  focusedBody: string | null;
+  showLabels: boolean;
+  showConstellations: boolean;
 }
 
 const TimeContext = createContext<TimeContextType | undefined>(undefined);
 
 export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const timeRef = useRef(new Date());
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [speed, setSpeed] = useState(1); // 1 day per second
-  const [isTrueScale, setIsTrueScale] = useState(false);
-  const [focusedBody, setFocusedBody] = useState<string | null>('sun');
-  const [showConstellations, setShowConstellations] = useState(false);
-  const [showLabels, setShowLabels] = useState(true);
-  const [isTouring, setIsTouring] = useState(false);
+  const [isPlayingState, setIsPlayingState] = useState(true);
+  const [speed, setSpeedState] = useState(1);
+  const [isTrueScaleState, setIsTrueScaleState] = useState(false);
+  const [focusedBodyState, setFocusedBodyState] = useState<string | null>('sun');
+  const [showConstellationsState, setShowConstellationsState] = useState(false);
+  const [showLabelsState, setShowLabelsState] = useState(true);
+  const [showMissionTrajectoriesState, setShowMissionTrajectoriesState] = useState(false);
+  const [viewMode, setViewModeState] = useState<'solar-system' | 'observer-sky'>('solar-system');
+  const [observerLocation, setObserverLocationState] = useState<ObserverLocation | null>(null);
+  const [activeStoryId, setActiveStoryId] = useState<string | null>(null);
+  const [activeStoryStepIndex, setActiveStoryStepIndex] = useState(0);
+  const [isStoryPlaying, setIsStoryPlaying] = useState(false);
+  const [storyRestoreState, setStoryRestoreState] = useState<StoryRestoreState | null>(null);
+  const [sceneRevision, setSceneRevision] = useState(0);
+  const [simulationTimeRevision, setSimulationTimeRevision] = useState(0);
 
   const speedRef = useRef(speed);
   const targetSpeedRef = useRef(speed);
@@ -38,37 +78,115 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
     targetSpeedRef.current = speed;
   }, [speed]);
 
-  // We no longer run the loop here. Instead, we expose a function to advance time
-  // which will be called by the TimeUpdater component inside the Canvas.
-  // This ensures time updates are synchronized with the render loop.
+  const recordSceneChange = useCallback(() => setSceneRevision((revision) => revision + 1), []);
 
-  const advanceTime = (delta: number) => {
-    if (isPlaying && timeRef.current) {
-      // Smoothly interpolate speed
-      // Lerp factor: higher = faster transition
+  const setIsPlaying = useCallback((playing: boolean) => {
+    setIsPlayingState(playing);
+    recordSceneChange();
+  }, [recordSceneChange]);
+
+  const setSpeed = useCallback((nextSpeed: number) => {
+    setSpeedState(nextSpeed);
+    recordSceneChange();
+  }, [recordSceneChange]);
+
+  const setIsTrueScale = useCallback((nextIsTrueScale: boolean) => {
+    setIsTrueScaleState(nextIsTrueScale);
+    recordSceneChange();
+  }, [recordSceneChange]);
+
+  const setFocusedBody = useCallback((id: string | null) => {
+    setFocusedBodyState(id);
+    recordSceneChange();
+  }, [recordSceneChange]);
+
+  const setShowConstellations = useCallback((show: boolean) => {
+    setShowConstellationsState(show);
+    recordSceneChange();
+  }, [recordSceneChange]);
+
+  const setShowLabels = useCallback((show: boolean) => {
+    setShowLabelsState(show);
+    recordSceneChange();
+  }, [recordSceneChange]);
+
+  const setShowMissionTrajectories = useCallback((show: boolean) => {
+    setShowMissionTrajectoriesState(show);
+    recordSceneChange();
+  }, [recordSceneChange]);
+
+  const setViewMode = useCallback((mode: 'solar-system' | 'observer-sky') => {
+    setViewModeState(mode);
+  }, []);
+
+  const setObserverLocation = useCallback((location: ObserverLocation) => {
+    setObserverLocationState(location);
+  }, []);
+
+  const setSimulationTime = useCallback((date: Date) => {
+    timeRef.current.setTime(date.getTime());
+    setSimulationTimeRevision((revision) => revision + 1);
+    recordSceneChange();
+  }, [recordSceneChange]);
+
+  const applySceneUrlState = useCallback((scene: SceneUrlState) => {
+    if (scene.date && Number.isFinite(scene.date.getTime())) {
+      timeRef.current.setTime(scene.date.getTime());
+      setSimulationTimeRevision((revision) => revision + 1);
+    }
+    if (scene.isPlaying !== undefined) setIsPlayingState(scene.isPlaying);
+    if (scene.speed !== undefined) setSpeedState(scene.speed);
+    if (scene.isTrueScale !== undefined) setIsTrueScaleState(scene.isTrueScale);
+    if (scene.focusedBody !== undefined) setFocusedBodyState(scene.focusedBody);
+    if (scene.showConstellations !== undefined) setShowConstellationsState(scene.showConstellations);
+    if (scene.showLabels !== undefined) setShowLabelsState(scene.showLabels);
+    if (scene.showMissionTrajectories !== undefined) setShowMissionTrajectoriesState(scene.showMissionTrajectories);
+  }, []);
+
+  const advanceTime = useCallback((delta: number) => {
+    if (isPlayingState && timeRef.current) {
       const damping = 2.0;
       speedRef.current += (targetSpeedRef.current - speedRef.current) * Math.min(1, delta * damping);
-
       const daysToAdd = speedRef.current * delta;
       const newTime = timeRef.current.getTime() + daysToAdd * 24 * 60 * 60 * 1000;
       timeRef.current.setTime(newTime);
     }
-  };
+  }, [isPlayingState]);
 
   return (
     <TimeContext.Provider value={{
-      timeRef, isPlaying, setIsPlaying, speed, setSpeed,
-      isTrueScale,
+      timeRef,
+      isPlaying: isPlayingState,
+      setIsPlaying,
+      speed,
+      setSpeed,
+      isTrueScale: isTrueScaleState,
       setIsTrueScale,
-      focusedBody,
+      focusedBody: focusedBodyState,
       setFocusedBody,
-      showConstellations,
+      showConstellations: showConstellationsState,
       setShowConstellations,
-      showLabels,
+      showLabels: showLabelsState,
       setShowLabels,
-      isTouring,
-      setIsTouring,
-      advanceTime,
+      showMissionTrajectories: showMissionTrajectoriesState,
+      setShowMissionTrajectories,
+      viewMode,
+      setViewMode,
+      observerLocation,
+      setObserverLocation,
+      activeStoryId,
+      setActiveStoryId,
+      activeStoryStepIndex,
+      setActiveStoryStepIndex,
+      isStoryPlaying,
+      setIsStoryPlaying,
+      storyRestoreState,
+      setStoryRestoreState,
+      sceneRevision,
+      simulationTimeRevision,
+      applySceneUrlState,
+      setSimulationTime,
+      advanceTime
     }}>
       {children}
     </TimeContext.Provider>
@@ -82,28 +200,23 @@ export const useTime = () => {
   return context;
 };
 
-// Hook for UI components that need to display the time
-// Updates at 10 FPS to avoid excessive re-renders
+// Hook for UI components that need to display the simulation time.
+// Updates at 10 FPS to avoid excessive re-renders.
 // eslint-disable-next-line react-refresh/only-export-components
 export const useCurrentTime = () => {
-  const { timeRef, isPlaying } = useTime();
+  const { timeRef, isPlaying, simulationTimeRevision } = useTime();
   const [displayTime, setDisplayTime] = useState<Date | null>(null);
 
   useEffect(() => {
-    // Initialize display time
-    if (timeRef.current) {
-      setDisplayTime(new Date(timeRef.current));
-    }
-  }, [timeRef]);
+    if (timeRef.current) setDisplayTime(new Date(timeRef.current));
+  }, [timeRef, simulationTimeRevision]);
 
   useEffect(() => {
     if (!isPlaying) return;
 
     const interval = setInterval(() => {
-      if (timeRef.current) {
-        setDisplayTime(new Date(timeRef.current));
-      }
-    }, 100); // 10 FPS
+      if (timeRef.current) setDisplayTime(new Date(timeRef.current));
+    }, 100);
 
     return () => clearInterval(interval);
   }, [isPlaying, timeRef]);

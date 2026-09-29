@@ -2,109 +2,147 @@ import { type RefObject, useEffect, useRef } from 'react';
 import { CameraControls } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { useTime } from '../../hooks/useTime';
-import { planets } from '../../data/bodies';
-import { getPlanetPosition } from '../../utils/astronomy';
+import { dwarfPlanets, planets } from '../../data/bodies';
+import { getDwarfPlanetPosition, getMoonPosition, getPlanetPosition, AU_SCALE } from '../../utils/astronomy';
+import { missions } from '../../data/missions';
+import { smallBodies } from '../../data/smallBodies';
+import { getTrajectoryState } from '../../utils/trajectory';
 import * as THREE from 'three';
 
 interface CameraControllerProps {
   controlsRef: RefObject<CameraControls | null>;
 }
 
+const moons = planets.flatMap((planet) =>
+  (planet.moons ?? []).map((moon) => ({ moon, parent: planet }))
+);
+
+const renderRadius = (radiusKm: number, isTrueScale: boolean): number =>
+  isTrueScale
+    ? (radiusKm / 149600000) * AU_SCALE
+    : radiusKm * 0.00002;
+
+const resolveFocusTarget = (id: string, date: Date, isTrueScale: boolean) => {
+  if (id === 'sun') {
+    const radius = renderRadius(695700, isTrueScale);
+    return {
+      position: new THREE.Vector3(),
+      viewRadius: isTrueScale ? radius * 4 : 20,
+      minimumDistance: isTrueScale ? radius * 8 : 3,
+    };
+  }
+
+  const planet = planets.find((item) => item.id === id);
+  if (planet) {
+    const [x, y, z] = getPlanetPosition(planet.astronomyBody, date);
+    let viewRadius = renderRadius(planet.radius, isTrueScale) * 4;
+    if (!isTrueScale && planet.id === 'earth') viewRadius *= 3;
+    if (!isTrueScale && (planet.id === 'jupiter' || planet.id === 'saturn')) viewRadius *= 2;
+    return {
+      position: new THREE.Vector3(x, y, z),
+      viewRadius,
+      minimumDistance: isTrueScale ? viewRadius * 1.5 : 3,
+    };
+  }
+
+  const moonEntry = moons.find((item) => item.moon.id === id);
+  if (moonEntry) {
+    const [parentX, parentY, parentZ] = getPlanetPosition(moonEntry.parent.astronomyBody, date);
+    const [moonX, moonY, moonZ] = getMoonPosition(moonEntry.parent.astronomyBody, moonEntry.moon, date);
+    const radius = renderRadius(moonEntry.moon.radius, isTrueScale);
+    return {
+      position: new THREE.Vector3(parentX + moonX, parentY + moonY, parentZ + moonZ),
+      viewRadius: radius * 4,
+      minimumDistance: Math.max(radius * 8, 0.00001),
+    };
+  }
+
+  const dwarfPlanet = dwarfPlanets.find((item) => item.id === id);
+  if (dwarfPlanet) {
+    const [x, y, z] = getDwarfPlanetPosition(dwarfPlanet, date);
+    const radius = renderRadius(dwarfPlanet.radius, isTrueScale);
+    return {
+      position: new THREE.Vector3(x, y, z),
+      viewRadius: radius * 4,
+      minimumDistance: Math.max(radius * 8, 0.00001),
+    };
+  }
+
+  const trajectory = missions.find((item) => item.id === id) ??
+    smallBodies.find((item) => item.id === id && item.samples);
+  if (trajectory?.samples) {
+    const state = getTrajectoryState(trajectory.samples, date);
+    if (!state) return null;
+    return {
+      position: new THREE.Vector3(
+        state.positionAu[0] * AU_SCALE,
+        state.positionAu[1] * AU_SCALE,
+        state.positionAu[2] * AU_SCALE
+      ),
+      viewRadius: 1,
+      minimumDistance: 0.3
+    };
+  }
+
+  return null;
+};
+
 export const CameraController = ({ controlsRef }: CameraControllerProps) => {
-  const { focusedBody, timeRef } = useTime();
+  const { focusedBody, timeRef, isTrueScale } = useTime();
   const transitionStartPos = useRef(new THREE.Vector3());
   const transitionStartTarget = useRef(new THREE.Vector3());
   const transitionStartTime = useRef(0);
   const isTransitioning = useRef(false);
   const lastTargetPos = useRef(new THREE.Vector3());
-  const TRANSITION_DURATION = 2.0; // Seconds
+  const TRANSITION_DURATION = 2;
 
-  // Handle focus changes (initial positioning)
   useEffect(() => {
     if (!controlsRef.current || !focusedBody) return;
 
-    // Capture start state
     controlsRef.current.getPosition(transitionStartPos.current);
     controlsRef.current.getTarget(transitionStartTarget.current);
     transitionStartTime.current = performance.now() / 1000;
     isTransitioning.current = true;
+  }, [focusedBody, controlsRef]);
 
-  }, [focusedBody, controlsRef]); // Removed timeRef and isTouring to avoid resetting on time updates
-
-  // Smooth follow on every frame
   useFrame((state, delta) => {
     if (!controlsRef.current || !focusedBody) return;
 
-    let planetX = 0, planetY = 0, planetZ = 0;
-    let viewRadius = 20; // Default for sun
+    const focus = resolveFocusTarget(focusedBody, timeRef.current, isTrueScale);
+    if (!focus) return;
 
-    // 1. Get Current Planet Position & Radius
-    if (focusedBody === 'sun') {
-      planetX = 0; planetY = 0; planetZ = 0;
-    } else {
-      const planet = planets.find((p) => p.id === focusedBody);
-      if (planet) {
-        [planetX, planetY, planetZ] = getPlanetPosition(planet.astronomyBody, timeRef.current);
-
-        // Calculate view radius (simplified from previous logic for brevity, but keeping core idea)
-        // We can reuse the logic if we want, but for now let's approximate or extract it.
-        // To keep it robust, let's just use a simpler heuristic or copy the logic.
-        // Let's use the planet radius * factor.
-        viewRadius = planet.radius * 0.00002 * 4; // Approx visual size
-        if (planet.id === 'earth') viewRadius *= 3; // Space for moon
-        if (planet.id === 'jupiter') viewRadius *= 2; // Space for moons
-        if (planet.id === 'saturn') viewRadius *= 2; // Rings
-      }
-    }
-
-    const currentPlanetPos = new THREE.Vector3(planetX, planetY, planetZ);
-
-    // 2. Calculate Ideal Camera Position (Cinematic Angle)
-    // We calculate this every frame so it tracks the planet
+    const currentTargetPos = focus.position;
     const fovFactor = 0.4142;
-    // Increase distance on mobile to ensure planets fit in narrower viewport
-    const isMobile = window.innerWidth < 768;
-    const distanceMultiplier = isMobile ? 0.8 : 0.5; // Further back on mobile
-    const distance = Math.max((viewRadius / fovFactor) * distanceMultiplier, 3);
+    const distanceMultiplier = window.innerWidth < 768 ? 0.8 : 0.5;
+    const distance = Math.max((focus.viewRadius / fovFactor) * distanceMultiplier, focus.minimumDistance);
 
-    // Vector from Sun to Planet (for rim lighting)
-    let sunToPlanet = currentPlanetPos.clone().normalize();
-    if (sunToPlanet.lengthSq() === 0) sunToPlanet = new THREE.Vector3(0, 1, 0); // Fallback for Sun
+    const sunToTarget = currentTargetPos.clone().normalize();
+    if (sunToTarget.lengthSq() === 0) sunToTarget.set(0, 1, 0);
 
-    // Dynamic Orbit Rotation
     const slowOrbitSpeed = 0.1;
     const timeOffset = state.clock.getElapsedTime() * slowOrbitSpeed;
-
-    // Rim lighting angle + dynamic orbit
-    const offsetDir = sunToPlanet.clone().applyAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 4 + timeOffset);
-    offsetDir.z += 0.5; // Look from above
+    const offsetDir = sunToTarget.clone()
+      .applyAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 4 + timeOffset);
+    offsetDir.z += 0.5;
     offsetDir.normalize();
 
-    const idealCameraPos = currentPlanetPos.clone().add(offsetDir.multiplyScalar(distance));
+    const idealCameraPos = currentTargetPos.clone().add(offsetDir.multiplyScalar(distance));
 
-
-    // 3. Handle Transition or Follow
     if (isTransitioning.current) {
-      const now = performance.now() / 1000;
-      const elapsed = now - transitionStartTime.current;
-      let t = Math.min(elapsed / TRANSITION_DURATION, 1);
+      const elapsed = performance.now() / 1000 - transitionStartTime.current;
+      let progress = Math.min(elapsed / TRANSITION_DURATION, 1);
+      progress = progress * progress * (3 - 2 * progress);
 
-      // Easing (Smoothstep)
-      t = t * t * (3 - 2 * t);
-
-      if (t >= 1) {
+      if (progress >= 1) {
         isTransitioning.current = false;
-        // Snap to final to ensure precision
         controlsRef.current.setLookAt(
           idealCameraPos.x, idealCameraPos.y, idealCameraPos.z,
-          currentPlanetPos.x, currentPlanetPos.y, currentPlanetPos.z,
+          currentTargetPos.x, currentTargetPos.y, currentTargetPos.z,
           false
         );
       } else {
-        // Interpolate
-        const nextPos = new THREE.Vector3().lerpVectors(transitionStartPos.current, idealCameraPos, t);
-        const nextTarget = new THREE.Vector3().lerpVectors(transitionStartTarget.current, currentPlanetPos, t);
-
+        const nextPos = new THREE.Vector3().lerpVectors(transitionStartPos.current, idealCameraPos, progress);
+        const nextTarget = new THREE.Vector3().lerpVectors(transitionStartTarget.current, currentTargetPos, progress);
         controlsRef.current.setLookAt(
           nextPos.x, nextPos.y, nextPos.z,
           nextTarget.x, nextTarget.y, nextTarget.z,
@@ -112,61 +150,21 @@ export const CameraController = ({ controlsRef }: CameraControllerProps) => {
         );
       }
     } else {
-      // Steady State: Offset-based Following
-      // This allows user to rotate around the planet while following
-      // We calculate offset relative to the NEW planet position to avoid jump
-      // But wait, if we use the offset from the PREVIOUS frame's camera pos relative to NEW planet pos,
-      // we are effectively dragging the camera along.
+      const deltaMove = currentTargetPos.clone().sub(lastTargetPos.current);
+      const currentCamPos = controlsRef.current.getPosition(new THREE.Vector3()).add(deltaMove);
+      const currentTarget = controlsRef.current.getTarget(new THREE.Vector3()).add(deltaMove);
+      const relativeOffset = currentCamPos.clone().sub(currentTargetPos);
+      relativeOffset.applyAxisAngle(new THREE.Vector3(0, 0, 1), slowOrbitSpeed * delta);
+      currentCamPos.copy(currentTargetPos).add(relativeOffset);
 
-      // Ideally:
-      // NewPos = PlanetPos + (OldPos - OldPlanetPos)
-      // But we don't have OldPlanetPos easily.
-      // Instead:
-      // NewPos = PlanetPos + (CurrentPos - PlanetPos) ??? No, CurrentPos is already outdated?
-      // No, CurrentPos is where the camera IS right now (rendered last frame).
-      // PlanetPos is where the planet IS right now (computed this frame).
-
-      // If we want to maintain the RELATIVE position:
-      // We need to know where the planet WAS last frame.
-      // Or, we can just use the "Ideal Offset" we calculated above?
-      // If we use "Ideal Offset", we force the camera to the cinematic angle, disabling user rotation.
-
-      // To allow user rotation:
-      // We need to apply the DELTA of planet movement to the camera.
-      // CameraPos += (PlanetPos - LastPlanetPos)
-
-      if (lastTargetPos.current) {
-        const deltaMove = currentPlanetPos.clone().sub(lastTargetPos.current);
-
-        // Get current camera state (which might have been modified by user interaction)
-        const currentCamPos = controlsRef.current.getPosition(new THREE.Vector3());
-        const currentTarget = controlsRef.current.getTarget(new THREE.Vector3());
-
-        // Apply planet movement to BOTH camera position and target
-        // This keeps the camera "attached" to the planet's frame of reference
-        // while preserving any manual panning/zooming (dollyToCursor)
-        const newCamPos = currentCamPos.add(deltaMove);
-        const newTarget = currentTarget.add(deltaMove);
-
-        // Dynamic Orbit: Rotate camera around the planet center
-        // We rotate the vector from Planet Center -> Camera
-        const relOffset = newCamPos.clone().sub(currentPlanetPos);
-        relOffset.applyAxisAngle(new THREE.Vector3(0, 0, 1), slowOrbitSpeed * delta);
-
-        // Apply rotation to camera position
-        newCamPos.copy(currentPlanetPos).add(relOffset);
-
-        controlsRef.current.setLookAt(
-          newCamPos.x, newCamPos.y, newCamPos.z,
-          newTarget.x, newTarget.y, newTarget.z,
-          false
-        );
-      }
+      controlsRef.current.setLookAt(
+        currentCamPos.x, currentCamPos.y, currentCamPos.z,
+        currentTarget.x, currentTarget.y, currentTarget.z,
+        false
+      );
     }
 
-    // Update last target ref
-    lastTargetPos.current.copy(currentPlanetPos);
-
+    lastTargetPos.current.copy(currentTargetPos);
   }, 1);
 
   return null;
