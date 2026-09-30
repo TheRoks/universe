@@ -1,20 +1,10 @@
-import { useState, type CSSProperties } from 'react';
+import { useState } from 'react';
 import { useTime } from '../../hooks/useTime';
 
 type DraftLocation = { latitude: string; longitude: string; timeZone: string };
 
-const inputStyle: CSSProperties = {
-  boxSizing: 'border-box',
-  width: '100%',
-  padding: '6px',
-  border: '1px solid #555',
-  borderRadius: '4px',
-  background: '#222',
-  color: 'white'
-};
-
 export const ObserverLocation = () => {
-  const { observerLocation, setObserverLocation, viewMode, setViewMode } = useTime();
+  const { observerLocation, setObserverLocation } = useTime();
   const [draft, setDraft] = useState<DraftLocation>({
     latitude: observerLocation?.latitude.toString() ?? '',
     longitude: observerLocation?.longitude.toString() ?? '',
@@ -71,44 +61,28 @@ export const ObserverLocation = () => {
   };
 
   return (
-    <details style={{ marginTop: '8px', borderTop: '1px solid rgba(255,255,255,0.12)', paddingTop: '8px' }}>
-      <summary style={{ cursor: 'pointer', color: '#ddd', fontSize: '0.9em' }}>Observer sky and location</summary>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', marginTop: '8px' }}>
-        <label style={{ color: '#bbb', fontSize: '0.8em' }}>
+    <details className="tool-disclosure observer-disclosure">
+      <summary><span className="summary-icon" aria-hidden="true">⌖</span> Observer location</summary>
+      <div className="location-grid">
+        <label>
           Latitude
-          <input aria-label="Observer latitude" type="number" min="-90" max="90" step="any" value={draft.latitude} onChange={(event) => setDraft({ ...draft, latitude: event.target.value })} style={inputStyle} />
+          <input aria-label="Observer latitude" type="number" min="-90" max="90" step="any" value={draft.latitude} onChange={(event) => setDraft({ ...draft, latitude: event.target.value })} />
         </label>
-        <label style={{ color: '#bbb', fontSize: '0.8em' }}>
+        <label>
           Longitude
-          <input aria-label="Observer longitude" type="number" min="-180" max="180" step="any" value={draft.longitude} onChange={(event) => setDraft({ ...draft, longitude: event.target.value })} style={inputStyle} />
+          <input aria-label="Observer longitude" type="number" min="-180" max="180" step="any" value={draft.longitude} onChange={(event) => setDraft({ ...draft, longitude: event.target.value })} />
         </label>
-        <label style={{ gridColumn: '1 / -1', color: '#bbb', fontSize: '0.8em' }}>
+        <label className="location-timezone">
           Time zone
-          <input aria-label="Observer time zone" type="text" value={draft.timeZone} onChange={(event) => setDraft({ ...draft, timeZone: event.target.value })} placeholder="Europe/Amsterdam" style={inputStyle} />
+          <input aria-label="Observer time zone" type="text" value={draft.timeZone} onChange={(event) => setDraft({ ...draft, timeZone: event.target.value })} placeholder="Europe/Amsterdam" />
         </label>
       </div>
-      <div style={{ display: 'flex', gap: '6px', marginTop: '7px' }}>
-        <button type="button" onClick={applyLocation} style={buttonStyle}>Apply coordinates</button>
-        <button type="button" onClick={requestLocation} style={buttonStyle}>Use my location</button>
+      <div className="location-actions">
+        <button className="subtle-button" type="button" onClick={applyLocation}>Apply coordinates</button>
+        <button className="subtle-button" type="button" onClick={requestLocation}>Use my location</button>
       </div>
-      <div style={{ display: 'flex', gap: '6px', marginTop: '7px' }}>
-        <button type="button" aria-pressed={viewMode === 'solar-system'} onClick={() => setViewMode('solar-system')} style={buttonStyle}>Heliocentric view</button>
-        <button type="button" aria-pressed={viewMode === 'observer-sky'} onClick={() => setViewMode('observer-sky')} style={buttonStyle}>Observer sky</button>
-      </div>
-      {status && <div role="status" aria-live="polite" style={{ color: '#c8d9e8', fontSize: '0.75em', marginTop: '6px' }}>{status}</div>}
-      <div style={{ color: '#999', fontSize: '0.72em', marginTop: '5px' }}>Coordinates stay in memory and are not added to scene links or saved by this app.</div>
+      {status && <div className="location-status" role="status" aria-live="polite">{status}</div>}
+      <p className="privacy-note">Coordinates stay in memory and are not added to scene links or saved by this app.</p>
     </details>
   );
-};
-
-const buttonStyle: CSSProperties = {
-  flex: 1,
-  minWidth: 0,
-  padding: '6px 4px',
-  border: '1px solid rgba(255,255,255,0.2)',
-  borderRadius: '4px',
-  background: '#303c4a',
-  color: 'white',
-  cursor: 'pointer',
-  fontSize: '0.72em'
 };

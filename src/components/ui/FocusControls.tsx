@@ -1,13 +1,20 @@
-import { useEffect, useState } from 'react';
-import { bodyCatalog, getCatalogBodyLabel, getCatalogKindLabel } from '../../data/bodyCatalog';
+import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
+import { bodyCatalog, getCatalogBody, getCatalogBodyLabel, getCatalogKindLabel } from '../../data/bodyCatalog';
 import type { CatalogBodyKind } from '../../data/bodyCatalog';
 import { useTime } from '../../hooks/useTime';
 import { StoryControls } from './StoryControls';
 import { ObserverLocation } from './ObserverLocation';
 
 const BODY_KINDS: CatalogBodyKind[] = ['star', 'planet', 'moon', 'dwarf-planet', 'comet', 'spacecraft'];
+const FEATURED_BODY_IDS = ['sun', 'earth', 'moon', 'mars', 'jupiter'];
 
-export const FocusControls = () => {
+interface FocusControlsProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export const FocusControls = ({ isOpen, onClose }: FocusControlsProps) => {
   const {
     focusedBody,
     setFocusedBody,
@@ -18,20 +25,8 @@ export const FocusControls = () => {
     showMissionTrajectories,
     setShowMissionTrajectories
   } = useTime();
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
-  const [isExpanded, setIsExpanded] = useState(!isMobile);
   const [searchQuery, setSearchQuery] = useState('');
-
-  useEffect(() => {
-    const handleResize = () => {
-      const mobile = window.innerWidth < 768;
-      setIsMobile(mobile);
-      if (!mobile) setIsExpanded(true);
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const normalizedQuery = searchQuery.trim().toLocaleLowerCase();
   const searchResults = normalizedQuery
     ? bodyCatalog.filter((body) =>
@@ -41,201 +36,149 @@ export const FocusControls = () => {
         .includes(normalizedQuery)
     ).slice(0, 8)
     : [];
+  const selectedBody = focusedBody ? getCatalogBody(focusedBody) : undefined;
 
-  const selectBody = (id: string) => {
+  useEffect(() => {
+    const focusSearch = (event: KeyboardEvent) => {
+      const target = event.target;
+      const isEditing = target instanceof HTMLElement &&
+        (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
+      if (event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey && !isEditing &&
+        searchInputRef.current?.getClientRects().length) {
+        event.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', focusSearch);
+    return () => window.removeEventListener('keydown', focusSearch);
+  }, []);
+
+  const selectBody = (id: string | null) => {
     setFocusedBody(id);
     setSearchQuery('');
   };
 
-  if (!isExpanded) {
-    return (
-      <button
-        type="button"
-        className="mobile-hit-target"
-        aria-label="Open focus controls"
-        aria-expanded={false}
-        onClick={() => setIsExpanded(true)}
-        style={{
-          position: 'absolute',
-          top: 10,
-          left: 10,
-          padding: '8px 12px',
-          background: 'rgba(0,0,0,0.7)',
-          color: 'white',
-          border: '1px solid rgba(255,255,255,0.2)',
-          borderRadius: '20px',
-          backdropFilter: 'blur(5px)',
-          zIndex: 1000,
-          cursor: 'pointer',
-          fontSize: '0.9em'
-        }}
-      >
-        🔍 Focus
-      </button>
-    );
-  }
-
   return (
-    <div style={{
-      position: 'absolute',
-      top: isMobile ? '10px' : '20px',
-      left: isMobile ? '10px' : '20px',
-      background: 'rgba(0, 0, 0, 0.7)',
-      padding: isMobile ? '8px' : '10px',
-      borderRadius: '8px',
-      color: 'white',
-      fontFamily: 'Arial, sans-serif',
-      zIndex: 1000,
-      fontSize: isMobile ? '0.9em' : '1em',
-      minWidth: isMobile ? '190px' : '220px',
-      maxHeight: isMobile ? 'calc(100dvh - 20px)' : undefined,
-      overflowY: isMobile ? 'auto' : undefined
-    }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-        <div style={{ fontSize: '0.9em', color: '#aaa' }}>Explore bodies</div>
-        {isMobile && (
-          <button
-            type="button"
-            className="mobile-hit-target"
-            aria-label="Collapse focus controls"
-            aria-expanded={isExpanded}
-            onClick={() => setIsExpanded(false)}
-            style={{ background: 'none', border: 'none', color: '#aaa', fontSize: '1.2em', padding: '0 5px', cursor: 'pointer' }}
-          >✕</button>
-        )}
+    <aside className={`glass-panel explorer-panel${isOpen ? ' is-open' : ''}`} aria-label="Explore the solar system">
+      <div className="panel-heading">
+        <div>
+          <span className="eyebrow">Navigate</span>
+          <h2>Explore</h2>
+        </div>
+        <button className="icon-button panel-close" type="button" onClick={onClose} aria-label="Close explore panel">×</button>
       </div>
 
-      <label htmlFor="body-search" style={{ display: 'block', fontSize: '0.8em', color: '#ccc', marginBottom: '4px' }}>
-        Search by name or type
+      <label className="search-field">
+        <span className="sr-only">Search planets, moons, missions</span>
+        <span className="search-glyph" aria-hidden="true">⌕</span>
+        <input
+          ref={searchInputRef}
+          id="body-search"
+          type="search"
+          value={searchQuery}
+          onChange={(event) => setSearchQuery(event.target.value)}
+          placeholder="Find a planet, moon, mission…"
+          autoComplete="off"
+          aria-controls="body-search-results"
+        />
+        <kbd>/</kbd>
       </label>
-      <input
-        className="mobile-hit-target"
-        id="body-search"
-        type="search"
-        value={searchQuery}
-        onChange={(event) => setSearchQuery(event.target.value)}
-        placeholder="Earth, moon, dwarf planet…"
-        autoComplete="off"
-        style={{
-          boxSizing: 'border-box',
-          width: '100%',
-          padding: '7px',
-          marginBottom: '6px',
-          border: '1px solid #555',
-          borderRadius: '4px',
-          background: '#222',
-          color: 'white'
-        }}
-      />
 
-      {normalizedQuery && (
-        <div aria-label="Search results" style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '3px',
-          maxHeight: '180px',
-          overflowY: 'auto',
-          marginBottom: '8px'
-        }}>
+      {normalizedQuery ? (
+        <div className="search-results" id="body-search-results" aria-label="Search results">
           {searchResults.length === 0 ? (
-            <div role="status" style={{ color: '#bbb', padding: '6px' }}>No matching bodies</div>
+            <div className="empty-search" role="status">No matching worlds. Try a body name or type.</div>
           ) : searchResults.map((body) => (
             <button
-              className="mobile-hit-target"
+              className="search-result"
               key={body.id}
               type="button"
               aria-pressed={focusedBody === body.id}
               onClick={() => selectBody(body.id)}
-              style={{
-                textAlign: 'left',
-                padding: '6px',
-                border: '1px solid rgba(255,255,255,0.12)',
-                borderRadius: '4px',
-                background: focusedBody === body.id ? '#315f86' : 'rgba(255,255,255,0.08)',
-                color: 'white',
-                cursor: 'pointer'
-              }}
             >
-              {getCatalogBodyLabel(body)}
-              <span style={{ color: '#bbb', fontSize: '0.8em' }}> · {getCatalogKindLabel(body.kind)}</span>
+              <span className="result-orb" style={{ '--body-accent': body.color } as CSSProperties} />
+              <span className="result-copy">
+                <strong>{getCatalogBodyLabel(body)}</strong>
+                <span>{getCatalogKindLabel(body.kind)}</span>
+              </span>
+              {focusedBody === body.id && <span className="result-current">In view</span>}
             </button>
           ))}
         </div>
+      ) : (
+        <>
+          <div className="section-caption">Popular destinations</div>
+          <div className="destination-grid">
+            {FEATURED_BODY_IDS.map((id) => {
+              const body = getCatalogBody(id);
+              if (!body) return null;
+              return (
+                <button
+                  className={`destination-chip${focusedBody === id ? ' is-selected' : ''}`}
+                  key={id}
+                  type="button"
+                  aria-pressed={focusedBody === id}
+                  onClick={() => selectBody(id)}
+                >
+                  <span className="destination-orb" style={{ '--body-accent': body.color } as CSSProperties} />
+                  {body.name}
+                </button>
+              );
+            })}
+          </div>
+          {selectedBody && (
+            <div className="current-target">
+              <span>Current focus</span>
+              <strong>{getCatalogBodyLabel(selectedBody)}</strong>
+            </div>
+          )}
+        </>
       )}
 
-      <label htmlFor="focus-target" style={{ display: 'block', fontSize: '0.8em', color: '#ccc', marginBottom: '4px' }}>
-        Focus target
-      </label>
-      <select
-        className="mobile-hit-target"
-        id="focus-target"
-        aria-label="Focus target"
-        value={focusedBody || ''}
-        onChange={(event) => setFocusedBody(event.target.value || null)}
-        style={{
-          boxSizing: 'border-box',
-          background: '#333',
-          color: 'white',
-          border: '1px solid #555',
-          padding: isMobile ? '5px' : '6px',
-          borderRadius: '4px',
-          width: '100%',
-          marginBottom: '10px',
-          fontSize: isMobile ? '0.85em' : '1em'
-        }}
-      >
-        <option value="">Free Camera</option>
-        {BODY_KINDS.map((kind) => {
-          const entries = bodyCatalog.filter((body) => body.kind === kind);
-          if (entries.length === 0) return null;
-          return (
-            <optgroup key={kind} label={getCatalogKindLabel(kind) + 's'}>
-              {entries.map((body) => (
-                <option key={body.id} value={body.id}>{getCatalogBodyLabel(body)}</option>
-              ))}
-            </optgroup>
-          );
-        })}
-      </select>
+      <details className="tool-disclosure">
+        <summary><span className="summary-icon" aria-hidden="true">☷</span> Browse full catalog</summary>
+        <label className="field-label" htmlFor="focus-target">Select a destination</label>
+        <select
+          id="focus-target"
+          value={focusedBody || ''}
+          onChange={(event) => selectBody(event.target.value || null)}
+        >
+          <option value="">Free camera</option>
+          {BODY_KINDS.map((kind) => {
+            const entries = bodyCatalog.filter((body) => body.kind === kind);
+            if (entries.length === 0) return null;
+            return (
+              <optgroup key={kind} label={`${getCatalogKindLabel(kind)}s`}>
+                {entries.map((body) => <option key={body.id} value={body.id}>{getCatalogBodyLabel(body)}</option>)}
+              </optgroup>
+            );
+          })}
+        </select>
+      </details>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <input
-            type="checkbox"
-            id="constellations"
-            checked={showConstellations}
-            onChange={(event) => setShowConstellations(event.target.checked)}
-          />
-          <label className="mobile-hit-target" htmlFor="constellations" style={{ display: 'flex', alignItems: 'center', fontSize: '0.9em', cursor: 'pointer' }}>
-            Heliocentric constellation backdrop
+      <details className="tool-disclosure">
+        <summary><span className="summary-icon" aria-hidden="true">◈</span> Layers &amp; tools</summary>
+        <div className="layer-options">
+          <label className="toggle-row" htmlFor="constellations">
+            <input id="constellations" type="checkbox" checked={showConstellations} onChange={(event) => setShowConstellations(event.target.checked)} />
+            <span><strong>Constellation backdrop</strong><small>Fixed star map around the Sun</small></span>
+          </label>
+          <label className="toggle-row" htmlFor="mission-trajectories">
+            <input id="mission-trajectories" type="checkbox" checked={showMissionTrajectories} onChange={(event) => setShowMissionTrajectories(event.target.checked)} />
+            <span><strong>Mission paths</strong><small>Spacecraft and comet samples</small></span>
+          </label>
+          <label className="toggle-row" htmlFor="labels">
+            <input id="labels" type="checkbox" checked={showLabels} onChange={(event) => setShowLabels(event.target.checked)} />
+            <span><strong>Object labels</strong><small>Label the selected body</small></span>
           </label>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <input
-            type="checkbox"
-            id="mission-trajectories"
-            checked={showMissionTrajectories}
-            onChange={(event) => setShowMissionTrajectories(event.target.checked)}
-          />
-          <label className="mobile-hit-target" htmlFor="mission-trajectories" style={{ display: 'flex', alignItems: 'center', fontSize: '0.9em', cursor: 'pointer' }}>
-            Show spacecraft and comet paths
-          </label>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <input
-            type="checkbox"
-            id="labels"
-            checked={showLabels}
-            onChange={(event) => setShowLabels(event.target.checked)}
-          />
-          <label className="mobile-hit-target" htmlFor="labels" style={{ display: 'flex', alignItems: 'center', fontSize: '0.9em', cursor: 'pointer' }}>
-            Show Focused Label
-          </label>
-        </div>
-      </div>
+      </details>
 
       <ObserverLocation />
-      <StoryControls />
-    </div>
+      <details className="tool-disclosure story-disclosure">
+        <summary><span className="summary-icon" aria-hidden="true">✦</span> Guided journeys</summary>
+        <StoryControls />
+      </details>
+    </aside>
   );
 };

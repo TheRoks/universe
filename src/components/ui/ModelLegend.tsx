@@ -3,17 +3,10 @@ interface ModelLegendProps {
 }
 
 export const ModelLegend = ({ isTrueScale }: ModelLegendProps) => (
-  <details style={{
-    marginTop: '4px',
-    paddingTop: '8px',
-    borderTop: '1px solid rgba(255,255,255,0.1)',
-    fontSize: '0.8em',
-    color: '#ccc'
-  }}>
-    <summary style={{ cursor: 'pointer', color: '#ddd' }}>
-      Model and scale notes
+  <details className="tool-disclosure model-legend">
+    <summary><span className="summary-icon" aria-hidden="true">ⓘ</span> Model and scale notes
     </summary>
-    <ul style={{ margin: '8px 0 0', paddingLeft: '20px', lineHeight: 1.45 }}>
+    <ul>
       <li>
         {isTrueScale
           ? 'Sun, planet, dwarf-planet, and moon radii use the same AU-to-scene scale as planetary positions.'
