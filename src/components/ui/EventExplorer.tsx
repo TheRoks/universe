@@ -54,77 +54,66 @@ export const EventExplorer = ({ onClose }: { onClose: () => void }) => {
   };
 
   return (
-    <section aria-label="Astronomical event explorer" style={{
-      display: 'flex',
-      flexDirection: 'column',
-      gap: '8px',
-      padding: '10px',
-      background: 'rgba(0, 0, 0, 0.4)',
-      borderRadius: '6px',
-      border: '1px solid rgba(255,255,255,0.12)',
-      maxHeight: 'min(44vh, 380px)',
-      overflowY: 'auto'
-    }}>
-      <div style={{ display: 'flex', gap: '6px' }}>
-        <label style={{ flex: 1 }}>
-          <span style={{ display: 'block', fontSize: '0.76em', color: '#bbb', marginBottom: '3px' }}>Search events</span>
+    <section className="event-explorer" aria-label="Astronomical event explorer">
+      <div className="event-search-row">
+        <label className="event-search-field">
+          <span className="field-label">Search events</span>
           <input
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="eclipse, Mars, full moon…"
-            style={{ boxSizing: 'border-box', width: '100%', padding: '6px', background: '#171717', color: 'white', border: '1px solid #555', borderRadius: '4px' }}
           />
         </label>
-        <button type="button" onClick={onClose} aria-label="Close event explorer" style={{ alignSelf: 'end', padding: '6px 9px', color: 'white', background: '#333', border: '1px solid #555', borderRadius: '4px', cursor: 'pointer' }}>✕</button>
+        <button className="icon-button" type="button" onClick={onClose} aria-label="Close event explorer">×</button>
       </div>
 
-      <div style={{ display: 'flex', gap: '6px' }}>
-        <label style={{ flex: 1 }}>
-          <span style={{ display: 'block', fontSize: '0.76em', color: '#bbb', marginBottom: '3px' }}>Time range</span>
-          <select value={range} onChange={(event) => setRange(event.target.value as EventRange)} style={{ width: '100%', padding: '6px', background: '#222', color: 'white', border: '1px solid #555', borderRadius: '4px' }}>
+      <div className="event-filters">
+        <label>
+          <span className="field-label">Time range</span>
+          <select value={range} onChange={(event) => setRange(event.target.value as EventRange)}>
             <option value="all">Past and upcoming</option>
             <option value="past">Past year</option>
             <option value="upcoming">Coming year</option>
           </select>
         </label>
-        <label style={{ flex: 1 }}>
-          <span style={{ display: 'block', fontSize: '0.76em', color: '#bbb', marginBottom: '3px' }}>Event type</span>
-          <select value={kind} onChange={(event) => setKind(event.target.value as 'all' | AstronomicalEventKind)} style={{ width: '100%', padding: '6px', background: '#222', color: 'white', border: '1px solid #555', borderRadius: '4px' }}>
+        <label>
+          <span className="field-label">Event type</span>
+          <select value={kind} onChange={(event) => setKind(event.target.value as 'all' | AstronomicalEventKind)}>
             {EVENT_TYPES.map((type) => <option key={type.value} value={type.value}>{type.label}</option>)}
           </select>
         </label>
       </div>
 
-      <div aria-live="polite" style={{ color: '#bbb', fontSize: '0.75em' }}>
+      <div className="event-count" aria-live="polite">
         {filteredEvents.length} events within one year before or after {formatUtc(referenceDate)}. Times are UTC.
       </div>
 
       {selectedEvent && (
-        <div role="status" style={{ padding: '8px', borderLeft: '3px solid #7ecfff', background: 'rgba(20,80,110,0.35)' }}>
+        <div className="selected-event" role="status">
           <strong>{selectedEvent.title}</strong>
-          <div style={{ fontSize: '0.8em', marginTop: '3px' }}>{formatUtc(selectedEvent.date)}</div>
-          <div style={{ fontSize: '0.76em', color: '#ddd', marginTop: '5px' }}>{selectedEvent.description}</div>
+          <time dateTime={selectedEvent.date.toISOString()}>{formatUtc(selectedEvent.date)}</time>
+          <div>{selectedEvent.description}</div>
         </div>
       )}
 
-      <div role="list" aria-label="Matching astronomical events" style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-        {filteredEvents.length === 0 ? <div role="status" style={{ padding: '8px', color: '#bbb' }}>No events match this search.</div> : filteredEvents.map((event) => (
+      <div className="event-list" role="list" aria-label="Matching astronomical events">
+        {filteredEvents.length === 0 ? <div className="empty-search" role="status">No events match this search.</div> : filteredEvents.map((event) => (
           <div role="listitem" key={event.id}>
             <button
               type="button"
               onClick={() => selectEvent(event)}
               aria-pressed={selectedEvent?.id === event.id}
-              style={{ display: 'flex', width: '100%', justifyContent: 'space-between', gap: '8px', textAlign: 'left', padding: '7px', color: 'white', background: selectedEvent?.id === event.id ? '#315f86' : 'rgba(51,102,204,0.35)', border: '1px solid rgba(255,255,255,0.16)', borderRadius: '4px', cursor: 'pointer' }}
             >
-              <span>{event.title}</span>
-              <time dateTime={event.date.toISOString()} style={{ flexShrink: 0, color: '#ddd', fontSize: '0.83em' }}>{formatUtc(event.date)}</time>
+              <span className="event-mark" aria-hidden="true">✦</span>
+              <span className="event-title">{event.title}</span>
+              <time dateTime={event.date.toISOString()}>{formatUtc(event.date)}</time>
             </button>
           </div>
         ))}
       </div>
 
-      <p style={{ margin: 0, color: '#bbb', fontSize: '0.72em' }}>
+      <p className="event-disclaimer">
         Predictions use Astronomy Engine. Local solar-eclipse listings appear after you set observer coordinates and use only the in-memory location; global eclipse listings do not guarantee local visibility.
       </p>
     </section>

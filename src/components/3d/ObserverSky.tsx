@@ -42,10 +42,10 @@ export const ObserverSky = () => {
   if (!currentTime) return null;
   if (!observerLocation) {
     return (
-      <main aria-label="Observer sky view" style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: 'white', background: 'radial-gradient(ellipse at 50% 36%, #153250 0%, #07111f 55%, #02050a 100%)', fontFamily: 'Arial, sans-serif' }}>
-        <section style={{ maxWidth: '420px', padding: '24px', textAlign: 'center', background: 'rgba(0,0,0,0.65)', borderRadius: '12px' }}>
+      <main aria-label="Observer sky view" className="observer-sky observer-sky--empty">
+        <section className="observer-empty-card">
           <h1>Set an observer location</h1>
-          <p>Enter latitude and longitude in “Observer sky and location”, or choose “Use my location”. Coordinates are kept in memory for this session.</p>
+          <p>Open Explore → Observer location to enter latitude and longitude, or choose “Use my location”. Coordinates stay in memory for this session.</p>
         </section>
       </main>
     );
@@ -54,10 +54,10 @@ export const ObserverSky = () => {
   const formatAngle = (angle: number) => `${angle.toFixed(1)}°`;
 
   return (
-    <main aria-label="Observer sky view" style={{ position: 'absolute', inset: 0, overflow: 'auto', color: '#eef7ff', background: 'radial-gradient(ellipse at 50% 36%, #153250 0%, #07111f 55%, #02050a 100%)', fontFamily: 'Arial, sans-serif' }}>
-      <div style={{ position: 'absolute', top: 16, left: '50%', transform: 'translateX(-50%)', textAlign: 'center', pointerEvents: 'none' }}>
-        <div style={{ color: '#b8d5ee', fontSize: '0.82em', letterSpacing: '0.1em', textTransform: 'uppercase' }}>Observer sky · topocentric horizontal coordinates</div>
-        <div style={{ marginTop: '4px', fontSize: '0.9em' }}>{observerLocation.latitude.toFixed(3)}°, {observerLocation.longitude.toFixed(3)}° · {observerLocation.timeZone}</div>
+    <main aria-label="Observer sky view" className="observer-sky">
+      <div className="observer-heading">
+        <div className="eyebrow">Observer sky · horizontal coordinates</div>
+        <div>{observerLocation.latitude.toFixed(3)}°, {observerLocation.longitude.toFixed(3)}° · {observerLocation.timeZone}</div>
       </div>
 
       <svg viewBox={`0 0 ${VIEWBOX_SIZE} ${VIEWBOX_SIZE}`} role="img" aria-label="Horizon dome showing visible planets by azimuth and altitude" style={{ position: 'absolute', width: 'min(78vw, 72vh)', height: 'min(78vw, 72vh)', top: '50%', left: '50%', transform: 'translate(-50%, -54%)', overflow: 'visible' }}>
@@ -89,21 +89,21 @@ export const ObserverSky = () => {
         })}
       </svg>
 
-      <section aria-label="Current sky coordinates" style={{ position: 'absolute', left: '50%', bottom: 112, transform: 'translateX(-50%)', width: 'min(92vw, 700px)', maxHeight: '28vh', overflow: 'auto', padding: '10px 12px', border: '1px solid rgba(255,255,255,0.18)', borderRadius: '10px', background: 'rgba(1,8,17,0.78)', backdropFilter: 'blur(8px)' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', marginBottom: '7px', color: '#c9dced', fontSize: '0.78em' }}>
+      <section className="observer-coordinate-card" aria-label="Current sky coordinates">
+        <div className="observer-coordinate-heading">
           <span>{currentTime.toLocaleString(undefined, { timeZone: observerLocation.timeZone, dateStyle: 'medium', timeStyle: 'medium' })}</span>
           <span>{visible.length} object{visible.length === 1 ? '' : 's'} above the apparent horizon</span>
         </div>
         {positions.length === 0 ? <div role="status">No coordinates are available for this date.</div> : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '4px 14px', fontSize: '0.76em' }}>
+          <div className="observer-coordinate-grid">
             {positions.map((position) => (
-              <div key={position.id} style={{ color: position.altitude >= 0 ? '#f2f7ff' : '#8191a2' }}>
+              <div className={position.altitude >= 0 ? 'is-above-horizon' : 'is-below-horizon'} key={position.id}>
                 <strong>{position.name}</strong>: alt {formatAngle(position.altitude)}, az {formatAngle(position.azimuth)} · rise {formatLocalTime(position.nextRise, observerLocation.timeZone)} · set {formatLocalTime(position.nextSet, observerLocation.timeZone)}
               </div>
             ))}
           </div>
         )}
-        <div style={{ marginTop: '7px', color: '#92a7bc', fontSize: '0.88em' }}>Horizon positions include standard atmospheric refraction. Rise/set values are calculated for this observer and shown in the selected time zone.</div>
+        <div className="observer-footnote">Horizon positions include standard atmospheric refraction. Rise/set values are calculated for this observer and shown in the selected time zone.</div>
       </section>
     </main>
   );

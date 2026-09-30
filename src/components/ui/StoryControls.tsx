@@ -68,53 +68,42 @@ export const StoryControls = () => {
   };
 
   return (
-    <section aria-label="Guided stories" style={{ marginTop: '10px', padding: '8px', background: 'rgba(0,0,0,0.35)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '6px' }}>
-      <label htmlFor="story-picker" style={{ display: 'block', marginBottom: '5px', color: '#ddd', fontSize: '0.82em' }}>Guided stories</label>
+    <section className="story-tools" aria-label="Guided stories">
+      <label className="field-label" htmlFor="story-picker">Choose a journey</label>
       <select
         id="story-picker"
         value={activeStoryId ?? selectedStoryId}
         disabled={Boolean(activeStory)}
         onChange={(event) => setSelectedStoryId(event.target.value)}
-        style={{ boxSizing: 'border-box', width: '100%', padding: '6px', color: 'white', background: '#222', border: '1px solid #555', borderRadius: '4px' }}
       >
         {stories.map((story) => <option key={story.id} value={story.id}>{story.title}</option>)}
       </select>
 
       {activeStory && step && (
-        <div aria-live="polite" style={{ marginTop: '7px', fontSize: '0.78em' }}>
-          <strong>{activeStoryStepIndex + 1}/{activeStory.steps.length}: {step.title}</strong>
-          <p style={{ margin: '4px 0', color: '#ddd', lineHeight: 1.35 }}>{step.narration}</p>
+        <div className="story-step" aria-live="polite">
+          <span className="eyebrow">Chapter {activeStoryStepIndex + 1} of {activeStory.steps.length}</span>
+          <strong>{step.title}</strong>
+          <p>{step.narration}</p>
         </div>
       )}
 
-      <div style={{ display: 'flex', gap: '5px', marginTop: '7px' }}>
+      <div className="story-actions">
         {!activeStory ? (
-          <button type="button" disabled={!selectedStory} onClick={() => selectedStory && startStory(selectedStory)} style={buttonStyle('#1976d2')}>
+          <button className="primary-button" type="button" disabled={!selectedStory} onClick={() => selectedStory && startStory(selectedStory)}>
             Start story
           </button>
         ) : (
           <>
-            <button type="button" onClick={() => moveToStep(activeStoryStepIndex - 1)} disabled={activeStoryStepIndex === 0} aria-label="Previous story step" style={buttonStyle('#444')}>←</button>
-            <button type="button" onClick={() => setIsStoryPlaying(!isStoryPlaying)} aria-pressed={isStoryPlaying} style={buttonStyle('#1976d2')}>
+            <button className="subtle-button" type="button" onClick={() => moveToStep(activeStoryStepIndex - 1)} disabled={activeStoryStepIndex === 0} aria-label="Previous story step">←</button>
+            <button className="primary-button" type="button" onClick={() => setIsStoryPlaying(!isStoryPlaying)} aria-pressed={isStoryPlaying}>
               {isStoryPlaying ? 'Pause' : 'Play'}
             </button>
-            <button type="button" onClick={() => moveToStep(activeStoryStepIndex + 1)} disabled={activeStoryStepIndex >= activeStory.steps.length - 1} aria-label="Next story step" style={buttonStyle('#444')}>→</button>
-            <button type="button" onClick={stopStory} style={buttonStyle('#733')}>Stop</button>
+            <button className="subtle-button" type="button" onClick={() => moveToStep(activeStoryStepIndex + 1)} disabled={activeStoryStepIndex >= activeStory.steps.length - 1} aria-label="Next story step">→</button>
+            <button className="subtle-button story-stop" type="button" onClick={stopStory}>Stop</button>
           </>
         )}
       </div>
-      {!activeStory && selectedStory && <div style={{ marginTop: '5px', color: '#bbb', fontSize: '0.72em' }}>{selectedStory.summary}</div>}
+      {!activeStory && selectedStory && <p className="story-summary">{selectedStory.summary}</p>}
     </section>
   );
 };
-
-const buttonStyle = (background: string): React.CSSProperties => ({
-  flex: 1,
-  minWidth: 0,
-  padding: '6px 7px',
-  color: 'white',
-  background,
-  border: '1px solid rgba(255,255,255,0.2)',
-  borderRadius: '4px',
-  cursor: 'pointer'
-});

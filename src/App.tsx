@@ -1,20 +1,92 @@
+import { useEffect, useState } from 'react';
 import { Scene } from './components/3d/Scene';
+import { ObserverSky } from './components/3d/ObserverSky';
 import { TimeControls } from './components/ui/TimeControls';
 import { FocusControls } from './components/ui/FocusControls';
 import { InfoPanel } from './components/ui/InfoPanel';
-import { TimeProvider } from './hooks/useTime';
+import { TimeProvider, useTime } from './hooks/useTime';
 import { SceneUrlSync } from './components/ui/SceneUrlSync';
-import { ObserverSky } from './components/3d/ObserverSky';
-import { useTime } from './hooks/useTime';
+
+type CompactPanel = 'explore' | 'details' | null;
 
 const SolarSystemExperience = () => {
-  const { viewMode } = useTime();
+  const { viewMode, setViewMode, focusedBody } = useTime();
+  const [compactPanel, setCompactPanel] = useState<CompactPanel>(null);
+  const [eventExplorerOpen, setEventExplorerOpen] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 981px)');
+    const closePanels = () => setCompactPanel(null);
+    media.addEventListener('change', closePanels);
+    return () => media.removeEventListener('change', closePanels);
+  }, []);
+
+  const togglePanel = (panel: Exclude<CompactPanel, null>) => {
+    const nextPanel = compactPanel === panel ? null : panel;
+    if (nextPanel) setEventExplorerOpen(false);
+    setCompactPanel(nextPanel);
+  };
+
+  const handleEventExplorerOpenChange = (isOpen: boolean) => {
+    if (isOpen) setCompactPanel(null);
+    setEventExplorerOpen(isOpen);
+  };
+
   return (
-    <div style={{ width: '100vw', height: '100vh', position: 'relative' }}>
-      {viewMode === 'observer-sky' ? <ObserverSky /> : <Scene />}
-      <InfoPanel />
-      <TimeControls />
-      <FocusControls />
+    <div className="app-shell">
+      <main className="scene-stage" aria-label={viewMode === 'observer-sky' ? 'Observer sky' : 'Solar system model'}>
+        {viewMode === 'observer-sky' ? <ObserverSky /> : <Scene />}
+      </main>
+
+      <header className="app-header">
+        <div className="brand-lockup" aria-label="Solar System Explorer">
+          <span className="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" role="presentation">
+              <circle cx="20" cy="20" r="4" />
+              <ellipse cx="20" cy="20" rx="16" ry="7" transform="rotate(-28 20 20)" />
+              <circle className="brand-orbit-dot" cx="32" cy="13" r="2.2" />
+            </svg>
+          </span>
+          <span className="brand-copy">
+            <strong>ORBITAL</strong>
+            <span>Solar system observatory</span>
+          </span>
+        </div>
+
+        <nav className="compact-panel-nav" aria-label="Open panels">
+          <button type="button" aria-pressed={compactPanel === 'explore'} onClick={() => togglePanel('explore')}>
+            <span aria-hidden="true">⌕</span> Explore
+          </button>
+          <button type="button" aria-pressed={compactPanel === 'details'} onClick={() => togglePanel('details')}>
+            <span aria-hidden="true">◉</span> {focusedBody ? 'Details' : 'Guide'}
+          </button>
+        </nav>
+
+        <div className="header-trailing">
+          <span className="model-status"><span className="status-dot" /> Live model</span>
+          <div className="view-switch" role="group" aria-label="View mode">
+            <button type="button" aria-pressed={viewMode === 'solar-system'} onClick={() => setViewMode('solar-system')}>
+              <span aria-hidden="true">◌</span><span>Orbit</span>
+            </button>
+            <button type="button" aria-pressed={viewMode === 'observer-sky'} onClick={() => setViewMode('observer-sky')}>
+              <span aria-hidden="true">✳</span><span>Sky</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <FocusControls
+        isOpen={compactPanel === 'explore'}
+        onClose={() => setCompactPanel(null)}
+      />
+      <InfoPanel
+        isOpen={compactPanel === 'details'}
+        onClose={() => setCompactPanel(null)}
+      />
+      <TimeControls
+        eventsOpen={eventExplorerOpen}
+        onEventsOpenChange={handleEventExplorerOpenChange}
+      />
     </div>
   );
 };

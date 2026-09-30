@@ -1,46 +1,66 @@
-import { useTime, useCurrentTime } from '../../hooks/useTime';
+import { useEffect, useMemo, useState } from 'react';
+import type { ChangeEvent } from 'react';
 import { format } from 'date-fns';
-import { useState, useEffect } from 'react';
+import { useCurrentTime, useTime } from '../../hooks/useTime';
 import { createSceneUrl } from '../../utils/sceneUrl';
+import { getAstronomicalEvents } from '../../utils/events';
 import { ModelLegend } from './ModelLegend';
 import { EventExplorer } from './EventExplorer';
 
-export const TimeControls = () => {
-  const { timeRef, isPlaying, setIsPlaying, speed, setSpeed, isTrueScale, setIsTrueScale, focusedBody, showLabels, showConstellations, showMissionTrajectories, setSimulationTime } = useTime();
+const DAY_MS = 86_400_000;
+const WINDOW_DAYS = 365;
+
+interface TimeControlsProps {
+  eventsOpen: boolean;
+  onEventsOpenChange: (isOpen: boolean) => void;
+}
+
+export const TimeControls = ({ eventsOpen, onEventsOpenChange }: TimeControlsProps) => {
+  const {
+    timeRef, isPlaying, setIsPlaying, speed, setSpeed, isTrueScale, setIsTrueScale,
+    focusedBody, showLabels, showConstellations, showMissionTrajectories,
+    setSimulationTime, observerLocation
+  } = useTime();
   const currentTime = useCurrentTime();
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
-  const [showPresets, setShowPresets] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(!isMobile);
   const [shareUrl, setShareUrl] = useState('');
   const [shareStatus, setShareStatus] = useState('');
+  const [timelineCenter, setTimelineCenter] = useState(() => timeRef.current.getTime());
+  const rangeStart = timelineCenter - WINDOW_DAYS * DAY_MS;
+  const rangeEnd = timelineCenter + WINDOW_DAYS * DAY_MS;
 
-  const setCurrentTime = (date: Date) => {
+  const timelineEvents = useMemo(() => getAstronomicalEvents(new Date(timelineCenter), {
+    rangeDays: WINDOW_DAYS,
+    ...(observerLocation ? { observer: { latitude: observerLocation.latitude, longitude: observerLocation.longitude } } : {})
+  }), [observerLocation, timelineCenter]);
+  const eventMarkers = useMemo(() => timelineEvents.filter((event, index, events) =>
+    event.kind !== 'moon-phase' && events.findIndex((candidate) => candidate.date.toDateString() === event.date.toDateString()) === index
+  ), [timelineEvents]);
+
+  useEffect(() => {
+    if (!currentTime) return;
+    const liveTimestamp = timeRef.current.getTime();
+    if (liveTimestamp < rangeStart || liveTimestamp > rangeEnd) {
+      setTimelineCenter(liveTimestamp);
+    }
+  }, [currentTime, rangeEnd, rangeStart, timeRef]);
+
+  const updateDate = (date: Date) => {
+    const timestamp = date.getTime();
+    if (timestamp < rangeStart || timestamp > rangeEnd) setTimelineCenter(timestamp);
     setSimulationTime(date);
   };
 
-  const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const date = new Date(e.target.value);
-    if (!isNaN(date.getTime())) {
-      // Preserve current time of day
-      if (currentTime) {
-        date.setHours(currentTime.getHours(), currentTime.getMinutes());
-      }
-      setCurrentTime(date);
-    }
+  const handleDateChange = (event: ChangeEvent<HTMLInputElement>) => {
+    if (!currentTime || !event.target.value) return;
+    const isoTime = currentTime.toISOString().slice(11, 19);
+    const date = new Date(`${event.target.value}T${isoTime}Z`);
+    if (Number.isFinite(date.getTime())) updateDate(date);
   };
-
-  const togglePlay = () => setIsPlaying(!isPlaying);
 
   const handleShareScene = async () => {
     const url = createSceneUrl({
-      date: new Date(timeRef.current),
-      speed,
-      isPlaying,
-      focusedBody,
-      isTrueScale,
-      showLabels,
-      showConstellations,
-      showMissionTrajectories
+      date: new Date(timeRef.current), speed, isPlaying, focusedBody, isTrueScale,
+      showLabels, showConstellations, showMissionTrajectories
     }, window.location.href);
     setShareUrl(url);
     try {
@@ -48,220 +68,97 @@ export const TimeControls = () => {
       await navigator.clipboard.writeText(url);
       setShareStatus('Scene link copied');
     } catch {
-      setShareStatus('Select the link below and copy it');
+      setShareStatus('Copy the scene link below');
     }
   };
 
-  useEffect(() => {
-    const handleResize = () => {
-      const mobile = window.innerWidth < 768;
-      setIsMobile(mobile);
-      if (!mobile) setIsExpanded(true);
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
   if (!currentTime) return null;
-
-  if (!isExpanded) {
-    return (
-      <button
-        type="button"
-        className="mobile-hit-target"
-        aria-expanded={false}
-        onClick={() => setIsExpanded(true)}
-        style={{
-          position: 'absolute',
-          bottom: isMobile ? 80 : 20,
-          left: '50%',
-          transform: 'translateX(-50%)',
-          padding: isMobile ? '12px 20px' : '8px 12px',
-          background: 'rgba(20, 20, 30, 0.9)',
-          color: 'white',
-          border: '2px solid rgba(255,255,255,0.3)',
-          borderRadius: '24px',
-          backdropFilter: 'blur(10px)',
-          zIndex: 1000,
-          cursor: 'pointer',
-          fontSize: isMobile ? '1em' : '0.9em',
-          fontWeight: 'bold',
-          boxShadow: '0 4px 12px rgba(0,0,0,0.5)'
-        }}
-      >
-        ⏱️ Time Controls
-      </button>
-    );
-  }
+  const clampedTime = Math.min(rangeEnd, Math.max(rangeStart, currentTime.getTime()));
 
   return (
-    <div style={{
-      position: 'absolute',
-      bottom: isMobile ? 10 : 20,
-      left: isMobile ? 10 : '50%',
-      right: isMobile ? 10 : 'auto',
-      transform: isMobile ? 'none' : 'translateX(-50%)',
-      color: 'white',
-      background: 'rgba(20, 20, 30, 0.8)',
-      padding: isMobile ? '10px' : '16px',
-      borderRadius: isMobile ? '8px' : '12px',
-      display: 'flex',
-      flexDirection: 'column',
-      gap: isMobile ? '8px' : '10px',
-      backdropFilter: 'blur(10px)',
-      border: '1px solid rgba(255,255,255,0.1)',
-      fontFamily: 'monospace',
-      zIndex: 1000,
-      fontSize: isMobile ? '0.85em' : '1em',
-      boxSizing: 'border-box',
-      maxHeight: 'calc(100dvh - 20px)',
-      overflowY: 'auto'
-    }}>
-      <div style={{ textAlign: 'center', fontSize: '1.2em', fontWeight: 'bold', position: 'relative' }}>
-        {format(currentTime, 'yyyy-MM-dd HH:mm')}
-        {isMobile && (
-          <button
-            type="button"
-            className="mobile-hit-target"
-            aria-label="Collapse time controls"
-            aria-expanded={isExpanded}
-            onClick={() => setIsExpanded(false)}
-            style={{
-              position: 'absolute',
-              right: 0,
-              top: '50%',
-              transform: 'translateY(-50%)',
-              background: 'none',
-              border: 'none',
-              color: '#aaa',
-              fontSize: '1em',
-              padding: '5px',
-              cursor: 'pointer'
-            }}
-          >✕</button>
-        )}
-      </div>
-
-      <div style={{ display: 'flex', gap: '10px', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap' }}>
+    <section className="glass-panel timeline-dock" aria-label="Simulation timeline">
+      <div className="timeline-primary-row">
         <button
+          className={`play-button${isPlaying ? ' is-playing' : ''}`}
           type="button"
-          className="mobile-hit-target"
-          onClick={togglePlay}
-          style={{
-            cursor: 'pointer',
-            padding: '8px 16px',
-            background: isPlaying ? '#ff4444' : '#44ff44',
-            border: 'none',
-            borderRadius: '4px',
-            color: 'black',
-            fontWeight: 'bold'
-          }}
+          onClick={() => setIsPlaying(!isPlaying)}
+          aria-label={isPlaying ? 'Pause simulation' : 'Play simulation'}
+          aria-pressed={isPlaying}
         >
-          {isPlaying ? 'PAUSE' : 'PLAY'}
+          <span aria-hidden="true">{isPlaying ? 'Ⅱ' : '▶'}</span>
         </button>
-
-        <input
-          className="mobile-hit-target"
-          type="date"
-          value={format(currentTime, 'yyyy-MM-dd')}
-          onChange={handleDateChange}
-          style={{
-            padding: '8px',
-            borderRadius: '4px',
-            border: '1px solid #444',
-            background: '#222',
-            color: 'white',
-            fontSize: isMobile ? '0.9em' : '1em'
-          }}
-        />
-
-        <button
-          type="button"
-          className="mobile-hit-target"
-          onClick={() => setShowPresets(!showPresets)}
-          style={{
-            cursor: 'pointer',
-            padding: '8px 12px',
-            background: '#3366cc',
-            border: 'none',
-            borderRadius: '4px',
-            color: 'white',
-            fontWeight: 'bold',
-            fontSize: isMobile ? '0.85em' : '0.9em'
-          }}
-        >
-          {showPresets ? '✕' : '⏱️ Events'}
-        </button>
-      </div>
-
-      {showPresets && <EventExplorer onClose={() => setShowPresets(false)} />}
-
-      <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-        <span style={{ fontSize: '0.8em' }}>Speed:</span>
-        <input
-          className="mobile-hit-target"
-          type="range"
-          min="-365"
-          max="365"
-          step="1"
-          value={speed}
-          onChange={(e) => setSpeed(parseFloat(e.target.value))}
-          style={{ width: isMobile ? '120px' : '200px', flex: isMobile ? 1 : 'none' }}
-        />
-        <span style={{ width: '80px', textAlign: 'right', fontSize: '0.8em' }}>
-          {speed} days/s
-        </span>
-      </div>
-
-      <div style={{ display: 'flex', gap: '10px', alignItems: 'center', justifyContent: 'center' }}>
-        <label className="mobile-hit-target" style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.9em', cursor: 'pointer' }}>
-          <input
-            type="checkbox"
-            checked={isTrueScale}
-            onChange={(e) => setIsTrueScale(e.target.checked)}
-          />
-          Use physical body radii
+        <div className="timeline-date-block">
+          <span className="eyebrow">Simulation date · UTC</span>
+          <time dateTime={currentTime.toISOString()}>{format(currentTime, 'EEE, d MMM yyyy · HH:mm:ss')}</time>
+        </div>
+        <label className="date-picker-wrap">
+          <span className="sr-only">Choose simulation date</span>
+          <input type="date" value={currentTime.toISOString().slice(0, 10)} onChange={handleDateChange} />
         </label>
+        <button className="subtle-button today-button" type="button" onClick={() => updateDate(new Date())}>Today</button>
+        <button className={`subtle-button events-button${eventsOpen ? ' is-active' : ''}`} type="button" onClick={() => onEventsOpenChange(!eventsOpen)} aria-expanded={eventsOpen}>
+          <span aria-hidden="true">✦</span> Events
+        </button>
       </div>
 
-      <button
-        type="button"
-        className="mobile-hit-target"
-        onClick={() => void handleShareScene()}
-        style={{
-          padding: '7px 10px',
-          border: '1px solid rgba(255,255,255,0.2)',
-          borderRadius: '4px',
-          background: '#285b77',
-          color: 'white',
-          cursor: 'pointer'
-        }}
-      >
-        Copy scene link
-      </button>
-      <div role="status" aria-live="polite" style={{ minHeight: '1em', textAlign: 'center', fontSize: '0.75em', color: '#bbb' }}>
-        {shareStatus}
+      <div className="timeline-scrubber-row">
+        <span className="timeline-edge-label">{format(new Date(rangeStart), 'yyyy')}</span>
+        <div className="timeline-rail">
+          <div className="timeline-event-ticks" aria-hidden="true">
+            {eventMarkers.map((event) => (
+              <span key={event.id} title={event.title} style={{ left: `${((event.date.getTime() - rangeStart) / (rangeEnd - rangeStart)) * 100}%` }} />
+            ))}
+          </div>
+          <input
+            type="range"
+            aria-label="Scrub simulation date"
+            min={rangeStart}
+            max={rangeEnd}
+            step={60_000}
+            value={clampedTime}
+            onChange={(event) => setSimulationTime(new Date(Number(event.target.value)))}
+          />
+        </div>
+        <span className="timeline-edge-label">{format(new Date(rangeEnd), 'yyyy')}</span>
       </div>
-      {shareUrl && (
-        <input
-          type="url"
-          aria-label="Shareable scene URL"
-          readOnly
-          value={shareUrl}
-          onFocus={(event) => event.currentTarget.select()}
-          style={{
-            boxSizing: 'border-box',
-            width: '100%',
-            padding: '6px',
-            background: '#111',
-            color: '#ddd',
-            border: '1px solid #555',
-            borderRadius: '4px',
-            fontSize: '0.75em'
-          }}
-        />
+
+      <div className="timeline-secondary-row">
+        <label className="speed-control">
+          <span>Speed</span>
+          <input
+            type="range"
+            min="-365"
+            max="365"
+            step="1"
+            value={speed}
+            onChange={(event) => setSpeed(Number(event.target.value))}
+            aria-label="Simulation speed"
+          />
+          <strong>{speed > 0 ? '+' : ''}{speed} <small>days/s</small></strong>
+        </label>
+        <details className="timeline-settings">
+          <summary><span aria-hidden="true">⚙</span> View settings</summary>
+          <div className="timeline-settings-popover">
+            <label className="toggle-row compact-toggle">
+              <input type="checkbox" checked={isTrueScale} onChange={(event) => setIsTrueScale(event.target.checked)} />
+              <span><strong>Physical body radii</strong><small>Use the same AU scale for object size</small></span>
+            </label>
+            <ModelLegend isTrueScale={isTrueScale} />
+          </div>
+        </details>
+        <button className="share-button" type="button" onClick={() => void handleShareScene()} aria-label="Copy shareable scene link">
+          <span aria-hidden="true">↗</span><span>Share scene</span>
+        </button>
+      </div>
+
+      {shareStatus && <div className="share-feedback" role="status" aria-live="polite">{shareStatus}</div>}
+      {shareUrl && <input className="share-url-field" type="url" aria-label="Shareable scene URL" readOnly value={shareUrl} onFocus={(event) => event.currentTarget.select()} />}
+
+      {eventsOpen && (
+        <div className="event-popover">
+          <EventExplorer onClose={() => onEventsOpenChange(false)} />
+        </div>
       )}
-      <ModelLegend isTrueScale={isTrueScale} />
-    </div>
+    </section>
   );
 };

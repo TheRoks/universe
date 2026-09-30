@@ -7,7 +7,7 @@ export const Background = () => {
   return (
     <mesh>
       <sphereGeometry args={[5000, 64, 64]} />
-      <meshBasicMaterial map={texture} side={BackSide} color="#1a1a1a" />
+      <meshBasicMaterial map={texture} side={BackSide} color="#626e91" />
     </mesh>
   );
 };
