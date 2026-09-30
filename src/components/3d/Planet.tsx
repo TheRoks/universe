@@ -1,7 +1,7 @@
 import { useRef, useMemo, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { ThreeEvent } from '@react-three/fiber';
-import { Mesh, Group, SphereGeometry } from 'three';
+import { Mesh, Group, SphereGeometry, BackSide } from 'three';
 import { useTexture } from '@react-three/drei';
 import type { PlanetData } from '../../data/bodies';
 import { getPlanetPosition } from '../../utils/astronomy';
@@ -46,6 +46,13 @@ export const Planet = ({ data }: PlanetProps) => {
         <group rotation={[tilt, 0, 0]} onClick={handlePlanetClick}>
           <PlanetSurface data={data} size={size} />
 
+          {focusedBody === data.id && (
+            <mesh raycast={() => null}>
+              <sphereGeometry args={[size * 1.24, 28, 28]} />
+              <meshBasicMaterial color={data.color} side={BackSide} transparent opacity={0.25} depthWrite={false} />
+            </mesh>
+          )}
+
           {/* Atmosphere Glow */}
           {data.atmosphereColor && (
             <Atmosphere radius={size * 1.2} color={data.atmosphereColor} />
@@ -71,7 +78,7 @@ export const Planet = ({ data }: PlanetProps) => {
           <BodyLabel name={data.name} position={[0, size + 0.12, 0]} />
         )}
       </group>
-      <Orbit body={data.astronomyBody} color={data.color} />
+      <Orbit body={data.astronomyBody} color={data.color} highlighted={focusedBody === data.id} />
     </group>
   );
 };
