@@ -1,6 +1,6 @@
 # Solar System Explorer
 
-A browser-based solar-system sandbox built with React, TypeScript, Vite, React Three Fiber, Three.js, and Astronomy Engine. Explore modeled bodies in a Sun-centered 3D scene, inspect date-dependent measurements and events, follow guided stories, or switch to an observer's sky.
+A browser-based solar-system sandbox built with React, TypeScript, Vite, React Three Fiber, Three.js, and Astronomy Engine. Explore modeled bodies in a Sun-centered 3D scene, inspect date-dependent measurements and events, follow guided stories, or view the sky from an observer's location and phone direction.
 
 ## Features
 
@@ -12,6 +12,7 @@ A browser-based solar-system sandbox built with React, TypeScript, Vite, React T
 - Follow three guided stories about the solar-system layout, eclipse geometry, and small worlds.
 - Copy a scene URL containing the date, playback rate, focus, size mode, labels, constellation backdrop, and trajectory visibility.
 - Enter latitude, longitude, and an IANA time zone for the observer-sky view, or request browser location explicitly. Coordinates stay in memory and are not included in scene links.
+- Start the mobile Augmented view to align the camera with the live sky, including all valid entries from the bundled Bright Star Catalogue and the Sun, Moon, and eight planets.
 - Toggle the curated spacecraft and comet trajectories.
 
 ## Controls
@@ -20,6 +21,7 @@ A browser-based solar-system sandbox built with React, TypeScript, Vite, React T
 - **Time controls:** play or pause, choose a date, set a rate from −365 to +365 simulation days per real second, open the event explorer, change body-size mode, and copy a scene link.
 - **Details panel:** inspect sources and date-dependent values, then choose another object for comparison.
 - **Observer sky and location:** apply manual coordinates and a time zone or explicitly request browser geolocation, then choose the observer-sky view.
+- **Augmented sky:** on a supported mobile browser over HTTPS, start the view to request camera, location, and compass/motion access. Align the heading to geographic north if the browser only provides relative orientation. Turn off the camera to use a dark sky background.
 - **Scene navigation:** drag to rotate, scroll to zoom, and click a rendered object to focus it.
 
 ## Model and data limits
@@ -30,6 +32,8 @@ Voyager, Cassini, Perseverance, and Halley paths are static JPL Horizons samples
 
 The **Heliocentric constellation backdrop** is a fixed star-pattern overlay in the Sun-centered scene. It is not a location-aware night sky. The separate observer-sky view calculates topocentric azimuth, altitude, and rise/set times for the Sun, Moon, and planets using the entered location and simulation time. It is a model prediction, not a weather, horizon-obstruction, or visibility service.
 
+Augmented view uses the real current time and GPS location for its live projection. It plots all 9,096 valid entries retrieved from the Yale Bright Star Catalogue (BSC5, VizieR V/50), including proper-motion propagation from the catalogue's FK5 J2000.0 epoch. It also plots the Sun, Moon, and eight solar-system planets. This finite bright-star catalogue is not a census of every star in the universe; exoplanets are not separate resolved points in the sky. The camera frames remain local to the browser. The display does not detect clouds, daylight, light pollution, or obstructions, and phone compass/camera calibration can shift overlay positions.
+
 Event and planetary calculations use Astronomy Engine. Global eclipse dates do not imply local visibility. Local solar-eclipse results are computed only after observer coordinates are supplied. Approximation notes and date validity are shown with the relevant body or view.
 
 ## Data and asset attribution
@@ -37,6 +41,7 @@ Event and planetary calculations use Astronomy Engine. Global eclipse dates do n
 - Planet and dwarf-planet mean radii, masses, and sidereal rotations link to the [JPL Planetary Physical Parameters](https://ssd.jpl.nasa.gov/planets/phys_par.html). Moon mean radii link to the [JPL Satellite Physical Parameters](https://ssd.jpl.nasa.gov/sats/phys_par/sep.html).
 - Mean temperatures link to NASA's [Solar System Temperatures](https://science.nasa.gov/resource/solar-system-temperatures/). The giant-planet values refer to an atmospheric pressure level comparable to Earth's sea level, not a solid surface.
 - Sampled mission and comet vectors were generated from [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/); the static samples and their frame, interval, and validity metadata are in `src/data/missions.ts` and `src/data/smallBodies.ts`. This app does not call JPL SSD APIs from the browser.
+- Augmented view uses the [Bright Star Catalogue, 5th Revised Edition (Hoffleit & Warren, 1991), VizieR V/50](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=V%2F50%2Fcatalog), provided by CDS Strasbourg. The catalog file contains its retrieval date, coordinate frame, epoch, proper-motion units, and VizieR acknowledgement. Regenerate it with `npm run data:update-bright-stars`.
 - Planet, moon, Sun, and ring textures are loaded from the [`threex.planets` image paths](https://github.com/jeromeetienne/threex.planets), whose README attributes its planet maps to PlanetPixelEmporium. The app currently loads these files remotely, so an unavailable or changed upstream asset can affect rendering.
 - The source and license for `public/textures/milky_way.jpg` are not recorded in this repository yet. The asset is JPEG data and is named accordingly.
 
@@ -55,6 +60,7 @@ Available scripts:
 npm run build   # TypeScript project build and optimized Vite output
 npm run lint    # ESLint
 npm run preview # Serve the built dist/ directory locally
+npm run data:update-bright-stars # Refresh the attributed bright-star catalog from VizieR
 ```
 
 ## Cloudflare Pages
