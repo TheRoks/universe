@@ -11,6 +11,20 @@ type PermissionAwareDeviceOrientation = typeof DeviceOrientationEvent & {
   requestPermission?: (absolute?: boolean) => Promise<PermissionState>;
 };
 
+type SensorPermissionsPolicy = {
+  allowsFeature: (feature: string) => boolean;
+};
+
+const getBlockedSensorFeatures = (): string[] => {
+  const documentWithPolicy = document as Document & {
+    permissionsPolicy?: SensorPermissionsPolicy;
+    featurePolicy?: SensorPermissionsPolicy;
+  };
+  const policy = documentWithPolicy.permissionsPolicy ?? documentWithPolicy.featurePolicy;
+  if (!policy) return [];
+  return ['accelerometer', 'gyroscope', 'magnetometer'].filter((feature) => !policy.allowsFeature(feature));
+};
+
 const getScreenAngle = (): number => {
   const screenAngle = window.screen.orientation?.angle;
   if (typeof screenAngle === 'number') return screenAngle;
@@ -33,6 +47,7 @@ export const useAugmentedSky = () => {
   const { observerLocation, setObserverLocation } = useTime();
   const [isStarting, setIsStarting] = useState(false);
   const [isActive, setIsActive] = useState(false);
+  const [isOrientationListening, setIsOrientationListening] = useState(false);
   const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
   const [cameraEnabled, setCameraEnabled] = useState(true);
   const [cameraError, setCameraError] = useState('');
@@ -43,6 +58,9 @@ export const useAugmentedSky = () => {
   const cameraStreamRef = useRef<MediaStream | null>(null);
   const orientationRef = useRef<Quaternion | null>(null);
   const hasOrientationRef = useRef(false);
+  const sawOrientationEventRef = useRef(false);
+  const sawEmptyOrientationEventRef = useRef(false);
+  const permissionRequestMadeRef = useRef(false);
   const absoluteOrientationRef = useRef(false);
   const startOperationRef = useRef(0);
 
@@ -53,10 +71,14 @@ export const useAugmentedSky = () => {
   }, []);
 
   useEffect(() => {
-    if (!isActive) return;
+    if (!isOrientationListening) return;
 
     const handleOrientation = (event: DeviceOrientationEvent, isAbsolute = event.absolute) => {
-      if (event.alpha === null || event.beta === null || event.gamma === null) return;
+      sawOrientationEventRef.current = true;
+      if (event.alpha === null || event.beta === null || event.gamma === null) {
+        sawEmptyOrientationEventRef.current = true;
+        return;
+      }
       const sample: DeviceOrientationSample = {
         alpha: event.alpha,
         beta: event.beta,
@@ -77,22 +99,32 @@ export const useAugmentedSky = () => {
     const handleAbsoluteOrientation = (event: DeviceOrientationEvent) => handleOrientation(event, true);
     window.addEventListener('deviceorientation', handleDeviceOrientation, true);
     window.addEventListener('deviceorientationabsolute', handleAbsoluteOrientation, true);
-    const noSensorTimer = window.setTimeout(() => {
+    const noSensorTimer = isActive ? window.setTimeout(() => {
       if (!hasOrientationRef.current) {
-        setStartError('No phone orientation readings are available. Try a mobile browser that supports compass and motion sensors.');
+        const blockedFeatures = getBlockedSensorFeatures();
+        if (blockedFeatures.length > 0) {
+          setStartError(`This page is blocked from reading ${blockedFeatures.join(', ')} by its embedding permissions policy.`);
+        } else if (sawEmptyOrientationEventRef.current) {
+          setStartError('Chrome sent orientation events without sensor values. In Chrome site settings, allow Motion sensors for this site, then reload and try again.');
+        } else if (permissionRequestMadeRef.current) {
+          setStartError('Chrome granted sensor access but sent no orientation readings. Check Chrome site settings → Motion sensors for this site, make sure Android Sensors Off is disabled, then reload and try again.');
+        } else {
+          setStartError('No orientation events reached this page. Check Chrome site settings → Motion sensors, make sure Android Sensors Off is disabled, and open the site directly in Chrome.');
+        }
       }
-    }, 5000);
+    }, 6500) : null;
     return () => {
       window.removeEventListener('deviceorientation', handleDeviceOrientation, true);
       window.removeEventListener('deviceorientationabsolute', handleAbsoluteOrientation, true);
-      window.clearTimeout(noSensorTimer);
+      if (noSensorTimer !== null) window.clearTimeout(noSensorTimer);
     };
-  }, [isActive]);
+  }, [isActive, isOrientationListening]);
 
   const start = useCallback(async () => {
     const operation = ++startOperationRef.current;
     setStartError('');
     setCameraError('');
+    permissionRequestMadeRef.current = false;
     if (!window.isSecureContext) {
       setStartError('Augmented view needs a secure HTTPS connection to access your phone sensors, location, and camera.');
       return;
@@ -106,6 +138,7 @@ export const useAugmentedSky = () => {
     try {
       const orientationApi = DeviceOrientationEvent as PermissionAwareDeviceOrientation;
       if (orientationApi.requestPermission) {
+        permissionRequestMadeRef.current = true;
         const permission = await orientationApi.requestPermission(true);
         if (operation !== startOperationRef.current) return;
         if (permission !== 'granted') {
@@ -113,6 +146,16 @@ export const useAugmentedSky = () => {
           return;
         }
       }
+
+      sawOrientationEventRef.current = false;
+      sawEmptyOrientationEventRef.current = false;
+      hasOrientationRef.current = false;
+      orientationRef.current = null;
+      setOrientationReceived(false);
+      setOrientationAbsolute(false);
+      absoluteOrientationRef.current = false;
+      setHeadingCorrection(0);
+      setIsOrientationListening(true);
 
       const locationPromise = requestLocation().catch(() => null);
       const cameraPromise = navigator.mediaDevices?.getUserMedia
@@ -143,22 +186,18 @@ export const useAugmentedSky = () => {
         setObserverLocation(location);
       } else if (!observerLocation) {
         stream?.getTracks().forEach((track) => track.stop());
+        setIsOrientationListening(false);
         setStartError('Allow location access or set an observer location in Explore → Observer location before starting Augmented view.');
         return;
       }
 
-      hasOrientationRef.current = false;
-      orientationRef.current = null;
-      setOrientationReceived(false);
-      setOrientationAbsolute(false);
-      absoluteOrientationRef.current = false;
-      setHeadingCorrection(0);
       cameraStreamRef.current = stream;
       setCameraStream(stream);
       setCameraEnabled(Boolean(stream));
       setIsActive(true);
     } catch (error) {
       if (operation !== startOperationRef.current) return;
+      setIsOrientationListening(false);
       const message = error instanceof Error ? error.message : 'Could not start augmented view.';
       setStartError(message);
     } finally {
@@ -174,6 +213,7 @@ export const useAugmentedSky = () => {
     setCameraEnabled(false);
     setIsStarting(false);
     setIsActive(false);
+    setIsOrientationListening(false);
     setOrientationReceived(false);
     setOrientationAbsolute(false);
     absoluteOrientationRef.current = false;
