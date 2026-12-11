@@ -1,10 +1,11 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { ThreeEvent } from '@react-three/fiber';
+import { Vector4 } from 'three';
 import type { Group, Mesh, MeshStandardMaterial } from 'three';
 import { useTexture } from '@react-three/drei';
 import type { PlanetData } from '../../data/bodies';
-import { AU_SCALE, getPlanetPosition } from '../../utils/astronomy';
+import { AU_SCALE, getMoonPosition, getPlanetPosition } from '../../utils/astronomy';
 import { useTime } from '../../hooks/useTime';
 import { Orbit } from './Orbit';
 import { Ring } from './Ring';
@@ -13,11 +14,12 @@ import { Moon } from './Moon';
 import { Atmosphere } from './Atmosphere';
 import { BodyLabel } from './BodyLabel';
 import { setColorTexture } from './useColorTexture';
+import { applySolarShadow } from './solarShadow';
 
 // Readable limb profiles for the rendered globe sizes.
-const atmosphereProfiles: Record<string, { thickness: number; density: number }> = {
+const atmosphereProfiles: Record<string, { thickness: number; density: number; twilight?: string }> = {
   venus: { thickness: 0.075, density: 5.2 },
-  earth: { thickness: 0.05, density: 6.5 },
+  earth: { thickness: 0.05, density: 6.5, twilight: '#f99b59' },
   mars: { thickness: 0.04, density: 2.5 },
 };
 
@@ -25,12 +27,21 @@ export const Planet = ({ data }: { data: PlanetData }) => {
   const groupRef = useRef<Group>(null);
   const { timeRef, isTrueScale, setFocusedBody, focusedBody, showLabels } = useTime();
   const isFocused = focusedBody === data.id;
+  const casters = useMemo(() => (data.moons ?? []).map(() => new Vector4()), [data.moons]);
 
   useFrame(() => {
-    groupRef.current?.position.set(...getPlanetPosition(data.astronomyBody, timeRef.current));
-  });
+    const date = timeRef.current;
+    groupRef.current?.position.set(...getPlanetPosition(data.astronomyBody, date));
+    data.moons?.forEach((moon, index) => {
+      const caster = casters[index];
+      const [x, y, z] = getMoonPosition(data.astronomyBody, moon, date);
+      const radius = isTrueScale ? moon.radius / 149_600_000 * AU_SCALE : moon.radius * 0.00002;
+      caster.set(x, y, z, radius);
+    });
+  }, -2);
 
   const size = isTrueScale ? (data.radius / 149600000) * AU_SCALE : data.radius * 0.00002;
+  const framingRadius = size * (data.rings?.outerRadius ?? 1);
   const tilt = data.id === 'saturn' ? 0.466 : data.id === 'uranus' ? 1.706 : data.id === 'earth' ? 0.409 : 0;
   const atmosphere = atmosphereProfiles[data.id];
 
@@ -43,7 +54,7 @@ export const Planet = ({ data }: { data: PlanetData }) => {
     <group>
       <group ref={groupRef}>
         <group rotation={[tilt, 0, 0]} onClick={handlePlanetClick}>
-          <PlanetSurface data={data} size={size} isFocused={isFocused} />
+          <PlanetSurface data={data} size={size} isFocused={isFocused} casters={casters} />
 
           {data.atmosphereColor && atmosphere && (
             <Atmosphere radius={size} color={data.atmosphereColor} {...atmosphere} />
@@ -53,19 +64,33 @@ export const Planet = ({ data }: { data: PlanetData }) => {
         </group>
 
         {data.moons?.map((moon) => (
-          <Moon key={moon.id} data={moon} parentBody={data.astronomyBody} />
+          <Moon key={moon.id} data={moon} parentBody={data.astronomyBody} parentRadius={size} />
         ))}
 
         {showLabels && isFocused && (
-          <BodyLabel name={data.name} radius={size * (data.rings?.outerRadius ?? 1)} />
+          <BodyLabel name={data.name} radius={framingRadius} />
         )}
       </group>
-      <Orbit body={data.astronomyBody} color={data.color} highlighted={isFocused} hasFocus={focusedBody !== null} />
+      <Orbit
+        body={data.astronomyBody}
+        color={data.color}
+        highlighted={isFocused}
+        hasFocus={focusedBody !== null}
+        anchor={groupRef}
+        framingRadius={framingRadius}
+      />
     </group>
   );
 };
 
-const PlanetSurface = ({ data, size, isFocused }: { data: PlanetData; size: number; isFocused: boolean }) => {
+interface PlanetSurfaceProps {
+  data: PlanetData;
+  size: number;
+  isFocused: boolean;
+  casters: Vector4[];
+}
+
+const PlanetSurface = ({ data, size, isFocused, casters }: PlanetSurfaceProps) => {
   const textureUrls = useMemo(() => ({
     albedo: data.textureUrl,
     ...(data.bumpMapUrl && { bump: data.bumpMapUrl }),
@@ -79,12 +104,20 @@ const PlanetSurface = ({ data, size, isFocused }: { data: PlanetData; size: numb
     if (!data.rings || !maps.ringMask) return undefined;
     return createRingShadow(maps.ringMask, data.rings.innerRadius, data.rings.outerRadius);
   }, [data.rings, maps.ringMask]);
+  const surfaceShader: MeshStandardMaterial['onBeforeCompile'] = (shader, renderer) => {
+    ringShadow?.(shader, renderer);
+    applySolarShadow(shader, casters);
+  };
+  const cloudShader: MeshStandardMaterial['onBeforeCompile'] = (shader, renderer) => {
+    invertCloudMask(shader, renderer);
+    applySolarShadow(shader, casters);
+  };
 
   const surfaceRef = useRef<Mesh>(null);
   const cloudsRef = useRef<Mesh>(null);
   const { isPlaying } = useTime();
   const rotationSpeed = (2 * Math.PI) / data.rotationPeriod;
-  const segments = isFocused ? 72 : 32;
+  const segments = isFocused ? 96 : 32;
 
   useFrame((_state, delta) => {
     if (!isPlaying) return;
@@ -94,17 +127,18 @@ const PlanetSurface = ({ data, size, isFocused }: { data: PlanetData; size: numb
 
   return (
     <>
-      <mesh ref={surfaceRef} scale={size} castShadow receiveShadow>
+      <mesh ref={surfaceRef} scale={size}>
         <sphereGeometry args={[1, segments, segments / 2]} />
         <meshPhysicalMaterial
           map={maps.albedo}
           bumpMap={maps.bump}
           bumpScale={size * 0.018}
-          onBeforeCompile={ringShadow}
+          onBeforeCompile={surfaceShader}
+          customProgramCacheKey={() => `planet:${Boolean(ringShadow)}:${casters.length}`}
           roughness={0.91}
-          clearcoat={maps.specular ? 0.75 : 0}
+          clearcoat={maps.specular ? 0.63 : 0}
           clearcoatMap={maps.specular}
-          clearcoatRoughness={0.23}
+          clearcoatRoughness={0.31}
         />
       </mesh>
 
@@ -114,7 +148,8 @@ const PlanetSurface = ({ data, size, isFocused }: { data: PlanetData; size: numb
           <meshStandardMaterial
             color="#e7f2ff"
             alphaMap={maps.cloudMask}
-            onBeforeCompile={invertCloudMask}
+            onBeforeCompile={cloudShader}
+            customProgramCacheKey={() => `clouds:${casters.length}`}
             transparent
             opacity={0.68}
             depthWrite={false}

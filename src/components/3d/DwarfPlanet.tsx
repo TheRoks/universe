@@ -52,7 +52,7 @@ export const DwarfPlanet = ({ data }: DwarfPlanetProps) => {
     const [x, y, z] = getDwarfPlanetPosition(data, timeRef.current);
     groupRef.current.position.set(x, y, z);
     if (meshRef.current) meshRef.current.rotation.y += 0.001;
-  });
+  }, -2);
 
   const handleClick = (event: ThreeEvent<MouseEvent>) => {
     event.stopPropagation();
@@ -70,7 +70,7 @@ export const DwarfPlanet = ({ data }: DwarfPlanetProps) => {
         opacity={focusedBody && focusedBody !== data.id ? 0.09 : 0.25}
       />
       <group ref={groupRef} onClick={handleClick}>
-        <mesh ref={meshRef} castShadow receiveShadow geometry={geometry}>
+        <mesh ref={meshRef} geometry={geometry}>
           <meshStandardMaterial map={texture} color={data.color} />
         </mesh>
         {showLabels && focusedBody === data.id && (

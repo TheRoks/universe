@@ -1,5 +1,5 @@
 import { type RefObject, useEffect, useRef } from 'react';
-import { CameraControls } from '@react-three/drei';
+import type { TrackingCameraControls } from './TrackingCameraControls';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useTime } from '../../hooks/useTime';
 import { dwarfPlanets, planets } from '../../data/bodies';
@@ -10,7 +10,7 @@ import { getTrajectoryState } from '../../utils/trajectory';
 import * as THREE from 'three';
 
 interface CameraControllerProps {
-  controlsRef: RefObject<CameraControls | null>;
+  controlsRef: RefObject<TrackingCameraControls | null>;
 }
 
 const moons = planets.flatMap((planet) =>
@@ -23,23 +23,19 @@ const renderRadius = (radiusKm: number, isTrueScale: boolean): number =>
     : radiusKm * 0.00002;
 
 const NORTH = new THREE.Vector3(0, 0, 1);
-const resolveFocusTarget = (id: string, date: Date, isTrueScale: boolean) => {
+const resolveFocusRadius = (id: string, date: Date, isTrueScale: boolean, position: THREE.Vector3): number | null => {
   if (id === 'sun') {
     const radius = isTrueScale ? renderRadius(695700, true) : 2;
-    return {
-      position: new THREE.Vector3(),
-      viewRadius: radius * 1.15,
-    };
+    position.set(0, 0, 0);
+    return radius * 1.15;
   }
 
   const planet = planets.find((item) => item.id === id);
   if (planet) {
     const [x, y, z] = getPlanetPosition(planet.astronomyBody, date);
     const viewRadius = renderRadius(planet.radius, isTrueScale) * (planet.rings?.outerRadius ?? 1);
-    return {
-      position: new THREE.Vector3(x, y, z),
-      viewRadius,
-    };
+    position.set(x, y, z);
+    return viewRadius;
   }
 
   const moonEntry = moons.find((item) => item.moon.id === id);
@@ -47,20 +43,16 @@ const resolveFocusTarget = (id: string, date: Date, isTrueScale: boolean) => {
     const [parentX, parentY, parentZ] = getPlanetPosition(moonEntry.parent.astronomyBody, date);
     const [moonX, moonY, moonZ] = getMoonPosition(moonEntry.parent.astronomyBody, moonEntry.moon, date);
     const radius = renderRadius(moonEntry.moon.radius, isTrueScale);
-    return {
-      position: new THREE.Vector3(parentX + moonX, parentY + moonY, parentZ + moonZ),
-      viewRadius: radius,
-    };
+    position.set(parentX + moonX, parentY + moonY, parentZ + moonZ);
+    return radius;
   }
 
   const dwarfPlanet = dwarfPlanets.find((item) => item.id === id);
   if (dwarfPlanet) {
     const [x, y, z] = getDwarfPlanetPosition(dwarfPlanet, date);
     const radius = renderRadius(dwarfPlanet.radius, isTrueScale);
-    return {
-      position: new THREE.Vector3(x, y, z),
-      viewRadius: radius,
-    };
+    position.set(x, y, z);
+    return radius;
   }
 
   const trajectory = missions.find((item) => item.id === id) ??
@@ -68,83 +60,113 @@ const resolveFocusTarget = (id: string, date: Date, isTrueScale: boolean) => {
   if (trajectory?.samples) {
     const state = getTrajectoryState(trajectory.samples, date);
     if (!state) return null;
-    return {
-      position: new THREE.Vector3(
-        state.positionAu[0] * AU_SCALE,
-        state.positionAu[1] * AU_SCALE,
-        state.positionAu[2] * AU_SCALE
-      ),
-      viewRadius: 0.28
-    };
+    position.set(...state.positionAu).multiplyScalar(AU_SCALE);
+    return 0.28;
   }
 
   return null;
 };
 
+const createFlight = () => ({
+  phase: 'pending' as 'pending' | 'flight' | 'follow',
+  elapsed: 0,
+  duration: 1.65,
+  startTarget: new THREE.Vector3(),
+  startDirection: new THREE.Vector3(),
+  endDirection: new THREE.Vector3(),
+  rotation: new THREE.Quaternion(),
+  turn: new THREE.Quaternion(),
+  startDistance: 1,
+  endDistance: 1,
+  target: new THREE.Vector3(),
+  previousTarget: new THREE.Vector3(),
+  lookAt: new THREE.Vector3(),
+  position: new THREE.Vector3(),
+  movement: new THREE.Vector3(),
+});
+
 export const CameraController = ({ controlsRef }: CameraControllerProps) => {
   const { focusedBody, timeRef, isTrueScale } = useTime();
-  const transitionStartPos = useRef(new THREE.Vector3());
-  const transitionStartTarget = useRef(new THREE.Vector3());
-  const size = useThree((state) => state.size);
-  const transitionStartTime = useRef(0);
-  const isTransitioning = useRef(false);
-  const lastTargetPos = useRef(new THREE.Vector3());
-  const cameraPosition = useRef(new THREE.Vector3());
-  const cameraTarget = useRef(new THREE.Vector3());
-  const offset = useRef(new THREE.Vector3());
-  const transitionDuration = useRef(1_700);
+  const { width, height } = useThree((state) => state.size);
+  const flight = useRef<ReturnType<typeof createFlight> | null>(null);
+  if (flight.current === null) flight.current = createFlight();
 
   useEffect(() => {
-    if (!controlsRef.current || !focusedBody) return;
-
-    controlsRef.current.getPosition(transitionStartPos.current, false);
-    controlsRef.current.getTarget(transitionStartTarget.current, false);
-    transitionStartTime.current = performance.now();
-    transitionDuration.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1_700;
-    isTransitioning.current = true;
-  }, [focusedBody, size.width, size.height, isTrueScale, controlsRef]);
-
-  useFrame(({ camera }) => {
     const controls = controlsRef.current;
-    if (!controls || !focusedBody || !(camera instanceof THREE.PerspectiveCamera)) return;
+    if (!controls) return;
 
-    const focus = resolveFocusTarget(focusedBody, timeRef.current, isTrueScale);
-    if (!focus) return;
+    const state = flight.current;
+    if (!state) return;
+    state.phase = 'pending';
+    controls.minDistance = 0.000001;
+    state.duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1.65;
 
-    const target = focus.position;
-    const nextPosition = cameraPosition.current;
-    const nextTarget = cameraTarget.current;
-    const cameraOffset = offset.current;
+    const interrupt = () => {
+      if (state.phase === 'flight') state.phase = 'follow';
+    };
+    controls.addEventListener('controlstart', interrupt);
+    controls.addEventListener('control', interrupt);
+    return () => {
+      controls.removeEventListener('controlstart', interrupt);
+      controls.removeEventListener('control', interrupt);
+    };
+  }, [focusedBody, width, height, isTrueScale, controlsRef]);
 
-    if (isTransitioning.current) {
-      const elapsed = performance.now() - transitionStartTime.current;
-      const progress = transitionDuration.current ? Math.min(elapsed / transitionDuration.current, 1) : 1;
-      const eased = progress * progress * (3 - 2 * progress);
-      // Fit the globe or its rings inside the available width on portrait screens.
-      const frameHeight = Math.min(size.height * 0.50, size.width * 0.72);
-      const halfFov = THREE.MathUtils.degToRad(camera.fov / 2);
-      const distance = focus.viewRadius / Math.sin(Math.atan(Math.tan(halfFov) * frameHeight / size.height));
+  useFrame(({ camera }, delta) => {
+    const controls = controlsRef.current;
+    if (!controls || !focusedBody || !(camera instanceof THREE.PerspectiveCamera) || width <= 0 || height <= 0) return;
 
-      // Start on the lit side with enough phase angle to show the terminator.
-      cameraOffset.copy(target).negate().normalize();
-      if (cameraOffset.lengthSq() === 0) cameraOffset.set(0, 1, 0);
-      cameraOffset.applyAxisAngle(NORTH, Math.PI / 3);
-      cameraOffset.z += 0.45;
-      cameraOffset.setLength(distance);
-      nextPosition.copy(target).add(cameraOffset).lerp(transitionStartPos.current, 1 - eased);
-      nextTarget.copy(transitionStartTarget.current).lerp(target, eased);
-      isTransitioning.current = progress < 1;
-      controls.setLookAt(nextPosition.x, nextPosition.y, nextPosition.z, nextTarget.x, nextTarget.y, nextTarget.z, false);
-    } else {
-      cameraOffset.subVectors(target, lastTargetPos.current);
-      if (cameraOffset.lengthSq() > 0) {
-        controls.getTarget(nextTarget).add(cameraOffset);
-        controls.moveTo(nextTarget.x, nextTarget.y, nextTarget.z);
-      }
+    const state = flight.current;
+    if (!state) return;
+    const radius = resolveFocusRadius(focusedBody, timeRef.current, isTrueScale, state.target);
+    if (radius === null) {
+      state.phase = 'pending';
+      return;
     }
 
-    lastTargetPos.current.copy(target);
-  });
+    if (state.phase === 'pending') {
+      controls.getTarget(state.startTarget, false);
+      controls.getPosition(state.startDirection, false).sub(state.startTarget);
+      state.startDistance = Math.max(state.startDirection.length(), 0.000001);
+      state.startDirection.normalize();
+
+      const frameHeight = Math.min(height * 0.50, width * 0.72);
+      const halfFov = THREE.MathUtils.degToRad(camera.fov / 2);
+      state.endDistance = radius / Math.sin(Math.atan(Math.tan(halfFov) * frameHeight / height));
+      state.endDirection.copy(state.target).negate().normalize();
+      if (state.endDirection.lengthSq() === 0) state.endDirection.set(0, 1, 0);
+      state.endDirection.applyAxisAngle(NORTH, Math.PI / 3);
+      state.endDirection.z += 0.45;
+      state.endDirection.normalize();
+      if (state.startDirection.lengthSq() === 0) state.startDirection.copy(state.endDirection);
+      state.turn.setFromUnitVectors(state.startDirection, state.endDirection);
+      state.elapsed = 0;
+      state.phase = 'flight';
+    }
+
+    if (state.phase === 'flight') {
+      state.elapsed += Math.min(delta, 0.14);
+      const progress = state.duration ? Math.min(state.elapsed / state.duration, 1) : 1;
+      const eased = THREE.MathUtils.smootherstep(progress, 0, 1);
+      const distance = state.startDistance * (state.endDistance / state.startDistance) ** eased;
+
+      // Interpolate angle and distance independently so the camera never cuts through the target.
+      state.lookAt.lerpVectors(state.startTarget, state.target, eased);
+      state.rotation.identity().slerp(state.turn, eased);
+      state.position.copy(state.startDirection).applyQuaternion(state.rotation).multiplyScalar(distance).add(state.lookAt);
+      const { position, lookAt } = state;
+      void controls.setLookAt(position.x, position.y, position.z, lookAt.x, lookAt.y, lookAt.z, false);
+      if (progress === 1) {
+        state.phase = 'follow';
+        controls.minDistance = Math.max(radius * 1.12, 0.000001);
+      }
+    } else {
+      state.movement.subVectors(state.target, state.previousTarget);
+      if (state.movement.lengthSq() > 0) controls.followMovement(state.movement);
+    }
+
+    state.previousTarget.copy(state.target);
+  }, -2); // Update the tracking target before Drei applies the camera at -1.
 
   return null;
 };

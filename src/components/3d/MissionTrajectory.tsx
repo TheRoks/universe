@@ -63,7 +63,7 @@ const TrajectoryPath = ({ path }: { path: TrajectoryPathData }) => {
       state.positionAu[1] * AU_SCALE,
       state.positionAu[2] * AU_SCALE
     );
-  });
+  }, -2);
 
   return (
     <>

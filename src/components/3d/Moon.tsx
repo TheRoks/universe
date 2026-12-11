@@ -1,31 +1,35 @@
 import { useRef, useMemo, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { ThreeEvent } from '@react-three/fiber';
-import { Mesh, SphereGeometry } from 'three';
+import { Mesh, SphereGeometry, Vector4 } from 'three';
 import { Html } from '@react-three/drei';
 import { Body } from 'astronomy-engine';
 import { useTime } from '../../hooks/useTime';
 import { useColorTexture } from './useColorTexture';
 import { BodyLabel } from './BodyLabel';
+import { applySolarShadow } from './solarShadow';
 import { getMoonPosition } from '../../utils/astronomy';
 import type { MoonData } from '../../data/bodies';
 
 interface MoonProps {
   data: MoonData;
   parentBody: Body;
+  parentRadius: number;
 }
 
-export const Moon = ({ data, parentBody }: MoonProps) => {
+export const Moon = ({ data, parentBody, parentRadius }: MoonProps) => {
   const meshRef = useRef<Mesh>(null);
   const { timeRef, isTrueScale, setFocusedBody, focusedBody, showLabels } = useTime();
   const texture = useColorTexture(data.textureUrl);
+  const casters = useMemo(() => [new Vector4()], []);
 
   useFrame(() => {
     if (meshRef.current) {
       const [x, y, z] = getMoonPosition(parentBody, data, timeRef.current);
       meshRef.current.position.set(x, y, z);
+      casters[0].set(-x, -y, -z, parentRadius);
     }
-  });
+  }, -2);
 
   // Visual scale adjustment
   const trueScaleSize = (data.radius / 149600000) * 20;
@@ -48,8 +52,8 @@ export const Moon = ({ data, parentBody }: MoonProps) => {
   };
 
   return (
-    <mesh ref={meshRef} castShadow receiveShadow onClick={handleMoonClick} geometry={geometry}>
-      <meshStandardMaterial map={texture} color={data.color} />
+    <mesh ref={meshRef} onClick={handleMoonClick} geometry={geometry}>
+      <meshStandardMaterial map={texture} color={data.color} onBeforeCompile={(shader) => applySolarShadow(shader, casters)} />
       {showLabels && focusedBody === data.id && (
         <BodyLabel name={data.name} radius={size} />
       )}

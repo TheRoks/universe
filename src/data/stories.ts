@@ -35,7 +35,7 @@ export const stories: AstronomicalStory[] = [
     summary: 'Use the 2024-04-08 eclipse date to discuss the Sun–Earth–Moon alignment and model limits.',
     steps: [
       { title: 'The Sun', narration: 'A solar eclipse occurs when the Moon passes between Earth and the Sun. The scene is Sun-centered, and distances are compressed for navigation.', targetBody: 'sun', cameraTarget: 'sun', simulationDate: '2024-04-08T18:00:00.000Z', rate: 0, durationMs: 15000, overlays: { labels: true, constellations: false } },
-      { title: 'The Moon’s path', narration: 'The Moon’s plotted orbit is enlarged and circularized. This model can explain the arrangement, but it does not render an eclipse shadow or predict a local contact time.', targetBody: 'moon', cameraTarget: 'moon', simulationDate: '2024-04-08T18:00:00.000Z', rate: 0, durationMs: 15000, overlays: { labels: true, constellations: false } },
+      { title: 'The Moon’s path', narration: 'The Moon’s distance is enlarged for this view. The model shows where sunlight is blocked in its scaled geometry. Local eclipse predictions use the observer’s location.', targetBody: 'moon', cameraTarget: 'moon', simulationDate: '2024-04-08T18:00:00.000Z', rate: 0, durationMs: 15000, overlays: { labels: true, constellations: false } },
       { title: 'Earth as observer', narration: 'The eclipse was visible along only part of Earth. A global eclipse date does not tell whether the Sun was above the horizon at a particular location.', targetBody: 'earth', cameraTarget: 'earth', simulationDate: '2024-04-08T18:00:00.000Z', rate: 0, durationMs: 15000, overlays: { labels: true, constellations: false } }
     ]
   },

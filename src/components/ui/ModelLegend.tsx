@@ -13,11 +13,11 @@ export const ModelLegend = ({ isTrueScale }: ModelLegendProps) => (
           : 'Body radii are enlarged for visibility; select physical body radii to use the same scale as planetary positions.'}
       </li>
       <li>Moon orbit distances are enlarged 50×. Several configured moon paths are circular and flat.</li>
-      <li>The constellation backdrop uses fixed star coordinates around the heliocentric scene; use Observer sky for location-aware horizontal coordinates.</li>
+      <li>The starfield and constellation lines use fixed equatorial coordinates; use Observer sky for location-aware horizontal coordinates.</li>
       <li>Ceres and Eris use illustrative circular orbits based on configured average distance and period.</li>
       <li>Pluto uses an Astronomy Engine position model. Spacecraft and Halley markers are enlarged; their static JPL Horizons sample paths are linearly interpolated only within each published data window.</li>
       <li>The asteroid belt is an illustrative field; its instances rotate together.</li>
-      <li>Ring dimensions, atmospheres, and some textures are visual approximations.</li>
+      <li>Ring dimensions, atmospheres, eclipse shadows, and some textures are visual approximations.</li>
     </ul>
   </details>
 );
