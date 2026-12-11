@@ -4,16 +4,10 @@ import { DwarfPlanet } from './DwarfPlanet';
 import { dwarfPlanets, planets } from '../../data/bodies';
 import { AsteroidBelt } from './AsteroidBelt';
 import { MissionTrajectory } from './MissionTrajectory';
-import * as THREE from 'three';
-
-interface SolarSystemProps {
-  sunRef?: React.Ref<THREE.Mesh>;
-}
-
-export const SolarSystem = ({ sunRef }: SolarSystemProps) => {
+export const SolarSystem = () => {
   return (
     <group>
-      <Sun meshRef={sunRef} />
+      <Sun />
       <AsteroidBelt />
       {planets.map((planet) => (
         <Planet key={planet.id} data={planet} />

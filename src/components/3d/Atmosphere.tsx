@@ -1,66 +1,88 @@
-import { shaderMaterial } from '@react-three/drei';
-import { extend } from '@react-three/fiber';
-import { useMemo, useEffect } from 'react';
-import * as THREE from 'three';
+import { useMemo } from 'react';
+import { AdditiveBlending, Color } from 'three';
 
-const AtmosphereMaterial = shaderMaterial(
-  {
-    color: new THREE.Color(0.0, 0.0, 0.0),
-    coefficient: 0.6,
-    power: 4.0,
-  },
-  // Vertex Shader
-  `
-    varying vec3 vNormal;
-    void main() {
-      vNormal = normalize(normalMatrix * normal);
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-    }
-  `,
-  // Fragment Shader
-  `
-    uniform vec3 color;
-    uniform float coefficient;
-    uniform float power;
-    varying vec3 vNormal;
-    void main() {
-      float intensity = pow(coefficient - dot(vNormal, vec3(0.0, 0.0, 1.0)), power);
-      gl_FragColor = vec4(color, 1.0) * intensity;
-    }
-  `
-);
+const vertexShader = /* glsl */ `
+  #include <common>
+  #include <logdepthbuf_pars_vertex>
+  varying vec3 vViewPosition;
+  varying vec3 vViewCenter;
 
-extend({ AtmosphereMaterial });
+  void main() {
+    vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
+    vViewPosition = viewPosition.xyz;
+    vViewCenter = modelViewMatrix[3].xyz;
+    gl_Position = projectionMatrix * viewPosition;
+    #include <logdepthbuf_vertex>
+  }
+`;
+
+const fragmentShader = /* glsl */ `
+  #include <common>
+  #include <logdepthbuf_pars_fragment>
+  uniform vec3 tint;
+  uniform float radius;
+  uniform float thickness;
+  uniform float density;
+  varying vec3 vViewPosition;
+  varying vec3 vViewCenter;
+
+  void main() {
+    #include <logdepthbuf_fragment>
+    vec3 ray = normalize(vViewPosition);
+    vec3 center = vViewCenter / radius;
+    float closest = dot(center, ray);
+    vec3 offset = ray * closest - center;
+    float impactSquared = dot(offset, offset);
+    float outerRadius = 1.0 + thickness;
+    float outerSpan = sqrt(max(outerRadius * outerRadius - impactSquared, 0.0));
+    float exitPoint = outerSpan;
+
+    // Integrate only the visible atmosphere when the ray reaches the surface.
+    if (impactSquared < 1.0) exitPoint = -sqrt(1.0 - impactSquared);
+    float entryPoint = max(-outerSpan, -closest);
+    float stepSize = max(exitPoint - entryPoint, 0.0) / 5.0;
+    vec3 sunDirection = normalize(viewMatrix[3].xyz - vViewCenter);
+    float opticalDepth = 0.0;
+
+    for (int i = 0; i < 5; i++) {
+      vec3 samplePoint = offset + ray * (entryPoint + (float(i) + 0.5) * stepSize);
+      float height = max(length(samplePoint) - 1.0, 0.0);
+      float light = smoothstep(-0.15, 0.35, dot(normalize(samplePoint), sunDirection));
+      opticalDepth += exp(-4.5 * height / thickness) * light * stepSize;
+    }
+
+    float forwardScatter = 0.72 + 0.28 * pow(max(dot(ray, sunDirection), 0.0), 2.0);
+    float alpha = (1.0 - exp(-opticalDepth * density)) * forwardScatter;
+    gl_FragColor = vec4(tint, alpha);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }
+`;
 
 interface AtmosphereProps {
   radius: number;
   color: string;
+  thickness: number;
+  density: number;
 }
 
-export const Atmosphere = ({ radius, color }: AtmosphereProps) => {
-  // Memoize the color object to avoid creating new instances on every render
-  const colorObj = useMemo(() => new THREE.Color(color), [color]);
-
-  // Memoize geometry to prevent recreation on every render
-  const geometry = useMemo(() => new THREE.SphereGeometry(radius, 64, 64), [radius]);
-
-  // Dispose geometry when it changes
-  useEffect(() => {
-    return () => {
-      geometry.dispose();
-    };
-  }, [geometry]);
+export const Atmosphere = ({ radius, color, thickness, density }: AtmosphereProps) => {
+  const uniforms = useMemo(() => ({
+    tint: { value: new Color(color) },
+    radius: { value: radius },
+    thickness: { value: thickness },
+    density: { value: density },
+  }), [color, radius, thickness, density]);
 
   return (
-    <mesh geometry={geometry}>
-      {/* @ts-expect-error - atmosphereMaterial is extended in R3F */}
-      <atmosphereMaterial
-        color={colorObj}
-        coefficient={0.6}
-        power={4.0}
+    <mesh raycast={() => null} renderOrder={2}>
+      <sphereGeometry args={[radius * (1 + thickness), 48, 32]} />
+      <shaderMaterial
+        uniforms={uniforms}
+        vertexShader={vertexShader}
+        fragmentShader={fragmentShader}
         transparent
-        side={THREE.BackSide}
-        blending={THREE.AdditiveBlending}
+        blending={AdditiveBlending}
         depthWrite={false}
       />
     </mesh>

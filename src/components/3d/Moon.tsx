@@ -2,9 +2,11 @@ import { useRef, useMemo, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { ThreeEvent } from '@react-three/fiber';
 import { Mesh, SphereGeometry } from 'three';
-import { Html, useTexture } from '@react-three/drei';
+import { Html } from '@react-three/drei';
 import { Body } from 'astronomy-engine';
 import { useTime } from '../../hooks/useTime';
+import { useColorTexture } from './useColorTexture';
+import { BodyLabel } from './BodyLabel';
 import { getMoonPosition } from '../../utils/astronomy';
 import type { MoonData } from '../../data/bodies';
 
@@ -15,8 +17,8 @@ interface MoonProps {
 
 export const Moon = ({ data, parentBody }: MoonProps) => {
   const meshRef = useRef<Mesh>(null);
-  const { timeRef, isTrueScale, setFocusedBody, showLabels } = useTime();
-  const texture = useTexture(data.textureUrl);
+  const { timeRef, isTrueScale, setFocusedBody, focusedBody, showLabels } = useTime();
+  const texture = useColorTexture(data.textureUrl);
 
   useFrame(() => {
     if (meshRef.current) {
@@ -48,7 +50,10 @@ export const Moon = ({ data, parentBody }: MoonProps) => {
   return (
     <mesh ref={meshRef} castShadow receiveShadow onClick={handleMoonClick} geometry={geometry}>
       <meshStandardMaterial map={texture} color={data.color} />
-      {showLabels && (
+      {showLabels && focusedBody === data.id && (
+        <BodyLabel name={data.name} radius={size} />
+      )}
+      {showLabels && !focusedBody && (
         <Html distanceFactor={100} position={[0, size * 1.5, 0]}>
           <div style={{
             color: 'white',

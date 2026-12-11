@@ -4,7 +4,7 @@ import { Body } from 'astronomy-engine';
 import { getPlanetPosition, getOrbitalPeriod } from '../../utils/astronomy';
 import * as THREE from 'three';
 
-export const Orbit = ({ body, color = '#6699cc', highlighted = false }: { body: Body; color?: string; highlighted?: boolean }) => {
+export const Orbit = ({ body, color = '#6699cc', highlighted = false, hasFocus = false }: { body: Body; color?: string; highlighted?: boolean; hasFocus?: boolean }) => {
   const points = useMemo(() => {
     const period = getOrbitalPeriod(body);
 
@@ -35,7 +35,8 @@ export const Orbit = ({ body, color = '#6699cc', highlighted = false }: { body: 
       color={color}
       lineWidth={highlighted ? 1.7 : 1.15}
       transparent
-      opacity={highlighted ? 0.7 : 0.42}
+      depthWrite={false}
+      opacity={hasFocus ? (highlighted ? 0.26 : 0.12) : 0.42}
     />
   );
 };

@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { ThreeEvent } from '@react-three/fiber';
-import { Html, Line, useTexture } from '@react-three/drei';
+import { Html, Line } from '@react-three/drei';
 import { Mesh, SphereGeometry, Vector3 } from 'three';
 import type { Group } from 'three';
 import type { DwarfPlanetData } from '../../data/bodies';
 import { AU_SCALE, getDwarfPlanetPosition, getPlanetPosition } from '../../utils/astronomy';
 import { useTime } from '../../hooks/useTime';
+import { useColorTexture } from './useColorTexture';
+import { BodyLabel } from './BodyLabel';
 
 interface DwarfPlanetProps {
   data: DwarfPlanetData;
@@ -15,8 +17,8 @@ interface DwarfPlanetProps {
 export const DwarfPlanet = ({ data }: DwarfPlanetProps) => {
   const groupRef = useRef<Group>(null);
   const meshRef = useRef<Mesh>(null);
-  const { timeRef, isTrueScale, setFocusedBody, showLabels } = useTime();
-  const texture = useTexture(data.textureUrl);
+  const { timeRef, isTrueScale, focusedBody, setFocusedBody, showLabels } = useTime();
+  const texture = useColorTexture(data.textureUrl);
 
   const trueScaleSize = (data.radius / 149600000) * AU_SCALE;
   const visualScaleSize = data.radius * 0.00002;
@@ -64,13 +66,17 @@ export const DwarfPlanet = ({ data }: DwarfPlanetProps) => {
         color={data.color}
         lineWidth={1}
         transparent
-        opacity={0.25}
+        depthWrite={false}
+        opacity={focusedBody && focusedBody !== data.id ? 0.09 : 0.25}
       />
       <group ref={groupRef} onClick={handleClick}>
         <mesh ref={meshRef} castShadow receiveShadow geometry={geometry}>
           <meshStandardMaterial map={texture} color={data.color} />
         </mesh>
-        {showLabels && (
+        {showLabels && focusedBody === data.id && (
+          <BodyLabel name={data.name} radius={size} />
+        )}
+        {showLabels && !focusedBody && (
           <Html distanceFactor={100}>
             <div style={{
               color: 'white',
