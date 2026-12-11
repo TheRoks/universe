@@ -1,19 +1,17 @@
 import { useRef, useEffect, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { CameraControls, Stars } from '@react-three/drei';
-import { EffectComposer, Bloom, GodRays, Vignette } from '@react-three/postprocessing';
-import { BlendFunction, KernelSize } from 'postprocessing';
+import { EffectComposer, Bloom, ToneMapping, Vignette } from '@react-three/postprocessing';
+import { ToneMappingMode } from 'postprocessing';
 import { SolarSystem } from './SolarSystem';
 import { CameraController } from './CameraController';
 import { Constellations } from './Constellations';
 import { TourController } from './TourController';
 import { Background } from './Background';
 import { TimeUpdater } from './TimeUpdater';
-import * as THREE from 'three';
 
 export const Scene = () => {
   const cameraControlsRef = useRef<CameraControls>(null);
-  const [sun, setSun] = useState<THREE.Mesh | null>(null);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
 
   useEffect(() => {
@@ -22,17 +20,10 @@ export const Scene = () => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Enable dolly to cursor
-  useEffect(() => {
-    if (cameraControlsRef.current) {
-      cameraControlsRef.current.dollyToCursor = true;
-    }
-  }, []);
-
   // Mobile performance optimizations
   const starCount = isMobile ? 2000 : 5000; // Reduce stars on mobile
   const shadowsEnabled = !isMobile; // Disable shadows on mobile
-  const pixelRatio = isMobile ? Math.min(window.devicePixelRatio, 1.5) : window.devicePixelRatio; // Cap pixel ratio on mobile
+  const pixelRatio = Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2);
 
   return (
     <Canvas
@@ -47,12 +38,12 @@ export const Scene = () => {
       camera={{ position: [0, 200, 195], fov: 45, near: 0.000001, far: 20000 }}
     >
       <color attach="background" args={['#030711']} />
-      <ambientLight intensity={0.16} />
+      <ambientLight intensity={0.105} />
       <Background />
-      <Stars radius={5000} depth={50} count={starCount} factor={5} saturation={0.12} fade speed={0.7} />
+      <Stars radius={5000} depth={50} count={starCount} factor={3} saturation={0.14} fade speed={0} />
       <Constellations />
       <TimeUpdater />
-      <SolarSystem sunRef={setSun} />
+      <SolarSystem />
       <CameraController controlsRef={cameraControlsRef} />
       <TourController />
       <CameraControls
@@ -61,40 +52,17 @@ export const Scene = () => {
         minDistance={0.000001}
         makeDefault
         dollyToCursor={true}
-      // onStart={() => setFocusedBody(null)}
       />
 
-      {/* Post-processing effects */}
-      <EffectComposer>
-        {/* Enhanced Bloom for stars and bright objects */}
+      <EffectComposer multisampling={isMobile ? 0 : 2}>
         <Bloom
-          intensity={1.2}
-          luminanceThreshold={0.25}
-          luminanceSmoothing={0.9}
-          kernelSize={KernelSize.LARGE}
+          intensity={0.36}
+          luminanceThreshold={0.72}
+          luminanceSmoothing={0.22}
           mipmapBlur
         />
-
-        <Vignette
-          offset={0.28}
-          darkness={0.42}
-          eskil={false}
-          blendFunction={BlendFunction.NORMAL}
-        />
-
-        {/* GodRays */}
-        {sun ? (
-          <GodRays
-            sun={sun}
-            blendFunction={BlendFunction.SCREEN}
-            samples={60}
-            density={0.96}
-            decay={0.92}
-            weight={0.4}
-            exposure={0.6}
-            clampMax={1}
-          />
-        ) : (null as unknown as React.ReactElement)}
+        <ToneMapping mode={ToneMappingMode.AGX} />
+        <Vignette offset={0.28} darkness={0.36} />
       </EffectComposer>
     </Canvas>
   );

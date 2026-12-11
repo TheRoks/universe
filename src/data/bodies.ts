@@ -40,6 +40,7 @@ export interface PlanetData {
     innerRadius: number;
     outerRadius: number;
     textureUrl: string;
+    maskUrl: string;
   };
   moons?: MoonData[];
   astronomyBody: Body;
@@ -91,7 +92,7 @@ export const planets: PlanetData[] = [
     ]
   },
   {
-    id: 'saturn', name: 'Saturn', radius: 58232, color: '#C5AB6E', textureUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/saturnmap.jpg', rings: { innerRadius: 1.2, outerRadius: 2.3, textureUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/saturnringcolor.jpg' }, astronomyBody: Body.Saturn, rotationPeriod: 10.7,
+    id: 'saturn', name: 'Saturn', radius: 58232, color: '#C5AB6E', textureUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/saturnmap.jpg', rings: { innerRadius: 1.2, outerRadius: 2.3, textureUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/saturnringcolor.jpg', maskUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/saturnringpattern.gif' }, astronomyBody: Body.Saturn, rotationPeriod: 10.7,
     physicalProperties: { meanRadius: value(58232, 'km', JPL_PHYSICAL_PARAMETERS), meanDiameter: value(116464, 'km', JPL_PHYSICAL_PARAMETERS, 'Twice the JPL mean radius.'), mass: value(568.317e24, 'kg', JPL_PHYSICAL_PARAMETERS), meanTemperature: value(-140, '°C', NASA_TEMPERATURES, 'For giant planets this is an atmospheric level at pressure equal to Earth sea level.'), siderealRotation: value(0.44401 * 24, 'h', JPL_PHYSICAL_PARAMETERS) },
     description: 'Famous for its spectacular ring system',
     moons: [
@@ -99,7 +100,7 @@ export const planets: PlanetData[] = [
     ]
   },
   {
-    id: 'uranus', name: 'Uranus', radius: 25362, color: '#4FD0E7', textureUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/uranusmap.jpg', rings: { innerRadius: 1.3, outerRadius: 2, textureUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/uranusringcolour.jpg' }, astronomyBody: Body.Uranus, rotationPeriod: -17.2,
+    id: 'uranus', name: 'Uranus', radius: 25362, color: '#4FD0E7', textureUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/uranusmap.jpg', rings: { innerRadius: 1.3, outerRadius: 2, textureUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/uranusringcolour.jpg', maskUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/uranusringtrans.gif' }, astronomyBody: Body.Uranus, rotationPeriod: -17.2,
     physicalProperties: { meanRadius: value(25362, 'km', JPL_PHYSICAL_PARAMETERS), meanDiameter: value(50724, 'km', JPL_PHYSICAL_PARAMETERS, 'Twice the JPL mean radius.'), mass: value(86.8099e24, 'kg', JPL_PHYSICAL_PARAMETERS), meanTemperature: value(-195, '°C', NASA_TEMPERATURES, 'For giant planets this is an atmospheric level at pressure equal to Earth sea level.'), siderealRotation: value(-0.71833 * 24, 'h', JPL_PHYSICAL_PARAMETERS) },
     description: 'An ice giant that rotates on its side',
     moons: [
