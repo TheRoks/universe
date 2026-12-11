@@ -1,10 +1,32 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
+import type { ComponentRef, RefObject } from 'react';
+import { useFrame } from '@react-three/fiber';
 import { Line } from '@react-three/drei';
 import { Body } from 'astronomy-engine';
 import { getPlanetPosition, getOrbitalPeriod } from '../../utils/astronomy';
 import * as THREE from 'three';
 
-export const Orbit = ({ body, color = '#6699cc', highlighted = false, hasFocus = false }: { body: Body; color?: string; highlighted?: boolean; hasFocus?: boolean }) => {
+interface OrbitProps {
+  body: Body;
+  color: string;
+  highlighted: boolean;
+  hasFocus: boolean;
+  anchor: RefObject<THREE.Group | null>;
+  framingRadius: number;
+}
+
+export const Orbit = ({ body, color, highlighted, hasFocus, anchor, framingRadius }: OrbitProps) => {
+  const line = useRef<ComponentRef<typeof Line>>(null);
+  const baseOpacity = hasFocus ? (highlighted ? 0.26 : 0.07) : 0.42;
+
+  useFrame(({ camera }) => {
+    if (!line.current || !anchor.current) return;
+    const distance = camera.position.distanceTo(anchor.current.position);
+    const fade = highlighted ? THREE.MathUtils.smoothstep(distance / framingRadius, 6, 24) : 1;
+    line.current.visible = fade > 0.001;
+    line.current.material.opacity = baseOpacity * fade;
+  });
+
   const points = useMemo(() => {
     const period = getOrbitalPeriod(body);
 
@@ -31,12 +53,13 @@ export const Orbit = ({ body, color = '#6699cc', highlighted = false, hasFocus =
 
   return (
     <Line
+      ref={line}
       points={points}
       color={color}
-      lineWidth={highlighted ? 1.7 : 1.15}
+      lineWidth={highlighted ? 1.5 : 1.15}
       transparent
       depthWrite={false}
-      opacity={hasFocus ? (highlighted ? 0.26 : 0.12) : 0.42}
+      opacity={baseOpacity}
     />
   );
 };

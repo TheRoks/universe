@@ -20,6 +20,7 @@ const fragmentShader = /* glsl */ `
   #include <common>
   #include <logdepthbuf_pars_fragment>
   uniform vec3 tint;
+  uniform vec3 twilightTint;
   uniform float radius;
   uniform float thickness;
   uniform float density;
@@ -43,17 +44,22 @@ const fragmentShader = /* glsl */ `
     float stepSize = max(exitPoint - entryPoint, 0.0) / 5.0;
     vec3 sunDirection = normalize(viewMatrix[3].xyz - vViewCenter);
     float opticalDepth = 0.0;
+    float twilightDepth = 0.0;
 
     for (int i = 0; i < 5; i++) {
       vec3 samplePoint = offset + ray * (entryPoint + (float(i) + 0.5) * stepSize);
       float height = max(length(samplePoint) - 1.0, 0.0);
-      float light = smoothstep(-0.15, 0.35, dot(normalize(samplePoint), sunDirection));
-      opticalDepth += exp(-4.5 * height / thickness) * light * stepSize;
+      float solarElevation = dot(normalize(samplePoint), sunDirection);
+      float light = smoothstep(-0.15, 0.35, solarElevation);
+      float sampleDepth = exp(-4.5 * height / thickness) * light * stepSize;
+      opticalDepth += sampleDepth;
+      twilightDepth += sampleDepth * (1.0 - smoothstep(0.02, 0.24, abs(solarElevation)));
     }
 
     float forwardScatter = 0.72 + 0.28 * pow(max(dot(ray, sunDirection), 0.0), 2.0);
     float alpha = (1.0 - exp(-opticalDepth * density)) * forwardScatter;
-    gl_FragColor = vec4(tint, alpha);
+    float twilight = 0.68 * twilightDepth / max(opticalDepth, 0.00001);
+    gl_FragColor = vec4(mix(tint, twilightTint, twilight), alpha);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }
@@ -64,15 +70,17 @@ interface AtmosphereProps {
   color: string;
   thickness: number;
   density: number;
+  twilight?: string;
 }
 
-export const Atmosphere = ({ radius, color, thickness, density }: AtmosphereProps) => {
+export const Atmosphere = ({ radius, color, thickness, density, twilight = color }: AtmosphereProps) => {
   const uniforms = useMemo(() => ({
     tint: { value: new Color(color) },
+    twilightTint: { value: new Color(twilight) },
     radius: { value: radius },
     thickness: { value: thickness },
     density: { value: density },
-  }), [color, radius, thickness, density]);
+  }), [color, radius, thickness, density, twilight]);
 
   return (
     <mesh raycast={() => null} renderOrder={2}>

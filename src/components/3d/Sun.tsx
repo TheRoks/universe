@@ -126,18 +126,7 @@ export const Sun = () => {
         <BodyLabel name="Sun" radius={radius * 1.12} />
       )}
 
-      <pointLight
-        castShadow
-        intensity={2}
-        distance={2000}
-        decay={0}
-        shadow-mapSize={[4096, 4096]}
-        shadow-camera-near={0.1}
-        shadow-camera-far={2000}
-        shadow-bias={-0.00001}
-        shadow-normalBias={0.02}
-        shadow-radius={2}
-      />
+      <pointLight intensity={2} distance={2000} decay={0} />
     </group>
   );
 };
