@@ -1,10 +1,14 @@
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import type { SceneUrlState } from '../utils/sceneUrl';
 
-type ViewMode = 'solar-system' | 'observer-sky' | 'augmented-sky' | 'eclipse-replay' | 'world-comparison';
+import type { LightTarget } from '../utils/lightTravel';
+
+type ViewMode = 'solar-system' | 'observer-sky' | 'augmented-sky' | 'eclipse-replay' | 'world-comparison' | 'light-travel';
 
 interface TimeContextType {
   timeRef: React.RefObject<Date>;
+  lightTarget: LightTarget;
+  setLightTarget: (target: LightTarget) => void;
   isLive: boolean;
   setLiveMode: (live: boolean) => void;
   isPlaying: boolean;
@@ -66,6 +70,7 @@ export interface StoryRestoreState {
 const TimeContext = createContext<TimeContextType | undefined>(undefined);
 
 export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [lightTarget, setLightTarget] = useState<LightTarget>('sun');
   const timeRef = useRef(new Date());
   const clockRef = useRef({ live: false, playing: true });
   const [isLive, setIsLiveState] = useState(false);
@@ -205,6 +210,8 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
   return (
     <TimeContext.Provider value={{
       timeRef,
+      lightTarget,
+      setLightTarget,
       isLive,
       setLiveMode,
       isPlaying: isPlayingState,

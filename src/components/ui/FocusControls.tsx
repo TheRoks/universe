@@ -18,6 +18,7 @@ interface FocusControlsProps {
 export const FocusControls = ({ isOpen, onClose, onOpen }: FocusControlsProps) => {
   const {
     focusedBody,
+    setViewMode,
     setFocusedBody,
     showConstellations,
     setShowConstellations,
@@ -80,6 +81,8 @@ export const FocusControls = ({ isOpen, onClose, onOpen }: FocusControlsProps) =
         </div>
         <button className="icon-button panel-close" type="button" onClick={onClose} aria-label="Close explore panel">×</button>
       </div>
+
+      <button type="button" className="subtle-button" onClick={() => { onClose(); setViewMode('light-travel'); }}>Light travel</button>
 
       <label className="search-field">
         <span className="sr-only">Search planets, moons, missions</span>

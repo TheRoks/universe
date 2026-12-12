@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { getMissionSamples, missionFlybys } from '../../data/missionReplays';
 import type { MissionTrajectoryData } from '../../data/missions';
 import { useTime } from '../../hooks/useTime';
+import { voyagerEncounter } from '../../utils/lightTravel';
 import { getFlybyOffset, getFlybyProjection, secondsPerLightAu } from '../../utils/flyby';
 
 const formatUtc = (time: number) => new Date(time).toISOString().slice(11, 19) + ' UTC';
@@ -13,7 +14,7 @@ const formatLightTime = (seconds: number) => {
 };
 
 export const MissionReplay = ({ mission, date, earthDistance }: { mission: MissionTrajectoryData; date: Date; earthDistance?: number }) => {
-  const { setIsPlaying, setSimulationTime, setShowMissionTrajectories } = useTime();
+  const { setIsPlaying, setSimulationTime, setShowMissionTrajectories, setLightTarget, setViewMode } = useTime();
   const flyby = missionFlybys[mission.id];
   const flight = getMissionSamples(mission);
   const projection = useMemo(() => flyby
@@ -59,6 +60,12 @@ export const MissionReplay = ({ mission, date, earthDistance }: { mission: Missi
       {earthDistance !== undefined && (
         <div className="metric-row"><span>One-way signal time</span><strong>{formatLightTime(earthDistance * secondsPerLightAu)}</strong></div>
       )}
+      {mission.id === 'voyager2' && <button type="button" className="subtle-button" onClick={() => {
+        setIsPlaying(false);
+        setSimulationTime(new Date(voyagerEncounter));
+        setLightTarget('voyager2');
+        setViewMode('light-travel');
+      }}>Follow Voyager’s signal</button>}
       <p className="source-note">Sample coverage {flight[0].date.slice(0, 10)} to {flight[flight.length - 1].date.slice(0, 10)} UTC. Signal time uses modeled distance from Earth.</p>
     </section>
   );

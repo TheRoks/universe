@@ -8,6 +8,7 @@ import { TimeProvider, useTime } from './hooks/useTime';
 import { SceneUrlSync } from './components/ui/SceneUrlSync';
 
 type CompactPanel = 'explore' | 'details' | null;
+const LightTravel = lazy(() => import('./components/ui/LightTravel').then((module) => ({ default: module.LightTravel })));
 const WorldComparison = lazy(() => import('./components/ui/WorldComparison').then((module) => ({ default: module.WorldComparison })));
 const EclipseReplay = lazy(() => import('./components/ui/EclipseReplay').then((module) => ({ default: module.EclipseReplay })));
 const AugmentedSky = lazy(() => import('./components/3d/AugmentedSky').then((module) => ({ default: module.AugmentedSky })));
@@ -36,6 +37,10 @@ const SolarSystemExperience = () => {
     if (isOpen) setCompactPanel(null);
     setEventExplorerOpen(isOpen);
   };
+
+  if (viewMode === 'light-travel') {
+    return <main className="app-shell"><Suspense fallback={<div className="augmented-loading" role="status">Loading light travel…</div>}><LightTravel /></Suspense></main>;
+  }
 
   if (viewMode === 'world-comparison') {
     return <main className="app-shell"><Suspense fallback={<div className="augmented-loading" role="status">Loading world comparison…</div>}><WorldComparison initial={comparisonPair} /></Suspense></main>;

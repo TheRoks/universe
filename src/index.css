@@ -567,3 +567,21 @@ canvas { display: block; touch-action: none; }
   .world-comparison-earth { grid-column: 1 / -1; min-height: 29px; }
   .world-comparison-names { font-size: 0.8rem; }
 }
+
+.light-controls, .light-readouts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.light-controls input, .light-controls select { display: block; width: 100%; padding: 9px; margin-top: 5px; }
+.light-hero { margin-block: 16px; padding: 15px; border: 1px solid var(--line); border-radius: 17px; background: radial-gradient(ellipse at 50% 32%, #162a48, #080f1c 74%); }
+.light-readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.light-readouts > div:last-child { text-align: right; }
+.light-readouts time { display: block; margin-top: 5px; font-size: 0.83rem; font-variant-numeric: tabular-nums; }
+.light-readouts strong { display: block; margin-top: 5px; color: var(--gold); font: 600 clamp(1.3rem, 3vw, 2.45rem)/1.2 var(--font-display); }
+.light-diagram { height: clamp(155px, 30vh, 295px); }
+.light-playback { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.light-playback input { flex: 1; }
+.light-playback time { color: var(--cyan-bright); font-size: 0.76rem; }
+.light-perspectives { padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #0c1527; }
+@media (max-width: 700px) {
+  .light-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .light-controls > label:last-child { grid-column: 1 / -1; }
+  .light-playback time { width: 100%; }
+}
