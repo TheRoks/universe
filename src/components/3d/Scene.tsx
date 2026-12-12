@@ -23,7 +23,7 @@ export const Scene = () => {
         powerPreference: 'high-performance'
       }}
       // Frame the inner system on first load; selecting a body still moves in for a close view.
-      camera={{ position: [0, 200, 195], fov: 45, near: 0.000001, far: 12000 }}
+      camera={{ position: [0, 200, 195], up: [0, 0, 1], fov: 45, near: 0.000001, far: 12000 }}
     >
       <color attach="background" args={['#030711']} />
       <ambientLight intensity={0.105} />
