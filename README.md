@@ -9,6 +9,7 @@ A browser-based solar-system sandbox built with React, TypeScript, Vite, React T
 - Focus Earth and pin a city or click the globe to inspect daylight, local sunrise and sunset, or open the sky from that location at the same instant.
 - Inspect physical properties with units and links to their JPL/NASA sources; see modeled distances, speeds, and illumination for the selected date.
 - On Earth or the Moon, higher-resolution NASA surface imagery loads as you approach. Select lunar landmarks or examine Saturn’s ring opening as seen from Earth.
+- Compare June and December at the same UTC hour on Earth, or scrub Venus’s Earth-view phase and apparent diameter through the year.
 - Compare available body radii, masses, and current distances.
 - Browse past and upcoming lunar phases, eclipses, transits, planetary alignments, and seasons. Setting an observer location adds local solar-eclipse predictions.
 - Replay the 2 August 2027 total solar eclipse from orbit or the ground. The eclipse globe uses physical Sun–Moon–Earth geometry on a spherical Earth; local contact times use Astronomy Engine and link to the NASA GSFC reference predictions.

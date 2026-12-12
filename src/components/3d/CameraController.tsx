@@ -91,9 +91,11 @@ const createFlight = () => ({
 });
 
 export const CameraController = ({ controlsRef }: CameraControllerProps) => {
-  const { focusedBody, timeRef, isTrueScale, observerLocation, lunarLandmark } = useTime();
+  const { focusedBody, timeRef, isTrueScale, observerLocation, lunarLandmark, venusEarthView, setVenusEarthView, simulationTimeRevision } = useTime();
   const city = focusedBody === 'earth' && observerLocation?.name ? observerLocation : null;
   const landmark = focusedBody === 'moon' ? lunarLandmarks.find(({ id }) => id === lunarLandmark) : undefined;
+  const alignVenus = focusedBody === 'venus' && venusEarthView;
+  const chartDateRevision = city || alignVenus ? simulationTimeRevision : null;
   const { width, height } = useThree((state) => state.size);
   const flight = useRef<ReturnType<typeof createFlight> | null>(null);
   if (flight.current === null) flight.current = createFlight();
@@ -109,6 +111,7 @@ export const CameraController = ({ controlsRef }: CameraControllerProps) => {
     state.duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1.65;
 
     const interrupt = () => {
+      if (focusedBody === 'venus') setVenusEarthView(false);
       if (state.phase === 'flight') {
         state.phase = 'follow';
         controls.minDistance = state.minDistance;
@@ -120,11 +123,11 @@ export const CameraController = ({ controlsRef }: CameraControllerProps) => {
       controls.removeEventListener('controlstart', interrupt);
       controls.removeEventListener('control', interrupt);
     };
-  }, [focusedBody, width, height, isTrueScale, controlsRef]);
+  }, [focusedBody, width, height, isTrueScale, controlsRef, setVenusEarthView]);
 
   useEffect(() => {
-    if ((city || landmark) && flight.current) flight.current.phase = 'pending';
-  }, [city, landmark]);
+    if ((city || landmark || alignVenus) && flight.current) flight.current.phase = 'pending';
+  }, [city, landmark, alignVenus, chartDateRevision]);
 
   useFrame(({ camera }, delta) => {
     const controls = controlsRef.current;
@@ -160,6 +163,9 @@ export const CameraController = ({ controlsRef }: CameraControllerProps) => {
         setPlanetOrientation(city ? Body.Earth : Body.Moon, timeRef.current, state.planetOrientation);
         mapDirection(site.latitude, site.longitude, state.endDirection).applyQuaternion(state.planetOrientation);
       }
+      if (alignVenus) {
+        state.endDirection.set(...getPlanetPosition(Body.Earth, timeRef.current)).sub(state.target).normalize();
+      }
       if (state.startDirection.lengthSq() === 0) state.startDirection.copy(state.endDirection);
       state.turn.setFromUnitVectors(state.startDirection, state.endDirection);
       state.elapsed = 0;
@@ -168,7 +174,7 @@ export const CameraController = ({ controlsRef }: CameraControllerProps) => {
 
     if (state.phase === 'flight') {
       state.elapsed += Math.min(delta, 0.14);
-      const progress = state.duration ? Math.min(state.elapsed / state.duration, 1) : 1;
+      const progress = state.duration && !alignVenus ? Math.min(state.elapsed / state.duration, 1) : 1;
       const eased = THREE.MathUtils.smootherstep(progress, 0, 1);
       const distance = state.startDistance * (state.endDistance / state.startDistance) ** eased;
 
@@ -182,6 +188,13 @@ export const CameraController = ({ controlsRef }: CameraControllerProps) => {
         state.phase = 'follow';
         controls.minDistance = state.minDistance;
       }
+    } else if (alignVenus) {
+      controls.getTarget(state.lookAt, false);
+      const distance = controls.getPosition(state.position, false).distanceTo(state.lookAt);
+      state.position.set(...getPlanetPosition(Body.Earth, timeRef.current))
+        .sub(state.target).normalize().multiplyScalar(distance).add(state.target);
+      const { position, target } = state;
+      void controls.setLookAt(position.x, position.y, position.z, target.x, target.y, target.z, false);
     } else {
       state.movement.subVectors(state.target, state.previousTarget);
       if (state.movement.lengthSq() > 0) controls.followMovement(state.movement);
