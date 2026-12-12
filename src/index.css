@@ -445,3 +445,34 @@ canvas { display: block; touch-action: none; }
   .is-planet-stage .explorer-panel.is-open .panel-close { display: inline-grid; }
   .is-planet-stage .inspector-panel { bottom: auto; max-height: calc(100% - 88px - var(--timeline-clearance)); }
 }
+
+.event-feature { display: grid; width: 100%; gap: 5px; text-align: left; }
+.event-feature span { color: var(--muted); font-size: 0.73rem; }
+.eclipse-replay { width: min(1120px, 100%); height: 100%; padding: clamp(16px, 3.5vw, 46px); margin-inline: auto; overflow: auto; }
+.replay-header { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: clamp(12px, 2.5vw, 26px); }
+.replay-header .eyebrow { color: var(--gold); margin: 0 0 0.6rem; }
+.replay-header h1 { margin: 0; font: 600 clamp(1.7rem, 3.5vw, 2.85rem)/1 var(--font-display); letter-spacing: -0.035em; }
+.replay-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 29%); gap: 1rem; }
+.replay-visual, .replay-local, .replay-timeline { border: 1px solid var(--line); border-radius: 17px; }
+.replay-visual { position: relative; overflow: hidden; min-height: 270px; height: clamp(320px, 55vh, 550px); background: radial-gradient(ellipse at 50% 46%, #152139 0%, #080e1d 64%, #060b15 100%); }
+.replay-perspectives { position: absolute; z-index: 1; display: flex; gap: 5px; left: 12px; top: 12px; }
+.replay-perspectives button[aria-pressed='true'] { color: var(--cyan-bright); border-color: var(--cyan); }
+.replay-legend { position: absolute; z-index: 1; bottom: 1rem; left: 1rem; right: 1rem; pointer-events: none; color: var(--muted); font-size: 0.75rem; }
+.eclipse-disks { display: block; width: 100%; height: 100%; }
+.replay-local { padding: clamp(12px, 2vw, 20px); background: #0c1527; }
+.replay-local select { margin-top: 6px; }
+.replay-peak { display: grid; gap: 5px; }
+.replay-peak strong { color: var(--gold); font: 600 clamp(1.4rem, 4vw, 2.5rem)/1 var(--font-display); }
+.replay-peak span { color: var(--muted); font-size: 0.77rem; }
+.replay-contacts { display: grid; gap: 4px; }
+.replay-contacts button { display: flex; justify-content: space-between; gap: 5px; text-align: left; font-size: 0.75rem; }
+.replay-local .source-note { display: block; margin-top: 0.6rem; }
+.replay-timeline { display: flex; align-items: center; padding: 14px; gap: 14px; margin-top: 1rem; background: #0c1527; }
+.replay-timeline label { display: grid; gap: 4px; flex: 0 0 auto; }
+.replay-timeline input { flex: 1; }
+.replay-timeline time { color: var(--cyan-bright); font-size: 0.8rem; }
+@media (max-width: 700px) {
+  .replay-layout { grid-template-columns: minmax(0, 1fr); }
+  .replay-visual { height: min(47vh, 370px); }
+  .replay-timeline { position: sticky; bottom: 0; z-index: 3; }
+}

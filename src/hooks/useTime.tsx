@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import type { SceneUrlState } from '../utils/sceneUrl';
 
+type ViewMode = 'solar-system' | 'observer-sky' | 'augmented-sky' | 'eclipse-replay';
+
 interface TimeContextType {
   timeRef: React.RefObject<Date>;
   isLive: boolean;
@@ -19,8 +21,8 @@ interface TimeContextType {
   setShowLabels: (show: boolean) => void;
   showMissionTrajectories: boolean;
   setShowMissionTrajectories: (show: boolean) => void;
-  viewMode: 'solar-system' | 'observer-sky' | 'augmented-sky';
-  setViewMode: (mode: 'solar-system' | 'observer-sky' | 'augmented-sky') => void;
+  viewMode: ViewMode;
+  setViewMode: (mode: ViewMode) => void;
   showEarthTerminator: boolean;
   setShowEarthTerminator: (show: boolean) => void;
   observerLocation: ObserverLocation | null;
@@ -71,7 +73,7 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [showConstellationsState, setShowConstellationsState] = useState(false);
   const [showLabelsState, setShowLabelsState] = useState(true);
   const [showMissionTrajectoriesState, setShowMissionTrajectoriesState] = useState(false);
-  const [viewMode, setViewModeState] = useState<'solar-system' | 'observer-sky' | 'augmented-sky'>('solar-system');
+  const [viewMode, setViewModeState] = useState<ViewMode>('solar-system');
   const [showEarthTerminator, setShowEarthTerminator] = useState(true);
   const [observerLocation, setObserverLocationState] = useState<ObserverLocation | null>(null);
   const [activeStoryId, setActiveStoryId] = useState<string | null>(null);
@@ -126,7 +128,7 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
     recordSceneChange();
   }, [recordSceneChange]);
 
-  const setViewMode = useCallback((mode: 'solar-system' | 'observer-sky' | 'augmented-sky') => {
+  const setViewMode = useCallback((mode: ViewMode) => {
     setViewModeState(mode);
   }, []);
 
