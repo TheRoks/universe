@@ -1,13 +1,14 @@
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import type { SceneUrlState } from '../utils/sceneUrl';
 
-import type { LightTarget } from '../utils/lightTravel';
+import type { LightTarget, SignalAnchor } from '../utils/lightTravel';
 
 type ViewMode = 'solar-system' | 'observer-sky' | 'augmented-sky' | 'eclipse-replay' | 'world-comparison' | 'light-travel';
 
 interface TimeContextType {
   timeRef: React.RefObject<Date>;
   lightTarget: LightTarget;
+  lightAnchor: SignalAnchor;
   setLightTarget: (target: LightTarget) => void;
   isLive: boolean;
   setLiveMode: (live: boolean) => void;
@@ -71,6 +72,7 @@ const TimeContext = createContext<TimeContextType | undefined>(undefined);
 
 export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [lightTarget, setLightTarget] = useState<LightTarget>('sun');
+  const [lightAnchor, setLightAnchor] = useState<SignalAnchor>('emission');
   const timeRef = useRef(new Date());
   const clockRef = useRef({ live: false, playing: true });
   const [isLive, setIsLiveState] = useState(false);
@@ -173,6 +175,9 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [recordSceneChange]);
 
   const applySceneUrlState = useCallback((scene: SceneUrlState) => {
+    setViewModeState(scene.viewMode ?? 'solar-system');
+    if (scene.lightTarget) setLightTarget(scene.lightTarget);
+    setLightAnchor(scene.lightAnchor ?? 'emission');
     const live = scene.isLive;
     clockRef.current.live = live;
     setIsLiveState(live);
@@ -211,6 +216,7 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
     <TimeContext.Provider value={{
       timeRef,
       lightTarget,
+      lightAnchor,
       setLightTarget,
       isLive,
       setLiveMode,

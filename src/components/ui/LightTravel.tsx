@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTime } from '../../hooks/useTime';
+import { createSceneUrl } from '../../utils/sceneUrl';
 import { SignalPath } from '../3d/SignalPath';
 import { getLightTravel, lightTargets, voyagerEncounter, type LightTarget, type SignalAnchor } from '../../utils/lightTravel';
 
@@ -11,9 +12,10 @@ const formatDuration = (milliseconds: number) => {
 const formatUtc = (time: number) => new Date(time).toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
 
 export const LightTravel = () => {
-  const { lightTarget, setLightTarget, timeRef, setViewMode, setSimulationTime, setIsPlaying, setFocusedBody, setShowMissionTrajectories } = useTime();
+  const { lightTarget, lightAnchor, setLightTarget, timeRef, setViewMode, setSimulationTime, setIsPlaying, setFocusedBody, setShowMissionTrajectories } = useTime();
   const [time, setTime] = useState(() => timeRef.current.getTime());
-  const [anchor, setAnchor] = useState<SignalAnchor>('emission');
+  const [anchor, setAnchor] = useState<SignalAnchor>(lightAnchor);
+  const [sharedLink, setSharedLink] = useState('');
   const [progress, setProgress] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [seen, setSeen] = useState(true);
@@ -35,6 +37,16 @@ export const LightTravel = () => {
     return () => cancelAnimationFrame(frame);
   }, [playing]);
 
+  const share = () => {
+    const url = createSceneUrl({
+      isLive: false, date: new Date(time), speed: 1, isPlaying: false, focusedBody: lightTarget,
+      isTrueScale: false, showLabels: true, showConstellations: false, showMissionTrajectories: lightTarget === 'voyager2',
+      viewMode: 'light-travel', lightTarget, lightAnchor: anchor,
+    }, window.location.href);
+    setSharedLink(url);
+    void navigator.clipboard?.writeText(url).catch(() => undefined);
+  };
+
   const openOrbit = (timeToOpen: number) => {
     setIsPlaying(false);
     setSimulationTime(new Date(timeToOpen));
@@ -47,13 +59,17 @@ export const LightTravel = () => {
     <section className="eclipse-replay light-travel" aria-labelledby="light-travel-title">
       <header className="replay-header">
         <h1 id="light-travel-title">Light travel</h1>
-        <button type="button" className="subtle-button" onClick={() => setViewMode('solar-system')}>Return to Orbit</button>
+        <button type="button" className="subtle-button" onClick={() => {
+          if (new URLSearchParams(location.search).get('view') === 'light-travel') setIsPlaying(false);
+          setViewMode('solar-system');
+        }}>Return to Orbit</button>
       </header>
       <div className="light-controls">
         <label className="field-label">Signal source
           <select value={lightTarget} onChange={(event) => {
             const target = event.target.value as LightTarget;
             setLightTarget(target);
+            setSharedLink('');
             if (target === 'voyager2') setTime(voyagerEncounter);
             setPlaying(false);
             setProgress(0);
@@ -66,6 +82,7 @@ export const LightTravel = () => {
             const next = event.target.value as SignalAnchor;
             if (signal) setTime(next === 'emission' ? signal.emittedAt : signal.receivedAt);
             setAnchor(next);
+            setSharedLink('');
           }}>
             <option value="emission">Departure from source</option>
             <option value="reception">Arrival at Earth</option>
@@ -76,6 +93,7 @@ export const LightTravel = () => {
             const instant = Date.parse(event.target.value + 'Z');
             if (Number.isFinite(instant)) {
               setTime(instant);
+              setSharedLink('');
               setPlaying(false);
               setProgress(0);
             }
@@ -108,8 +126,10 @@ export const LightTravel = () => {
             <div role="group" className="comparison-switches" aria-label="Source position">
               <button type="button" className="subtle-button" aria-pressed={seen} onClick={() => setSeen(true)}>When light left</button>
               <button type="button" className="subtle-button" aria-pressed={!seen} onClick={() => setSeen(false)}>At Earth reception</button>
+              <button type="button" className="subtle-button" onClick={share}>Share this instant</button>
               <button type="button" className="subtle-button" onClick={() => openOrbit(seen ? signal.emittedAt : signal.receivedAt)}>Inspect position in Orbit</button>
             </div>
+            {sharedLink && <input className="light-share" aria-label="Shareable light travel link" type="url" readOnly value={sharedLink} onFocus={(event) => event.target.select()} />}
             <p className="source-note">Selected source time {formatUtc(seen ? signal.emittedAt : signal.receivedAt)}. {signal.displacementKm !== null && `${targetName} moved about ${Math.round(signal.displacementKm).toLocaleString()} km in the model frame while the signal travelled.`}</p>
           </div>
           <p className="source-note">Diagram distances and body sizes are schematic. The modeled path is {signal.distanceAu.toFixed(5)} AU to Earth’s center. Round trip assumes an immediate return signal. The animation compresses travel time.</p>

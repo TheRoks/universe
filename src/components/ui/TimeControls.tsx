@@ -19,7 +19,7 @@ interface TimeControlsProps {
 
 export const TimeControls = ({ eventsOpen, onEventsOpenChange }: TimeControlsProps) => {
   const {
-    timeRef, isLive, setLiveMode, isPlaying, setIsPlaying, speed, setSpeed, isTrueScale, setIsTrueScale,
+    timeRef, viewMode, isLive, setLiveMode, isPlaying, setIsPlaying, speed, setSpeed, isTrueScale, setIsTrueScale,
     focusedBody, showLabels, showConstellations, showMissionTrajectories,
     setSimulationTime, observerLocation
   } = useTime();
@@ -62,7 +62,8 @@ export const TimeControls = ({ eventsOpen, onEventsOpenChange }: TimeControlsPro
   const handleShareScene = async () => {
     const url = createSceneUrl({
       isLive, date: new Date(timeRef.current), speed, isPlaying, focusedBody, isTrueScale,
-      showLabels, showConstellations, showMissionTrajectories
+      showLabels, showConstellations, showMissionTrajectories,
+      viewMode: viewMode === 'observer-sky' ? 'observer-sky' : 'solar-system',
     }, window.location.href);
     setShareUrl(url);
     try {
