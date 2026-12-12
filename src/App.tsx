@@ -10,6 +10,7 @@ import { TimeProvider, useTime } from './hooks/useTime';
 import { SceneUrlSync } from './components/ui/SceneUrlSync';
 
 type CompactPanel = 'explore' | 'details' | null;
+const StellarNeighborhood = lazy(() => import('./components/ui/StellarNeighborhood').then((module) => ({ default: module.StellarNeighborhood })));
 const ObservedEarth = lazy(() => import('./components/ui/ObservedEarth').then((module) => ({ default: module.ObservedEarth })));
 const LunarTerrainAtlas = lazy(() => import('./components/ui/LunarTerrainAtlas').then((module) => ({ default: module.LunarTerrainAtlas })));
 const MarsHorizon = lazy(() => import('./components/ui/MarsHorizon').then((module) => ({ default: module.MarsHorizon })));
@@ -46,6 +47,10 @@ const SolarSystemExperience = () => {
     if (isOpen) { setCompactPanel(null); setShowFeatured(false); }
     setEventExplorerOpen(isOpen);
   };
+
+  if (viewMode === 'stellar-neighborhood') {
+    return <main className="app-shell"><Suspense fallback={<div className="augmented-loading" role="status">Loading measured stars…</div>}><StellarNeighborhood /></Suspense></main>;
+  }
 
   if (viewMode === 'observed-earth') {
     return <main className="app-shell"><Suspense fallback={<div className="augmented-loading" role="status">Loading Earth observations…</div>}><ObservedEarth /></Suspense></main>;
