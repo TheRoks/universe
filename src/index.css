@@ -533,3 +533,11 @@ canvas { display: block; touch-action: none; }
 .venus-appearance svg { width: 52px; }
 .comparison-switches { display: flex; flex-wrap: wrap; gap: 4px; }
 .comparison-switches button[aria-pressed='true'] { border-color: var(--cyan); color: var(--cyan-bright); }
+
+.mission-replay-title, .mission-replay-actions { display: flex; justify-content: space-between; align-items: center; gap: 5px; }
+.mission-replay-title time { font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
+.mission-replay-actions { justify-content: start; margin: 0.55rem 0; }
+.mission-replay input { display: block; width: 100%; margin-bottom: 0.4rem; }
+.mission-replay a { display: block; margin-bottom: 0.55rem; }
+.flyby-chart { display: block; width: 100%; margin-bottom: 0.55rem; border-radius: 9px; background: radial-gradient(ellipse at center, #172139, #06101e); }
+.flyby-chart text { font-size: 8px; fill: #b7c8dc; }

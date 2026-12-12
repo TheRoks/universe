@@ -3,10 +3,11 @@ import { useFrame } from '@react-three/fiber';
 import { Html, Line } from '@react-three/drei';
 import type { Group, Vector3 as ThreeVector3 } from 'three';
 import { Vector3 } from 'three';
+import { getMissionSamples } from '../../data/missionReplays';
 import { missions } from '../../data/missions';
 import { smallBodies } from '../../data/smallBodies';
 import type { TrajectorySample } from '../../utils/trajectory';
-import { getTrajectoryState } from '../../utils/trajectory';
+import { getTrajectoryState, toEquatorial } from '../../utils/trajectory';
 import { useTime } from '../../hooks/useTime';
 import { AU_SCALE } from '../../utils/astronomy';
 
@@ -24,7 +25,7 @@ const trajectoryPaths: TrajectoryPathData[] = [
     name: mission.name,
     color: mission.id === 'perseverance' ? '#ff8866' : '#79d4ff',
     markerSize: mission.markerSize,
-    samples: mission.samples
+    samples: getMissionSamples(mission)
   })),
   ...smallBodies.filter((body) => body.kind === 'comet' && body.samples).map((body) => ({
     id: body.id,
@@ -46,7 +47,7 @@ const TrajectoryPath = ({ path }: { path: TrajectoryPathData }) => {
   const { timeRef, setFocusedBody, showLabels, focusedBody } = useTime();
   const groupRef = useRef<Group>(null);
   const points = useMemo<ThreeVector3[]>(() => path.samples.map((sample) =>
-    new Vector3(sample.positionAu[0] * AU_SCALE, sample.positionAu[1] * AU_SCALE, sample.positionAu[2] * AU_SCALE)
+    new Vector3(...toEquatorial(sample.positionAu)).multiplyScalar(AU_SCALE)
   ), [path.samples]);
 
   useFrame(() => {
@@ -58,11 +59,7 @@ const TrajectoryPath = ({ path }: { path: TrajectoryPathData }) => {
       return;
     }
     group.visible = true;
-    group.position.set(
-      state.positionAu[0] * AU_SCALE,
-      state.positionAu[1] * AU_SCALE,
-      state.positionAu[2] * AU_SCALE
-    );
+    group.position.set(...toEquatorial(state.positionAu)).multiplyScalar(AU_SCALE);
   }, -2);
 
   return (
