@@ -625,3 +625,18 @@ canvas { display: block; touch-action: none; }
   .telescope-events ol { grid-template-columns: 1fr; }
   .telescope-controls { grid-template-columns: 1fr; }
 }
+
+.eclipse-perspectives { margin-bottom: 12px; }
+.eclipse-map-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 13px; margin-block: 9px; }
+.eclipse-map-controls fieldset { display: flex; gap: 9px; align-items: center; margin: 0; border: 0; padding: 0; }
+.eclipse-map-controls fieldset label { display: flex; gap: 3px; align-items: center; font-size: 0.79rem; }
+.eclipse-map-controls .field-label input:not([type='radio']), .eclipse-map-controls select { display: block; padding: 6px; margin-top: 4px; max-width: 116px; }
+.eclipse-map-controls input[type='range'] { width: 120px; }
+.eclipse-path-map { display: block; width: 100%; max-height: 47vh; border: 1px solid var(--line); border-radius: 12px; background: #070f20; cursor: crosshair; }
+.eclipse-pin-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.eclipse-pin { padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #0c1527; }
+.eclipse-pin h2 { margin: 0; font: 600 1.15rem var(--font-display); color: var(--cyan-bright); }
+.eclipse-pin:nth-child(2) h2 { color: var(--gold); }
+.eclipse-pin dl > div { display: flex; justify-content: space-between; gap: 7px; padding-block: 4px; font-size: 0.79rem; }
+.eclipse-pin dd { margin: 0; color: var(--cyan-bright); }
+@media (max-width: 580px) { .eclipse-pin-grid { grid-template-columns: 1fr; } }
