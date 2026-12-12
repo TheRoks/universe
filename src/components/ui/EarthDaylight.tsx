@@ -46,6 +46,7 @@ export const EarthDaylight = ({ currentTime, onOpenSky }: { currentTime: Date | 
         </div>
       )}
       <label className="earth-layer-toggle"><input type="checkbox" checked={showEarthTerminator} onChange={(event) => setShowEarthTerminator(event.target.checked)} /> Show geometric day–night line</label>
+      <button className="subtle-button" type="button" onClick={() => { onOpenSky(); setViewMode('observed-earth'); }}>View satellite observations</button>
       <a className="source-note" href="https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/" target="_blank" rel="noreferrer">Night lights · NASA Black Marble 2016 ↗</a>
     </section>
   );
