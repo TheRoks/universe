@@ -3,7 +3,7 @@ import type { SceneUrlState } from '../utils/sceneUrl';
 
 import type { LightTarget, SignalAnchor } from '../utils/lightTravel';
 
-type ViewMode = 'solar-system' | 'observer-sky' | 'augmented-sky' | 'eclipse-replay' | 'world-comparison' | 'light-travel' | 'jupiter-telescope';
+type ViewMode = 'solar-system' | 'observer-sky' | 'augmented-sky' | 'eclipse-replay' | 'world-comparison' | 'light-travel' | 'jupiter-telescope' | 'mars-horizon';
 
 interface TimeContextType {
   timeRef: React.RefObject<Date>;

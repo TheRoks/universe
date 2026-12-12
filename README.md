@@ -18,6 +18,7 @@ A browser-based solar-system sandbox built with React, TypeScript, Vite, React T
 - Open Earth now, Tonight from here, or Voyager’s signal directly from the opening view. Share Light Travel with its exact anchor timestamp and signal source.
 - Copy a scene URL containing the date, playback rate, focus, size mode, labels, constellation backdrop, and trajectory visibility.
 - Enter latitude, longitude, and an IANA time zone for the observer-sky view, or request browser location explicitly. Coordinates stay in memory and are not included in scene links.
+- Descend from Mars orbit to Gale Crater. Compare modeled Earth and Moon positions, light delay, and apparent solar time to [Curiosity Mastcam PIA17936](https://science.nasa.gov/resource/bright-evening-star-seen-from-mars-is-earth/). The skyline is illustrative and the recreated photo time is approximate. Photo credit NASA/JPL-Caltech/MSSS/TAMU.
 - Open Jupiter’s telescope view from Orbit or Tonight. Set the field of view, scrub Jupiter and the Galilean moons at their apparent angular separations, and check approximate transits, shadow transits and occultations with local viewing conditions.
 - Plan a night in Sky with suggested targets, compass directions, Moon phase, and a linked altitude chart. The estimates use civil twilight and a clear horizon.
 - Start the mobile Augmented view to align the camera with the live sky, including all valid entries from the bundled Bright Star Catalogue and the Sun, Moon, and eight planets.
