@@ -5,6 +5,7 @@ import { Vector3 } from 'three';
 import type { ObserverLocation } from '../../hooks/useTime';
 import { mapDirection } from '../../utils/planetOrientation';
 import { eclipseStart, eclipseEnd, getEclipseVectors, getShadowCenter, moonRadiusInEarthRadii, sunRadiusInEarthRadii } from '../../utils/eclipseReplay';
+import { surfaceMaps } from '../../data/surfaces';
 import { useColorTexture } from './useColorTexture';
 
 const vertexShader = `
@@ -44,10 +45,8 @@ const fragmentShader = `
   }
 `;
 
-const earthMapUrl = 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/earthmap1k.jpg';
-
 const GlobeSurface = ({ date, location }: { date: Date; location: ObserverLocation }) => {
-  const map = useColorTexture(earthMapUrl);
+  const map = useColorTexture(surfaceMaps.earthClose);
   const vectors = useMemo(() => getEclipseVectors(date), [date]);
   const path = useMemo(() => {
     const points = [];

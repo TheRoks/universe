@@ -23,6 +23,8 @@ interface TimeContextType {
   setShowMissionTrajectories: (show: boolean) => void;
   viewMode: ViewMode;
   setViewMode: (mode: ViewMode) => void;
+  lunarLandmark: string | null;
+  setLunarLandmark: (id: string | null) => void;
   showEarthTerminator: boolean;
   setShowEarthTerminator: (show: boolean) => void;
   observerLocation: ObserverLocation | null;
@@ -74,6 +76,7 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [showLabelsState, setShowLabelsState] = useState(true);
   const [showMissionTrajectoriesState, setShowMissionTrajectoriesState] = useState(false);
   const [viewMode, setViewModeState] = useState<ViewMode>('solar-system');
+  const [lunarLandmark, setLunarLandmark] = useState<string | null>(null);
   const [showEarthTerminator, setShowEarthTerminator] = useState(true);
   const [observerLocation, setObserverLocationState] = useState<ObserverLocation | null>(null);
   const [activeStoryId, setActiveStoryId] = useState<string | null>(null);
@@ -217,6 +220,8 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setShowMissionTrajectories,
       viewMode,
       setViewMode,
+      lunarLandmark,
+      setLunarLandmark,
       showEarthTerminator,
       setShowEarthTerminator,
       observerLocation,
