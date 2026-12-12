@@ -6,7 +6,7 @@ const formatClock = (date: Date, timeZone: string) => new Intl.DateTimeFormat(un
   timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZoneName: 'short',
 }).format(date);
 
-export const EarthDaylight = ({ currentTime }: { currentTime: Date | null }) => {
+export const EarthDaylight = ({ currentTime, onOpenSky }: { currentTime: Date | null; onOpenSky: () => void }) => {
   const {
     observerLocation, setObserverLocation, setViewMode, showEarthTerminator, setShowEarthTerminator,
   } = useTime();
@@ -42,7 +42,7 @@ export const EarthDaylight = ({ currentTime }: { currentTime: Date | null }) => 
           </div>
           {daylight.sunrise && <div className="metric-row"><span>Next sunrise</span><strong>{formatClock(daylight.sunrise, observerLocation.timeZone)}</strong></div>}
           {daylight.sunset && <div className="metric-row"><span>Next sunset</span><strong>{formatClock(daylight.sunset, observerLocation.timeZone)}</strong></div>}
-          <button type="button" className="subtle-button" onClick={() => setViewMode('observer-sky')}>View sky from here</button>
+          <button type="button" className="subtle-button" onClick={() => { onOpenSky(); setViewMode('observer-sky'); }}>View sky from here</button>
         </div>
       )}
       <label className="earth-layer-toggle"><input type="checkbox" checked={showEarthTerminator} onChange={(event) => setShowEarthTerminator(event.target.checked)} /> Show geometric day–night line</label>

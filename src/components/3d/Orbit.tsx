@@ -17,7 +17,7 @@ interface OrbitProps {
 
 export const Orbit = ({ body, color, highlighted, hasFocus, anchor, framingRadius }: OrbitProps) => {
   const line = useRef<ComponentRef<typeof Line>>(null);
-  const baseOpacity = hasFocus ? (highlighted ? 0.26 : 0.07) : 0.42;
+  const baseOpacity = hasFocus ? (highlighted ? 0.26 : 0.022) : 0.42;
 
   useFrame(({ camera }) => {
     if (!line.current || !anchor.current) return;

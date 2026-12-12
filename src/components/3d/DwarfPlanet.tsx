@@ -67,7 +67,7 @@ export const DwarfPlanet = ({ data }: DwarfPlanetProps) => {
         lineWidth={1}
         transparent
         depthWrite={false}
-        opacity={focusedBody && focusedBody !== data.id ? 0.09 : 0.25}
+        opacity={focusedBody && focusedBody !== data.id ? 0.028 : 0.25}
       />
       <group ref={groupRef} onClick={handleClick}>
         <mesh ref={meshRef} geometry={geometry}>

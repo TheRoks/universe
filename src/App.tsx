@@ -13,6 +13,7 @@ const AugmentedSky = lazy(() => import('./components/3d/AugmentedSky').then((mod
 const SolarSystemExperience = () => {
   const { viewMode, setViewMode, focusedBody, isLive } = useTime();
   const [compactPanel, setCompactPanel] = useState<CompactPanel>(null);
+  const isPlanetStage = viewMode === 'solar-system' && focusedBody !== null;
   const [eventExplorerOpen, setEventExplorerOpen] = useState(false);
 
   useEffect(() => {
@@ -34,7 +35,7 @@ const SolarSystemExperience = () => {
   };
 
   return (
-    <div className={`app-shell${viewMode === 'augmented-sky' ? ' is-augmented' : ''}`}>
+    <div className={`app-shell${viewMode === 'augmented-sky' ? ' is-augmented' : ''}${isPlanetStage ? ' is-planet-stage' : ''}`}>
       <main className="scene-stage" aria-label={viewMode === 'observer-sky' ? 'Observer sky' : viewMode === 'augmented-sky' ? 'Augmented sky' : 'Solar system model'}>
         {viewMode === 'observer-sky'
           ? <ObserverSky />
@@ -60,7 +61,7 @@ const SolarSystemExperience = () => {
 
         {viewMode !== 'augmented-sky' && (
           <nav className="compact-panel-nav" aria-label="Open panels">
-            <button type="button" aria-pressed={compactPanel === 'explore'} onClick={() => togglePanel('explore')}>
+            <button type="button" aria-pressed={compactPanel === 'explore'} aria-controls="explore-panel" onClick={() => togglePanel('explore')}>
               <span aria-hidden="true">⌕</span> Explore
             </button>
             <button type="button" aria-pressed={compactPanel === 'details'} onClick={() => togglePanel('details')}>
@@ -91,6 +92,7 @@ const SolarSystemExperience = () => {
         <>
           <FocusControls
             isOpen={compactPanel === 'explore'}
+            onOpen={() => togglePanel('explore')}
             onClose={() => setCompactPanel(null)}
           />
           <InfoPanel

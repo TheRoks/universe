@@ -9,24 +9,19 @@ export const MOON_ORBIT_SCALE = 50; // Reduced from 150 to keep moons closer
 // Cache for astronomy calculations to prevent calling astronomy-engine 1000+ times per second
 interface PositionCache {
   time: number;
-  wallTime: number;
   position: [number, number, number];
 }
 
 const planetCache = new Map<Body, PositionCache>();
 const moonCache = new Map<string, PositionCache>();
-// const THROTTLE_MS = 33; // ~30 FPS update rate for physics - REMOVED to fix jitter
+let jovianCache: { time: number; moons: ReturnType<typeof JupiterMoons> } | undefined;
 
 export const getPlanetPosition = (body: Body, date: Date): [number, number, number] => {
   const currentTime = date.getTime();
-  const now = performance.now();
   const cached = planetCache.get(body);
 
   // Return cached position ONLY if asking for the exact same time
-  if (cached) {
-    const timeDiff = Math.abs(currentTime - cached.time);
-    if (timeDiff === 0) return cached.position;
-  }
+  if (cached?.time === currentTime) return cached.position;
 
   // Calculate new position
   const time = MakeTime(date);
@@ -38,21 +33,17 @@ export const getPlanetPosition = (body: Body, date: Date): [number, number, numb
   ];
 
   // Update cache
-  planetCache.set(body, { time: currentTime, wallTime: now, position: result });
+  planetCache.set(body, { time: currentTime, position: result });
   return result;
 };
 
 export const getMoonPosition = (parentBody: Body, moonData: MoonData, date: Date): [number, number, number] => {
   const cacheKey = `${parentBody}-${moonData.name}`;
   const currentTime = date.getTime();
-  const now = performance.now();
   const cached = moonCache.get(cacheKey);
 
   // Return cached position ONLY if asking for the exact same time
-  if (cached) {
-    const timeDiff = Math.abs(currentTime - cached.time);
-    if (timeDiff === 0) return cached.position;
-  }
+  if (cached?.time === currentTime) return cached.position;
 
   // Calculate new position
   const time = MakeTime(date);
@@ -67,7 +58,8 @@ export const getMoonPosition = (parentBody: Body, moonData: MoonData, date: Date
       position.z * AU_SCALE * MOON_ORBIT_SCALE
     ];
   } else if (parentBody === Body.Jupiter) {
-    const moons = JupiterMoons(time);
+    if (jovianCache?.time !== currentTime) jovianCache = { time: currentTime, moons: JupiterMoons(time) };
+    const moons = jovianCache.moons;
     const moon = (moons as unknown as Record<string, { x: number; y: number; z: number }>)[moonData.name.toLowerCase()];
     if (moon) {
       result = [
@@ -95,7 +87,7 @@ export const getMoonPosition = (parentBody: Body, moonData: MoonData, date: Date
   }
 
   // Update cache
-  moonCache.set(cacheKey, { time: currentTime, wallTime: now, position: result });
+  moonCache.set(cacheKey, { time: currentTime, position: result });
   return result;
 };
 

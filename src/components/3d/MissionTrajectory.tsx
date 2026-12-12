@@ -43,7 +43,7 @@ export const MissionTrajectory = () => {
 };
 
 const TrajectoryPath = ({ path }: { path: TrajectoryPathData }) => {
-  const { timeRef, setFocusedBody, showLabels } = useTime();
+  const { timeRef, setFocusedBody, showLabels, focusedBody } = useTime();
   const groupRef = useRef<Group>(null);
   const points = useMemo<ThreeVector3[]>(() => path.samples.map((sample) =>
     new Vector3(sample.positionAu[0] * AU_SCALE, sample.positionAu[1] * AU_SCALE, sample.positionAu[2] * AU_SCALE)
@@ -67,7 +67,7 @@ const TrajectoryPath = ({ path }: { path: TrajectoryPathData }) => {
 
   return (
     <>
-      <Line points={points} color={path.color} lineWidth={1} transparent opacity={0.55} />
+      <Line points={points} color={path.color} lineWidth={1} transparent opacity={focusedBody && focusedBody !== path.id ? 0.1 : 0.55} />
       <group ref={groupRef} visible={false} onClick={(event) => {
         event.stopPropagation();
         setFocusedBody(path.id);
@@ -76,7 +76,7 @@ const TrajectoryPath = ({ path }: { path: TrajectoryPathData }) => {
           <sphereGeometry args={[path.markerSize, 10, 10]} />
           <meshBasicMaterial color={path.color} />
         </mesh>
-        {showLabels && (
+        {showLabels && (!focusedBody || focusedBody === path.id) && (
           <Html distanceFactor={100}>
             <div style={{ whiteSpace: 'nowrap', color: 'white', background: 'rgba(0,0,0,0.65)', padding: '2px 5px', borderRadius: '4px', fontSize: '12px' }}>
               {path.name}

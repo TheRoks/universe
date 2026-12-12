@@ -54,7 +54,7 @@ export const InfoPanel = ({ isOpen, onClose }: InfoPanelProps) => {
             {bodyData.description && <p className="body-description">{bodyData.description}</p>}
           </div>
 
-          {bodyData.id === 'earth' && <EarthDaylight currentTime={currentTime} />}
+          {bodyData.id === 'earth' && <EarthDaylight currentTime={currentTime} onOpenSky={onClose} />}
 
           <KeyFacts properties={bodyData.physicalProperties} />
 
