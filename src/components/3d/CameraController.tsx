@@ -4,9 +4,10 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useTime } from '../../hooks/useTime';
 import { dwarfPlanets, planets } from '../../data/bodies';
 import { getDwarfPlanetPosition, getMoonPosition, getPlanetPosition, AU_SCALE } from '../../utils/astronomy';
+import { getMissionSamples } from '../../data/missionReplays';
 import { missions } from '../../data/missions';
 import { smallBodies } from '../../data/smallBodies';
-import { getTrajectoryState } from '../../utils/trajectory';
+import { getTrajectoryState, toEquatorial } from '../../utils/trajectory';
 import * as THREE from 'three';
 import { lunarLandmarks } from '../../data/surfaces';
 import { Body } from 'astronomy-engine';
@@ -58,12 +59,12 @@ const resolveFocusRadius = (id: string, date: Date, isTrueScale: boolean, positi
     return radius;
   }
 
-  const trajectory = missions.find((item) => item.id === id) ??
-    smallBodies.find((item) => item.id === id && item.samples);
-  if (trajectory?.samples) {
-    const state = getTrajectoryState(trajectory.samples, date);
+  const mission = missions.find((item) => item.id === id);
+  const samples = mission ? getMissionSamples(mission) : smallBodies.find((item) => item.id === id)?.samples;
+  if (samples) {
+    const state = getTrajectoryState(samples, date);
     if (!state) return null;
-    position.set(...state.positionAu).multiplyScalar(AU_SCALE);
+    position.set(...toEquatorial(state.positionAu)).multiplyScalar(AU_SCALE);
     return 0.28;
   }
 

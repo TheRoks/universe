@@ -54,3 +54,14 @@ export const getTrajectoryState = (
 
   return { positionAu, velocityAuPerDay };
 };
+
+// J2000 ecliptic vectors must be rotated onto the equator used by the Three.js scene.
+const obliquity = 84381.406 / 3600 * Math.PI / 180;
+const cosObliquity = Math.cos(obliquity);
+const sinObliquity = Math.sin(obliquity);
+
+export const toEquatorial = ([x, y, z]: VectorAu): [number, number, number] => [
+  x,
+  y * cosObliquity - z * sinObliquity,
+  y * sinObliquity + z * cosObliquity,
+];

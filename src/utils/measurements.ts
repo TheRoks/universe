@@ -9,10 +9,11 @@ import {
 } from 'astronomy-engine';
 import { dwarfPlanets, planets } from '../data/bodies';
 import { getCatalogBody } from '../data/bodyCatalog';
+import { getMissionSamples } from '../data/missionReplays';
 import { missions } from '../data/missions';
 import { smallBodies } from '../data/smallBodies';
 import { AU_SCALE, MOON_ORBIT_SCALE, getDwarfPlanetPosition, getMoonPosition } from './astronomy';
-import { getTrajectoryState } from './trajectory';
+import { getTrajectoryState, toEquatorial } from './trajectory';
 
 const AU_KILOMETERS = 149597870.7;
 const SECONDS_PER_DAY = 86400;
@@ -89,12 +90,12 @@ export const getBodyMeasurements = (id: string, date: Date): BodyMeasurements | 
       } else {
         const mission = missions.find((item) => item.id === id);
         const smallBody = smallBodies.find((item) => item.id === id);
-        const samples = mission?.samples ?? smallBody?.samples;
+        const samples = mission ? getMissionSamples(mission) : smallBody?.samples;
         const trajectoryState = samples ? getTrajectoryState(samples, date) : null;
 
         if (samples) {
           if (!trajectoryState) return null;
-          heliocentricPosition = [...trajectoryState.positionAu];
+          heliocentricPosition = toEquatorial(trajectoryState.positionAu);
           speedKilometersPerSecond = magnitude([
             trajectoryState.velocityAuPerDay[0],
             trajectoryState.velocityAuPerDay[1],

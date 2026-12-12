@@ -2,6 +2,8 @@ import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { bodyCatalog, getCatalogBody, getCatalogBodyLabel } from '../../data/bodyCatalog';
 import { useCurrentTime, useTime } from '../../hooks/useTime';
+import { missions } from '../../data/missions';
+import { MissionReplay } from './MissionReplay';
 import { TimeComparison } from './TimeComparison';
 import { LunarLandmarks, SaturnRings } from './WorldCloseup';
 import { EarthDaylight } from './EarthDaylight';
@@ -23,6 +25,7 @@ export const InfoPanel = ({ isOpen, onClose }: InfoPanelProps) => {
   const currentTime = useCurrentTime();
   const [compareBodyId, setCompareBodyId] = useState('');
   const bodyData = focusedBody ? getCatalogBody(focusedBody) ?? null : null;
+  const mission = bodyData?.kind === 'spacecraft' ? missions.find(({ id }) => id === bodyData.id) : undefined;
   const compareBody = compareBodyId ? getCatalogBody(compareBodyId) ?? null : null;
   const measurements = bodyData && currentTime ? getBodyMeasurements(bodyData.id, currentTime) : null;
   const compareMeasurements = compareBody && currentTime
@@ -62,6 +65,8 @@ export const InfoPanel = ({ isOpen, onClose }: InfoPanelProps) => {
           {bodyData.id === 'saturn' && currentTime && <SaturnRings date={currentTime} />}
 
           {(bodyData.id === 'earth' || bodyData.id === 'venus') && currentTime && <TimeComparison body={bodyData.id} date={currentTime} />}
+
+          {mission && currentTime && <MissionReplay mission={mission} date={currentTime} earthDistance={measurements?.distanceFromEarthAu} />}
 
           <KeyFacts properties={bodyData.physicalProperties} />
 
