@@ -1,14 +1,15 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { bodyCatalog, getCatalogBody, getCatalogBodyLabel } from '../../data/bodyCatalog';
 import { useCurrentTime, useTime } from '../../hooks/useTime';
 import { missions } from '../../data/missions';
-import { MissionReplay } from './MissionReplay';
 import { TimeComparison } from './TimeComparison';
 import { LunarLandmarks, SaturnRings } from './WorldCloseup';
 import { EarthDaylight } from './EarthDaylight';
 import { getBodyMeasurements } from '../../utils/measurements';
 import type { PhysicalProperties, ScientificValue } from '../../data/bodies';
+
+const MissionReplay = lazy(() => import('./MissionReplay').then((module) => ({ default: module.MissionReplay })));
 
 interface InfoPanelProps {
   isOpen: boolean;
@@ -75,7 +76,11 @@ export const InfoPanel = ({ isOpen, onClose, onCompare }: InfoPanelProps) => {
 
           {(bodyData.id === 'earth' || bodyData.id === 'venus') && currentTime && <TimeComparison body={bodyData.id} date={currentTime} />}
 
-          {mission && currentTime && <MissionReplay mission={mission} date={currentTime} earthDistance={measurements?.distanceFromEarthAu} />}
+          {mission && currentTime && (
+            <Suspense fallback={<p role="status">Loading mission replay…</p>}>
+              <MissionReplay mission={mission} date={currentTime} earthDistance={measurements?.distanceFromEarthAu} />
+            </Suspense>
+          )}
 
           <KeyFacts properties={bodyData.physicalProperties} />
 

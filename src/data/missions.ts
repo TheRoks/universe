@@ -1,5 +1,7 @@
 import type { TrajectorySample } from '../utils/trajectory';
 
+export const voyager2NeptuneFlyby = '1989-08-25T03:56:36Z';
+
 export interface MissionTrajectoryData {
   id: 'voyager1' | 'voyager2' | 'cassini' | 'perseverance';
   name: string;

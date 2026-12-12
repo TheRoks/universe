@@ -1,7 +1,7 @@
 import { BaryState, Body } from 'astronomy-engine';
 import { MathUtils, Quaternion, Vector3 } from 'three';
 import { mapDirection, setPlanetOrientation } from './planetOrientation';
-import { secondsPerLightAu } from './flyby';
+import { secondsPerLightAu } from './astronomyUnits';
 
 const auKilometers = 149_597_870.7;
 const latitude = -4.6;

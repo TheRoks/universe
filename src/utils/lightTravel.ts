@@ -1,7 +1,7 @@
 import { BaryState, Body } from 'astronomy-engine';
-import { getMissionSamples, missionFlybys } from '../data/missionReplays';
-import { missions } from '../data/missions';
-import { secondsPerLightAu } from './flyby';
+import { getMissionSamples } from '../data/missionReplays';
+import { missions, voyager2NeptuneFlyby } from '../data/missions';
+import { secondsPerLightAu } from './astronomyUnits';
 import { getTrajectoryState, toEquatorial, type VectorAu } from './trajectory';
 
 export const lightTargets = [
@@ -16,7 +16,7 @@ export type SignalAnchor = 'emission' | 'reception';
 
 const voyager = missions.find(({ id }) => id === 'voyager2');
 const voyagerSamples = voyager ? getMissionSamples(voyager) : [];
-export const voyagerEncounter = Date.parse(missionFlybys.voyager2?.closest ?? '1989-08-25T03:56:36Z');
+export const voyagerEncounter = Date.parse(voyager2NeptuneFlyby);
 
 const bodyIds = { earth: Body.Earth, sun: Body.Sun, mars: Body.Mars };
 const position = (id: Endpoint, time: number): VectorAu | null => {

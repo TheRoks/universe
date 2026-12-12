@@ -1,4 +1,4 @@
-import { missions } from './missions';
+import { missions, voyager2NeptuneFlyby } from './missions';
 import type { MissionTrajectoryData } from './missions';
 import flybySamples from './flybySamples.json' with { type: 'json' };
 import type { TrajectorySample } from '../utils/trajectory';
@@ -30,7 +30,7 @@ export const missionFlybys: Partial<Record<MissionTrajectoryData['id'], Flyby>> 
   },
   voyager2: {
     title: 'Voyager 2 at Neptune', bodyName: 'Neptune', bodyRadiusKm: 24_760, color: '#719ff4',
-    closest: '1989-08-25T03:56:36Z', reportedDistance: '1.18 Neptune radii from center',
+    closest: voyager2NeptuneFlyby, reportedDistance: '1.18 Neptune radii from center',
     description: 'Neptune’s gravity bent the trajectory toward Triton.',
     reference: voyagerReference,
     spacecraft: samples(flybySamples.voyager2.spacecraft), target: samples(flybySamples.voyager2.target),

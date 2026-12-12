@@ -1,7 +1,7 @@
-import { voyagerEncounter } from '../../utils/lightTravel';
+import { voyager2NeptuneFlyby } from '../../data/missions';
 
 const voyagerLink = new URLSearchParams({
-  view: 'light-travel', signal: 'voyager2', date: new Date(voyagerEncounter).toISOString(),
+  view: 'light-travel', signal: 'voyager2', date: voyager2NeptuneFlyby,
 });
 
 export const FeaturedScenes = ({ onDismiss }: { onDismiss: () => void }) => (

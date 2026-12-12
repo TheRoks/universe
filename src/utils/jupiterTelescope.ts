@@ -1,10 +1,9 @@
 import { Body, GeoVector, HelioVector, JupiterMoons, Observer, RotationAxis } from 'astronomy-engine';
-import { Vector3 } from 'three';
+import { Vector3 } from 'three/src/math/Vector3.js';
 import type { ObserverLocation } from '../hooks/useTime';
-import { secondsPerLightAu } from './flyby';
+import { auKilometers, secondsPerLightAu } from './astronomyUnits';
 import { getHorizontalPosition } from './observerSky';
 
-const auKilometers = 149_597_870.7;
 const arcseconds = 180 / Math.PI * 3600;
 const equatorialRadius = 71_492 / auKilometers;
 const polarRadius = 66_854 / auKilometers;

@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { missionFlybys } from '../src/data/missionReplays';
-import { getFlybyOffset, secondsPerLightAu } from '../src/utils/flyby';
+import { getFlybyOffset } from '../src/utils/flyby';
+import { secondsPerLightAu } from '../src/utils/astronomyUnits';
 import { toEquatorial } from '../src/utils/trajectory';
 import { supplyTestTextures } from './support/textures';
 
