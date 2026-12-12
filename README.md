@@ -19,6 +19,7 @@ A browser-based solar-system sandbox built with React, TypeScript, Vite, React T
 - Plan a night in Sky with suggested targets, compass directions, Moon phase, and a linked altitude chart. The estimates use civil twilight and a clear horizon.
 - Start the mobile Augmented view to align the camera with the live sky, including all valid entries from the bundled Bright Star Catalogue and the Sun, Moon, and eight planets.
 - Replay the Jupiter, Neptune, and Titan flybys of Voyager 1, Voyager 2, and Cassini from their mission details. Scrub spacecraft motion relative to the encounter body, see recorded closest approach, and inspect modeled one-way signal time and data coverage.
+- Follow a modeled signal from the Sun, Mars, or Voyager 2, using emission and reception clocks. Light Travel uses barycentric Earth and source positions and supports instantaneous round-trip reflection. The Sun and Mars are treated as point sources. Voyager 2 positions are sampled, so coverage is limited to the trajectory window.
 - Toggle the curated spacecraft and comet trajectories.
 
 ## Controls
