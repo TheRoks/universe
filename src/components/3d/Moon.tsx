@@ -1,14 +1,17 @@
-import { useRef, useMemo, useEffect } from 'react';
+import { Suspense, useRef, useMemo, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { ThreeEvent } from '@react-three/fiber';
-import { Mesh, SphereGeometry, Vector4 } from 'three';
-import { Html } from '@react-three/drei';
+import { Group, Mesh, SphereGeometry, Vector3, Vector4 } from 'three';
+import { Html, useTexture } from '@react-three/drei';
 import { Body } from 'astronomy-engine';
 import { useTime } from '../../hooks/useTime';
 import { useColorTexture } from './useColorTexture';
 import { BodyLabel } from './BodyLabel';
 import { applySolarShadow } from './solarShadow';
 import { getMoonPosition } from '../../utils/astronomy';
+import { mapDirection, setPlanetOrientation } from '../../utils/planetOrientation';
+import { lunarLandmarks, surfaceMaps } from '../../data/surfaces';
+import { useCloseSurfaceMap } from '../../hooks/useCloseSurfaceMap';
 import type { MoonData } from '../../data/bodies';
 
 interface MoonProps {
@@ -18,15 +21,19 @@ interface MoonProps {
 }
 
 export const Moon = ({ data, parentBody, parentRadius }: MoonProps) => {
+  const orbitRef = useRef<Group>(null);
   const meshRef = useRef<Mesh>(null);
-  const { timeRef, isTrueScale, setFocusedBody, focusedBody, showLabels } = useTime();
-  const texture = useColorTexture(data.textureUrl);
+  const { timeRef, isTrueScale, setFocusedBody, focusedBody, showLabels, lunarLandmark } = useTime();
+  const isEarthMoon = data.id === 'moon';
+  const landmark = isEarthMoon && focusedBody === data.id ? lunarLandmarks.find(({ id }) => id === lunarLandmark) : undefined;
+  const texture = useColorTexture(isEarthMoon ? surfaceMaps.moon : data.textureUrl);
   const casters = useMemo(() => [new Vector4()], []);
 
   useFrame(() => {
-    if (meshRef.current) {
+    if (orbitRef.current) {
       const [x, y, z] = getMoonPosition(parentBody, data, timeRef.current);
-      meshRef.current.position.set(x, y, z);
+      orbitRef.current.position.set(x, y, z);
+      if (isEarthMoon && meshRef.current) setPlanetOrientation(Body.Moon, timeRef.current, meshRef.current.quaternion);
       casters[0].set(-x, -y, -z, parentRadius);
     }
   }, -2);
@@ -37,7 +44,9 @@ export const Moon = ({ data, parentBody, parentRadius }: MoonProps) => {
   const size = isTrueScale ? trueScaleSize : visualScaleSize;
 
   // Memoize geometry to prevent recreation on every render
-  const geometry = useMemo(() => new SphereGeometry(size, 32, 32), [size]);
+  const detailed = useCloseSurfaceMap(meshRef, isEarthMoon && focusedBody === data.id, size);
+  const segments = isEarthMoon && focusedBody === data.id ? 96 : 32;
+  const geometry = useMemo(() => new SphereGeometry(size, segments, segments / 2), [size, segments]);
 
   // Dispose geometry when it changes
   useEffect(() => {
@@ -52,8 +61,20 @@ export const Moon = ({ data, parentBody, parentRadius }: MoonProps) => {
   };
 
   return (
-    <mesh ref={meshRef} onClick={handleMoonClick} geometry={geometry}>
-      <meshStandardMaterial map={texture} color={data.color} onBeforeCompile={(shader) => applySolarShadow(shader, casters)} />
+    <group ref={orbitRef} onClick={handleMoonClick}>
+      <mesh ref={meshRef} geometry={geometry}>
+        {detailed ? (
+          <Suspense fallback={<meshStandardMaterial map={texture} onBeforeCompile={(shader) => applySolarShadow(shader, casters)} />}>
+            <LunarRelief amount={size * 0.016} casters={casters} />
+          </Suspense>
+        ) : <meshStandardMaterial map={texture} color={isEarthMoon ? '#ffffff' : data.color} onBeforeCompile={(shader) => applySolarShadow(shader, casters)} />}
+        {landmark && (
+          <mesh position={mapDirection(landmark.latitude, landmark.longitude, new Vector3()).multiplyScalar(size * 1.014)} raycast={() => null}>
+            <sphereGeometry args={[size * 0.012, 16, 8]} />
+            <meshBasicMaterial color="#a6fffa" />
+          </mesh>
+        )}
+      </mesh>
       {showLabels && focusedBody === data.id && (
         <BodyLabel name={data.name} radius={size} />
       )}
@@ -72,6 +93,12 @@ export const Moon = ({ data, parentBody, parentRadius }: MoonProps) => {
           </div>
         </Html>
       )}
-    </mesh>
+    </group>
   );
+};
+
+const LunarRelief = ({ amount, casters }: { amount: number; casters: Vector4[] }) => {
+  const map = useColorTexture(surfaceMaps.moonClose);
+  const height = useTexture(surfaceMaps.moonRelief);
+  return <meshStandardMaterial map={map} bumpMap={height} bumpScale={amount} onBeforeCompile={(shader) => applySolarShadow(shader, casters)} />;
 };

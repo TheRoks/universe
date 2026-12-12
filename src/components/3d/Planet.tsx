@@ -2,7 +2,7 @@ import { Suspense, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { ThreeEvent } from '@react-three/fiber';
 import { Vector4 } from 'three';
-import type { Group, MeshStandardMaterial } from 'three';
+import type { Group, Mesh, MeshStandardMaterial } from 'three';
 import { useTexture } from '@react-three/drei';
 import type { PlanetData } from '../../data/bodies';
 import { AU_SCALE, getMoonPosition, getPlanetPosition } from '../../utils/astronomy';
@@ -13,6 +13,9 @@ import { Ring } from './Ring';
 import { createRingShadow } from './ringShadow';
 import { Moon } from './Moon';
 import { Atmosphere } from './Atmosphere';
+import { surfaceMaps } from '../../data/surfaces';
+import { useCloseSurfaceMap } from '../../hooks/useCloseSurfaceMap';
+import { CloseSurfaceMap } from './CloseSurfaceMap';
 import { EarthLayers } from './EarthLayers';
 import { BodyLabel } from './BodyLabel';
 import { setColorTexture } from './useColorTexture';
@@ -107,8 +110,10 @@ interface PlanetSurfaceProps {
 }
 
 const PlanetSurface = ({ data, size, isFocused, casters }: PlanetSurfaceProps) => {
+  const mesh = useRef<Mesh>(null);
+  const earthDetail = useCloseSurfaceMap(mesh, isFocused && data.id === 'earth', size);
   const textureUrls = useMemo(() => ({
-    albedo: data.textureUrl,
+    albedo: data.id === 'earth' ? surfaceMaps.earth : data.textureUrl,
     ...(data.bumpMapUrl && { bump: data.bumpMapUrl }),
     ...(data.specularMapUrl && { specular: data.specularMapUrl }),
     ...(data.cloudMapUrl && { cloudMask: data.cloudMapUrl }),
@@ -133,7 +138,7 @@ const PlanetSurface = ({ data, size, isFocused, casters }: PlanetSurfaceProps) =
 
   return (
     <>
-      <mesh scale={size}>
+      <mesh ref={mesh} scale={size}>
         <sphereGeometry args={[1, segments, segments / 2]} />
         <meshPhysicalMaterial
           map={maps.albedo}
@@ -145,7 +150,9 @@ const PlanetSurface = ({ data, size, isFocused, casters }: PlanetSurfaceProps) =
           clearcoat={maps.specular ? 0.63 : 0}
           clearcoatMap={maps.specular}
           clearcoatRoughness={0.31}
-        />
+        >
+          {earthDetail && <Suspense fallback={null}><CloseSurfaceMap url={surfaceMaps.earthClose} /></Suspense>}
+        </meshPhysicalMaterial>
       </mesh>
 
       {maps.cloudMask && (

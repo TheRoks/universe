@@ -8,6 +8,7 @@ import { missions } from '../../data/missions';
 import { smallBodies } from '../../data/smallBodies';
 import { getTrajectoryState } from '../../utils/trajectory';
 import * as THREE from 'three';
+import { lunarLandmarks } from '../../data/surfaces';
 import { Body } from 'astronomy-engine';
 import { mapDirection, setPlanetOrientation } from '../../utils/planetOrientation';
 
@@ -90,8 +91,9 @@ const createFlight = () => ({
 });
 
 export const CameraController = ({ controlsRef }: CameraControllerProps) => {
-  const { focusedBody, timeRef, isTrueScale, observerLocation } = useTime();
+  const { focusedBody, timeRef, isTrueScale, observerLocation, lunarLandmark } = useTime();
   const city = focusedBody === 'earth' && observerLocation?.name ? observerLocation : null;
+  const landmark = focusedBody === 'moon' ? lunarLandmarks.find(({ id }) => id === lunarLandmark) : undefined;
   const { width, height } = useThree((state) => state.size);
   const flight = useRef<ReturnType<typeof createFlight> | null>(null);
   if (flight.current === null) flight.current = createFlight();
@@ -121,8 +123,8 @@ export const CameraController = ({ controlsRef }: CameraControllerProps) => {
   }, [focusedBody, width, height, isTrueScale, controlsRef]);
 
   useEffect(() => {
-    if (city && flight.current) flight.current.phase = 'pending';
-  }, [city]);
+    if ((city || landmark) && flight.current) flight.current.phase = 'pending';
+  }, [city, landmark]);
 
   useFrame(({ camera }, delta) => {
     const controls = controlsRef.current;
@@ -153,9 +155,10 @@ export const CameraController = ({ controlsRef }: CameraControllerProps) => {
       state.endDirection.applyAxisAngle(NORTH, Math.PI / 3);
       state.endDirection.z += 0.45;
       state.endDirection.normalize();
-      if (city) {
-        setPlanetOrientation(Body.Earth, timeRef.current, state.planetOrientation);
-        mapDirection(city.latitude, city.longitude, state.endDirection).applyQuaternion(state.planetOrientation);
+      const site = city ?? landmark;
+      if (site) {
+        setPlanetOrientation(city ? Body.Earth : Body.Moon, timeRef.current, state.planetOrientation);
+        mapDirection(site.latitude, site.longitude, state.endDirection).applyQuaternion(state.planetOrientation);
       }
       if (state.startDirection.lengthSq() === 0) state.startDirection.copy(state.endDirection);
       state.turn.setFromUnitVectors(state.startDirection, state.endDirection);

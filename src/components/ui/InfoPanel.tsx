@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { bodyCatalog, getCatalogBody, getCatalogBodyLabel } from '../../data/bodyCatalog';
 import { useCurrentTime, useTime } from '../../hooks/useTime';
+import { LunarLandmarks, SaturnRings } from './WorldCloseup';
 import { EarthDaylight } from './EarthDaylight';
 import { getBodyMeasurements } from '../../utils/measurements';
 import type { PhysicalProperties, ScientificValue } from '../../data/bodies';
@@ -55,6 +56,9 @@ export const InfoPanel = ({ isOpen, onClose }: InfoPanelProps) => {
           </div>
 
           {bodyData.id === 'earth' && <EarthDaylight currentTime={currentTime} onOpenSky={onClose} />}
+
+          {bodyData.id === 'moon' && <LunarLandmarks />}
+          {bodyData.id === 'saturn' && currentTime && <SaturnRings date={currentTime} />}
 
           <KeyFacts properties={bodyData.physicalProperties} />
 
