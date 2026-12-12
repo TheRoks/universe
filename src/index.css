@@ -541,3 +541,29 @@ canvas { display: block; touch-action: none; }
 .mission-replay a { display: block; margin-bottom: 0.55rem; }
 .flyby-chart { display: block; width: 100%; margin-bottom: 0.55rem; border-radius: 9px; background: radial-gradient(ellipse at center, #172139, #06101e); }
 .flyby-chart text { font-size: 8px; fill: #b7c8dc; }
+
+.compare-at-scale { width: 100%; margin-top: 0.6rem; }
+.world-comparison-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; align-items: end; gap: 12px; }
+.world-comparison-inputs select { display: block; margin-top: 5px; }
+.world-comparison-earth { display: flex; align-items: center; gap: 5px; min-height: 41px; color: var(--muted); font-size: 0.8rem; }
+.world-comparison-figure {
+  margin: 15px 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: radial-gradient(ellipse at 50% 40%, #182842, #080f1c 68%);
+}
+.world-comparison-scene { height: clamp(165px, 33vh, 340px); }
+.world-comparison-names { display: grid; gap: 4px; text-align: center; padding-bottom: 12px; color: var(--ink); }
+.world-comparison-figure figcaption { padding: 11px 15px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.8rem; }
+.world-comparison-metrics { padding: 12px 15px; border: 1px solid var(--line); border-radius: 17px; background: #0c1527; }
+.world-comparison-metrics dl { display: grid; gap: 9px; margin: 0.8rem 0 0.15rem; }
+.world-comparison-metric { display: grid; grid-template-columns: minmax(90px, 20%) 1fr; gap: 10px; align-items: center; font-size: 0.83rem; }
+.world-comparison-metric dd { display: grid; grid-template-columns: minmax(86px, 125px) 1fr; gap: 8px; align-items: center; margin: 0; color: var(--cyan-bright); }
+.world-comparison-meter { height: 6px; border-radius: 8px; background: #1c2a42; }
+.world-comparison-meter > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #51a3c6, #a5e8e9); }
+@media (max-width: 700px) {
+  .world-comparison-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .world-comparison-earth { grid-column: 1 / -1; min-height: 29px; }
+  .world-comparison-names { font-size: 0.8rem; }
+}

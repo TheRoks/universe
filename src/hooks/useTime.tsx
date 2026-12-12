@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import type { SceneUrlState } from '../utils/sceneUrl';
 
-type ViewMode = 'solar-system' | 'observer-sky' | 'augmented-sky' | 'eclipse-replay';
+type ViewMode = 'solar-system' | 'observer-sky' | 'augmented-sky' | 'eclipse-replay' | 'world-comparison';
 
 interface TimeContextType {
   timeRef: React.RefObject<Date>;
