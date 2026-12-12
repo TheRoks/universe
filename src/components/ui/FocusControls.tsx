@@ -84,6 +84,8 @@ export const FocusControls = ({ isOpen, onClose, onOpen }: FocusControlsProps) =
 
       <button type="button" className="subtle-button" onClick={() => { onClose(); setViewMode('light-travel'); }}>Light travel</button>
 
+      <button type="button" className="subtle-button" onClick={() => { onClose(); setViewMode('stellar-neighborhood'); }}>Stellar neighborhood</button>
+
       <label className="search-field">
         <span className="sr-only">Search planets, moons, missions</span>
         <span className="search-glyph" aria-hidden="true">⌕</span>

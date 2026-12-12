@@ -676,3 +676,82 @@ canvas { display: block; touch-action: none; }
 .observed-earth-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-block: 13px; }
 .observed-earth-controls label { flex: 1; min-width: 90px; }
 .observed-earth-controls input { display: block; width: 100%; margin-top: 5px; }
+
+.stellar-tabs,
+.stellar-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.stellar-tabs [aria-pressed='true'] {
+  border-color: #83cbd6;
+  background: #193744;
+}
+
+.stellar-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(225px, 0.42fr);
+  gap: 1rem;
+}
+
+.stellar-canvas {
+  height: clamp(310px, 57vh, 590px);
+  overflow: hidden;
+  border: 1px solid #477a9352;
+  border-radius: 1rem;
+  background: radial-gradient(ellipse at 38% 32%, #102139, #050a17 72%);
+}
+
+.stellar-label {
+  display: block;
+  color: #b6cadd;
+  font-size: 0.72rem;
+  line-height: 1.15;
+  white-space: nowrap;
+  text-shadow: 0 1px 5px #020914;
+  pointer-events: none;
+}
+
+.stellar-label-active {
+  color: #ffe2aa;
+}
+
+.stellar-reading {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid #477a9352;
+  border-radius: 1rem;
+  background: #0e1929;
+  overflow-wrap: anywhere;
+}
+
+.stellar-reading select {
+  max-width: 100%;
+}
+
+.stellar-reading dl {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.stellar-reading dt {
+  color: #9fafc5;
+  font-size: 0.83rem;
+}
+
+.stellar-reading dd {
+  margin: 0.25rem 0 0;
+  color: #f0f7ff;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+  .stellar-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stellar-canvas {
+    height: clamp(300px, 53vh, 490px);
+  }
+}
