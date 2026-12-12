@@ -919,3 +919,15 @@ canvas { display: block; touch-action: none; }
   margin-top: 4px;
   padding: 8px;
 }
+
+.orbit-quality {
+  display: grid;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.orbit-quality small {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: normal;
+}

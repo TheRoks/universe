@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import { getDefaultSceneUrlState, parseSceneUrl, type SceneUrlState } from '../utils/sceneUrl';
 
+import { readOrbitQuality, saveOrbitQuality, type OrbitQuality } from '../utils/orbitQuality';
 import type { LightTarget, SignalAnchor } from '../utils/lightTravel';
 
 export type ViewMode = 'solar-system' | 'observer-sky' | 'augmented-sky' | 'eclipse-replay' | 'world-comparison' | 'light-travel' | 'jupiter-telescope' | 'mars-horizon' | 'lunar-terrain' | 'observed-earth' | 'stellar-neighborhood';
@@ -16,6 +17,8 @@ interface TimeContextType {
   setIsPlaying: (playing: boolean) => void;
   speed: number;
   setSpeed: (speed: number) => void;
+  orbitQuality: OrbitQuality;
+  setOrbitQuality: (quality: OrbitQuality) => void;
   isTrueScale: boolean;
   setIsTrueScale: (isTrueScale: boolean) => void;
   focusedBody: string | null;
@@ -80,6 +83,7 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isLive, setIsLiveState] = useState(initial.isLive);
   const [isPlayingState, setIsPlayingState] = useState(!initial.isLive && initial.isPlaying);
   const [speed, setSpeedState] = useState(initial.speed);
+  const [orbitQuality, setOrbitQualityState] = useState(readOrbitQuality);
   const [isTrueScaleState, setIsTrueScaleState] = useState(initial.isTrueScale);
   const [focusedBodyState, setFocusedBodyState] = useState(initial.focusedBody);
   const [showConstellationsState, setShowConstellationsState] = useState(initial.showConstellations);
@@ -142,6 +146,11 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setShowMissionTrajectoriesState(show);
     recordSceneChange();
   }, [recordSceneChange]);
+
+  const setOrbitQuality = useCallback((quality: OrbitQuality) => {
+    saveOrbitQuality(quality);
+    setOrbitQualityState(quality);
+  }, []);
 
   const setViewMode = useCallback((mode: ViewMode) => {
     if (mode === viewMode) return;
@@ -230,6 +239,8 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setIsPlaying,
       speed,
       setSpeed,
+      orbitQuality,
+      setOrbitQuality,
       isTrueScale: isTrueScaleState,
       setIsTrueScale,
       focusedBody: focusedBodyState,

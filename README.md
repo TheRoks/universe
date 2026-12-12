@@ -33,6 +33,7 @@ A browser-based solar-system sandbox built with React, TypeScript, Vite, React T
 
 - **Experiences:** open the searchable gallery from any view to find visualizations by name, subject, or object.
 - **Explore bodies:** search by name or kind, choose a focus target, show labels, and toggle trajectory and constellation overlays.
+- **Orbit visual quality:** open Layers & tools to choose Automatic, High detail, or Lower GPU use. The setting is saved in this browser.
 - **Time controls:** choose **Live** to follow the current time in Orbit and Sky. Turn it off to pause at the current time, or choose a date or event to explore it. In simulation mode, play or pause, choose a date, set a rate from −365 to +365 simulation days per real second, open the event explorer, change body-size mode, and copy a scene link.
 - **Details panel:** inspect sources and date-dependent values, then choose another object for comparison.
 - **Observer sky and location:** apply manual coordinates and a time zone or explicitly request browser geolocation, then choose the observer-sky view.
