@@ -40,7 +40,7 @@ const SolarSystemExperience = () => {
   }
 
   return (
-    <div className={`app-shell${viewMode === 'augmented-sky' ? ' is-augmented' : ''}${isPlanetStage ? ' is-planet-stage' : ''}`}>
+    <div className={`app-shell${viewMode === 'augmented-sky' ? ' is-augmented' : ''}${isPlanetStage ? ' is-planet-stage' : ''}${viewMode === 'observer-sky' ? ' is-sky-stage' : ''}`}>
       <main className="scene-stage" aria-label={viewMode === 'observer-sky' ? 'Observer sky' : viewMode === 'augmented-sky' ? 'Augmented sky' : 'Solar system model'}>
         {viewMode === 'observer-sky'
           ? <ObserverSky />
