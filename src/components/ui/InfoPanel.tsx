@@ -13,6 +13,7 @@ import type { PhysicalProperties, ScientificValue } from '../../data/bodies';
 interface InfoPanelProps {
   isOpen: boolean;
   onClose: () => void;
+  onCompare: (first: string, second: string) => void;
 }
 
 const kindLabels: Record<string, string> = {
@@ -20,7 +21,7 @@ const kindLabels: Record<string, string> = {
   comet: 'Comet', spacecraft: 'Spacecraft'
 };
 
-export const InfoPanel = ({ isOpen, onClose }: InfoPanelProps) => {
+export const InfoPanel = ({ isOpen, onClose, onCompare }: InfoPanelProps) => {
   const { focusedBody } = useTime();
   const currentTime = useCurrentTime();
   const [compareBodyId, setCompareBodyId] = useState('');
@@ -123,6 +124,9 @@ export const InfoPanel = ({ isOpen, onClose }: InfoPanelProps) => {
                 <option key={body.id} value={body.id}>{getCatalogBodyLabel(body)}</option>
               ))}
             </select>
+            {bodyData.physicalProperties?.meanRadius && compareBody?.physicalProperties?.meanRadius && compareBody.id !== bodyData.id && (
+              <button type="button" className="subtle-button compare-at-scale" onClick={() => onCompare(bodyData.id, compareBody.id)}>View side by side</button>
+            )}
             {compareBody && <Comparison body={bodyData} compareBody={compareBody} measurements={measurements} compareMeasurements={compareMeasurements} />}
           </details>
         </div>

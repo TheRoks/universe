@@ -48,6 +48,8 @@ const planetBodies: CatalogBody[] = planets.map((planet) => ({
   dataSourceNote: 'Positions use Astronomy Engine. Physical values link to JPL and NASA source tables in each metric.'
 }));
 
+const moonFactSheet = 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html';
+
 const moonBodies: CatalogBody[] = planets.flatMap((planet) =>
   (planet.moons ?? []).map((moon) => ({
     id: moon.id,
@@ -58,7 +60,11 @@ const moonBodies: CatalogBody[] = planets.flatMap((planet) =>
     parentName: planet.name,
     physicalProperties: {
       meanRadius: { value: moon.radius, unit: 'km', sourceUrl: moon.radiusSourceUrl ?? 'https://ssd.jpl.nasa.gov/sats/phys_par/' },
-      meanDiameter: { value: moon.radius * 2, unit: 'km', sourceUrl: moon.radiusSourceUrl ?? 'https://ssd.jpl.nasa.gov/sats/phys_par/', sourceNote: 'Twice the configured mean radius.' }
+      meanDiameter: { value: moon.radius * 2, unit: 'km', sourceUrl: moon.radiusSourceUrl ?? 'https://ssd.jpl.nasa.gov/sats/phys_par/', sourceNote: 'Twice the configured mean radius.' },
+      ...(moon.id === 'moon' && {
+        mass: { value: 7.346e22, unit: 'kg' as const, sourceUrl: moonFactSheet },
+        siderealRotation: { value: 655.7, unit: 'h' as const, sourceUrl: moonFactSheet },
+      })
     },
     motionModel: planet.astronomyBody === Body.Earth && moon.name === 'Moon'
       ? 'Geocentric position from Astronomy Engine; scene orbit is enlarged 50×.'
