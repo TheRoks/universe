@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { CameraControls } from '@react-three/drei';
 import { EffectComposer, Bloom, FXAA, ToneMapping, Vignette } from '@react-three/postprocessing';
@@ -10,13 +10,17 @@ import { TrackingCameraControls } from './TrackingCameraControls';
 import { TourController } from './TourController';
 import { Background } from './Background';
 import { TimeUpdater } from './TimeUpdater';
+import { useTime } from '../../hooks/useTime';
+import { getOrbitPixelRatio } from '../../utils/orbitQuality';
 
 export const Scene = () => {
+  const { orbitQuality } = useTime();
+  const [pixelRatio, setPixelRatio] = useState(() => getOrbitPixelRatio(orbitQuality, window.innerWidth, window.innerHeight, window.devicePixelRatio));
   const cameraControlsRef = useRef<TrackingCameraControls>(null);
 
   return (
     <Canvas
-      dpr={1}
+      dpr={pixelRatio}
       gl={{
         logarithmicDepthBuffer: true,
         antialias: false, // Apply antialiasing once in the composer.
@@ -28,7 +32,7 @@ export const Scene = () => {
       <color attach="background" args={['#030711']} />
       <ambientLight intensity={0.105} />
       <Background />
-      <AdaptiveResolution />
+      <AdaptiveResolution quality={orbitQuality} onPixelRatio={setPixelRatio} />
       <TimeUpdater />
       <SolarSystem />
       <CameraController controlsRef={cameraControlsRef} />
@@ -43,17 +47,22 @@ export const Scene = () => {
       />
 
       <EffectComposer multisampling={0}>
-        {/* FXAA samples the raw scene buffer, so run it before bloom and color grading. */}
-        <FXAA subpixelQuality={0.24} />
-        <Bloom
-          intensity={0.36}
-          luminanceThreshold={0.72}
-          luminanceSmoothing={0.22}
-          mipmapBlur
-          levels={5}
-        />
-        <ToneMapping mode={ToneMappingMode.AGX} />
-        <Vignette offset={0.28} darkness={0.36} />
+        {[
+          // FXAA samples the raw scene buffer before bloom and color grading.
+          <FXAA key="fxaa" subpixelQuality={0.24} />,
+          ...(orbitQuality === 'efficient' ? [] : [
+            <Bloom
+              key="bloom"
+              intensity={0.36}
+              luminanceThreshold={0.72}
+              luminanceSmoothing={0.22}
+              mipmapBlur
+              levels={orbitQuality === 'detail' ? 6 : 5}
+            />,
+          ]),
+          <ToneMapping key="tone-mapping" mode={ToneMappingMode.AGX} />,
+          <Vignette key="vignette" offset={0.28} darkness={0.36} />,
+        ]}
       </EffectComposer>
     </Canvas>
   );

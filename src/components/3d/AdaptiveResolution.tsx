@@ -1,24 +1,22 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
+import { getOrbitPixelRatio, type OrbitQuality } from '../../utils/orbitQuality';
 
 const scales = [1, 0.85, 0.72];
 
-export const AdaptiveResolution = () => {
+export const AdaptiveResolution = ({ quality, onPixelRatio }: { quality: OrbitQuality; onPixelRatio: (ratio: number) => void }) => {
   const { width, height } = useThree((state) => state.size);
-  const setDpr = useThree((state) => state.setDpr);
   const budget = useRef({ cap: 1, tier: 0, elapsed: -2, samples: 0, slowSamples: 0, total: 0, fastWindows: 0 });
 
   useEffect(() => {
     if (width <= 0 || height <= 0) return;
-    const mobile = width < 768;
-    const pixels = mobile ? 1_000_000 : 3_000_000;
-    const cap = Math.max(0.75, Math.min(window.devicePixelRatio, mobile ? 1.5 : 1.75, Math.sqrt(pixels / (width * height))));
+    const cap = getOrbitPixelRatio(quality, width, height, window.devicePixelRatio);
     budget.current = { cap, tier: 0, elapsed: -2, samples: 0, slowSamples: 0, total: 0, fastWindows: 0 };
-    setDpr(cap);
-  }, [width, height, setDpr]);
+    onPixelRatio(cap);
+  }, [width, height, quality, onPixelRatio]);
 
   useFrame((_state, delta) => {
-    if (document.hidden || delta <= 0 || delta > 0.5) return;
+    if (quality === 'detail' || document.hidden || delta <= 0 || delta > 0.5) return;
     const state = budget.current;
     state.elapsed += delta;
     if (state.elapsed < 0) return;
@@ -40,7 +38,7 @@ export const AdaptiveResolution = () => {
 
     state.fastWindows = 0;
     state.elapsed = -1.5;
-    setDpr(state.cap * scales[state.tier]);
+    onPixelRatio(state.cap * scales[state.tier]);
   });
 
   return null;

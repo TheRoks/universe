@@ -5,6 +5,7 @@ import type { CatalogBodyKind } from '../../data/bodyCatalog';
 import { useTime } from '../../hooks/useTime';
 import { StoryControls } from './StoryControls';
 import { ObserverLocation } from './ObserverLocation';
+import { orbitQualityOptions, type OrbitQuality } from '../../utils/orbitQuality';
 
 const BODY_KINDS: CatalogBodyKind[] = ['star', 'planet', 'moon', 'dwarf-planet', 'comet', 'spacecraft'];
 const FEATURED_BODY_IDS = ['sun', 'earth', 'moon', 'mars', 'jupiter'];
@@ -25,7 +26,10 @@ export const FocusControls = ({ isOpen, onClose, onOpen }: FocusControlsProps) =
     showLabels,
     setShowLabels,
     showMissionTrajectories,
-    setShowMissionTrajectories
+    setShowMissionTrajectories,
+    orbitQuality,
+    setOrbitQuality,
+    viewMode,
   } = useTime();
   const [searchQuery, setSearchQuery] = useState('');
   const wantsSearchFocus = useRef(false);
@@ -189,6 +193,14 @@ export const FocusControls = ({ isOpen, onClose, onOpen }: FocusControlsProps) =
             <input id="labels" type="checkbox" checked={showLabels} onChange={(event) => setShowLabels(event.target.checked)} />
             <span><strong>Object labels</strong><small>Label the selected body</small></span>
           </label>
+          {viewMode === 'solar-system' && (
+            <label className="field-label orbit-quality">Orbit visual quality
+              <select value={orbitQuality} aria-describedby="orbit-quality-note" onChange={(event) => setOrbitQuality(event.target.value as OrbitQuality)}>
+                {Object.entries(orbitQualityOptions).map(([id, option]) => <option key={id} value={id}>{option.label}</option>)}
+              </select>
+              <small id="orbit-quality-note">{orbitQualityOptions[orbitQuality].description}</small>
+            </label>
+          )}
         </div>
       </details>
 
