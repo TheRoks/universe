@@ -9,6 +9,7 @@ A browser-based solar-system sandbox built with React, TypeScript, Vite, React T
 - Focus Earth and pin a city or click the globe to inspect daylight, local sunrise and sunset, or open the sky from that location at the same instant.
 - Inspect physical properties with units and links to their JPL/NASA sources; see modeled distances, speeds, and illumination for the selected date.
 - On Earth or the Moon, higher-resolution NASA surface imagery loads as you approach. Select lunar landmarks or examine Saturn’s ring opening as seen from Earth.
+- Measure elevation profiles across Tycho crater, switch between LROC surface color and elevation, and scrub lunar illumination. The Tycho asset crops pixels (2616, 2056) through (2775, 2207) from NASA SVS LDEM16 unsigned data and subtracts the 20,000 sample offset. It stores 160 × 152 little-endian signed half-meter heights relative to 1,737.4 km.
 - Compare June and December at the same UTC hour on Earth, or scrub Venus’s Earth-view phase and apparent diameter through the year.
 - Compare available radii, masses, and current distances in body details. Open View side by side to see globes at a common physical scale and compare mean diameter, estimated gravity, or day length with an optional Earth reference.
 - Browse past and upcoming lunar phases, eclipses, transits, planetary alignments, and seasons. Setting an observer location adds local solar-eclipse predictions.
