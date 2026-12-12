@@ -1,3 +1,4 @@
+import { ShareExperience } from './ShareExperience';
 import { useEffect, useMemo, useState } from 'react';
 import { LunarTerrainCanvas } from '../3d/LunarTerrainCanvas';
 import { useCurrentTime, useTime } from '../../hooks/useTime';
@@ -125,6 +126,7 @@ const AtlasAt = ({ initialTime }: { initialTime: number }) => {
         </>
       ) : <p className="notice-card" role="status">Loading LOLA terrain…</p>}
       <a className="source-note" href="https://svs.gsfc.nasa.gov/4720/" target="_blank" rel="noreferrer">NASA Scientific Visualization Studio · LROC and LOLA ↗</a>
+      <ShareExperience timestamp={stamp} />
     </section>
   );
 };

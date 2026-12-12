@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTime } from '../../hooks/useTime';
-import { createSceneUrl } from '../../utils/sceneUrl';
+import { createShareableSceneUrl } from '../../utils/sceneUrl';
 import { SignalPath } from '../3d/SignalPath';
 import { getLightTravel, lightTargets, voyagerEncounter, type LightTarget, type SignalAnchor } from '../../utils/lightTravel';
 
@@ -38,7 +38,7 @@ export const LightTravel = () => {
   }, [playing]);
 
   const share = () => {
-    const url = createSceneUrl({
+    const url = createShareableSceneUrl({
       isLive: false, date: new Date(time), speed: 1, isPlaying: false, focusedBody: lightTarget,
       isTrueScale: false, showLabels: true, showConstellations: false, showMissionTrajectories: lightTarget === 'voyager2',
       viewMode: 'light-travel', lightTarget, lightAnchor: anchor,
@@ -59,10 +59,7 @@ export const LightTravel = () => {
     <section className="eclipse-replay light-travel" aria-labelledby="light-travel-title">
       <header className="replay-header">
         <h1 id="light-travel-title">Light travel</h1>
-        <button type="button" className="subtle-button" onClick={() => {
-          if (new URLSearchParams(location.search).get('view') === 'light-travel') setIsPlaying(false);
-          setViewMode('solar-system');
-        }}>Return to Orbit</button>
+        <button type="button" className="subtle-button" onClick={() => setViewMode('solar-system')}>Return to Orbit</button>
       </header>
       <div className="light-controls">
         <label className="field-label">Signal source

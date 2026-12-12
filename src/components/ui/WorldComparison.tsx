@@ -1,3 +1,4 @@
+import { ShareExperience } from './ShareExperience';
 import { useState } from 'react';
 import { bodyCatalog, getCatalogBodyLabel } from '../../data/bodyCatalog';
 import { ComparisonWorlds } from '../3d/ComparisonWorlds';
@@ -77,6 +78,7 @@ export const WorldComparison = ({ initial }: { initial: readonly [string, string
         {metric === 'gravity' && <p className="source-note">Gravity is estimated from mass and mean radius. The estimate excludes centrifugal acceleration and local differences.</p>}
         {metric === 'day' && <p className="source-note">Time from one solar noon to the next. Giant planets use their adopted rotation periods. <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/index.html" target="_blank" rel="noreferrer">NASA fact sheet ↗</a></p>}
       </div>
+      <ShareExperience />
     </section>
   );
 };

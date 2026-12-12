@@ -1,10 +1,25 @@
 import type { LightTarget, SignalAnchor } from './lightTravel';
 import { bodyCatalog } from '../data/bodyCatalog';
+import type { ViewMode } from '../hooks/useTime';
 
-export type SharedView = 'solar-system' | 'observer-sky' | 'light-travel';
+const viewSlugs = {
+  'solar-system': 'orbit',
+  'observer-sky': 'sky',
+  'augmented-sky': 'augmented-sky',
+  'light-travel': 'light-travel',
+  'eclipse-replay': 'eclipse-replay',
+  'world-comparison': 'world-comparison',
+  'jupiter-telescope': 'jupiter-telescope',
+  'mars-horizon': 'mars-horizon',
+  'lunar-terrain': 'lunar-terrain',
+  'observed-earth': 'observed-earth',
+  'stellar-neighborhood': 'stellar-neighborhood',
+} satisfies Record<ViewMode, string>;
+
+const viewBySlug = new Map(Object.entries(viewSlugs).map(([mode, slug]) => [slug, mode as ViewMode]));
 
 interface SceneViewState {
-  viewMode?: SharedView;
+  viewMode?: ViewMode;
   lightTarget?: LightTarget;
   lightAnchor?: SignalAnchor;
 }
@@ -46,11 +61,9 @@ export const parseSceneUrl = (search: string): SceneUrlState | null => {
   if (!SCENE_PARAMETERS.some((name) => params.has(name))) return null;
 
   const state: SceneUrlState = { isLive: params.get('live') === '1' };
-  const view = params.get('view');
-  if (view === 'sky') state.viewMode = 'observer-sky';
-  if (view === 'orbit') state.viewMode = 'solar-system';
+  const view = viewBySlug.get(params.get('view') ?? '');
+  if (view) state.viewMode = view;
   if (view === 'light-travel') {
-    state.viewMode = 'light-travel';
     state.isLive = false;
     state.isPlaying = false;
     const target = params.get('signal');
@@ -101,9 +114,8 @@ export const createSceneUrl = (state: CompleteSceneUrlState, currentUrl: string)
   const url = new URL(currentUrl);
   for (const name of SCENE_PARAMETERS) url.searchParams.delete(name);
 
-  if (state.viewMode === 'observer-sky') url.searchParams.set('view', 'sky');
+  if (state.viewMode && state.viewMode !== 'solar-system') url.searchParams.set('view', viewSlugs[state.viewMode]);
   if (state.viewMode === 'light-travel') {
-    url.searchParams.set('view', 'light-travel');
     url.searchParams.set('signal', state.lightTarget ?? 'sun');
     url.searchParams.set('anchor', state.lightAnchor ?? 'emission');
   }
@@ -132,3 +144,10 @@ export const getDefaultSceneUrlState = (): CompleteSceneUrlState => ({
   showConstellations: false,
   showMissionTrajectories: false
 });
+
+export const createShareableSceneUrl = (state: CompleteSceneUrlState, currentUrl: string): string => {
+  const url = new URL(currentUrl);
+  url.search = '';
+  url.hash = '';
+  return createSceneUrl(state, url.toString());
+};

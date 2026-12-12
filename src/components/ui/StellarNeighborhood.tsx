@@ -1,3 +1,4 @@
+import { ShareExperience } from './ShareExperience';
 import { useState } from 'react';
 import { bigDipper, gaiaSource, hipparcosSource, nearbyStars } from '../../data/starParallax';
 import { useCurrentTime, useTime } from '../../hooks/useTime';
@@ -64,6 +65,7 @@ export const StellarNeighborhood = () => {
         <a className="source-note" href={hipparcosSource} target="_blank" rel="noreferrer">Hipparcos new reduction ↗</a>
         <a className="source-note" href={gaiaSource} target="_blank" rel="noreferrer">ESA/Gaia/DPAC · Gaia DR3 ↗</a>
       </div>
+      <ShareExperience />
     </section>
   );
 };

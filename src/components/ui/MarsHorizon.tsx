@@ -1,3 +1,4 @@
+import { ShareExperience } from './ShareExperience';
 import { useMemo, useState } from 'react';
 import { MarsSkyCanvas } from '../3d/MarsSkyCanvas';
 import { useCurrentTime, useTime } from '../../hooks/useTime';
@@ -94,6 +95,7 @@ const MarsSkyAt = ({ initialTime }: { initialTime: number }) => {
         <div><dt>Earth light delay</dt><dd>{Math.floor(sky.earth.lightSeconds / 60)}m {Math.floor(sky.earth.lightSeconds % 60)}s</dd></div>
       </dl>
       {compare && <p className="source-note">The recreated instant is estimated from the reported observation about 80 minutes after sunset. Calculations use the approximate landing coordinates of Gale Crater. Sky markers are enlarged.</p>}
+      <ShareExperience timestamp={stamp} />
     </section>
   );
 };

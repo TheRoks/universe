@@ -21,6 +21,7 @@ test('follows the device clock in Orbit and Sky and shares a live link', async (
   await expect(page).toHaveURL(/[?&]live=1(&|$)/);
 
   await page.getByRole('button', { name: 'Sky', exact: true }).click();
+  await expect(page).toHaveURL(/[?&]view=sky(&|$)/);
   await page.clock.setFixedTime(new Date(later));
   await expect(clock).toHaveAttribute('datetime', later);
   await timeline.getByRole('button', { name: 'Copy shareable scene link' }).click();
@@ -29,11 +30,16 @@ test('follows the device clock in Orbit and Sky and shares a live link', async (
   expect(shared.searchParams.has('date')).toBe(false);
 
   await page.goBack();
+  await expect(page.getByRole('button', { name: 'Orbit', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(live).toHaveAttribute('aria-pressed', 'true');
+  await page.goBack();
   await expect(live).toHaveAttribute('aria-pressed', 'false');
   await expect(clock).toHaveAttribute('datetime', simulatedDate);
   await page.goForward();
   await expect(live).toHaveAttribute('aria-pressed', 'true');
   await expect(clock).toHaveAttribute('datetime', later);
+  await page.goForward();
+  await expect(page.getByRole('button', { name: 'Sky', exact: true })).toHaveAttribute('aria-pressed', 'true');
 
   await live.click();
   await expect(live).toHaveAttribute('aria-pressed', 'false');

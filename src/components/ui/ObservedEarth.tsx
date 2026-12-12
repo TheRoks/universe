@@ -1,3 +1,4 @@
+import { ShareExperience } from './ShareExperience';
 import { useEffect, useState } from 'react';
 import { SRGBColorSpace, TextureLoader } from 'three';
 import type { Texture } from 'three';
@@ -96,6 +97,7 @@ export const ObservedEarth = () => {
       </div>
       <p className="source-note">Infrared imagery shows temperature patterns from clouds and the surface. The satellite covers the Americas and adjacent oceans. The base globe is visible outside coverage.</p>
       <a className="source-note" href={nasaObservedEarthSource} target="_blank" rel="noreferrer">NASA Global Imagery Browse Services ↗</a>
+      <ShareExperience />
     </section>
   );
 };
