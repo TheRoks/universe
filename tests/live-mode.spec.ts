@@ -1,10 +1,12 @@
 import { expect, test } from '@playwright/test';
+import { supplyTestTextures } from './support/textures';
 
 const simulatedDate = '2000-01-01T12:00:00.000Z';
 const liveStart = '2026-12-12T08:30:00.000Z';
 const later = '2026-12-12T08:31:00.000Z';
 
 test('follows the device clock in Orbit and Sky and shares a live link', async ({ page }) => {
+  await supplyTestTextures(page);
   await page.clock.setFixedTime(new Date(liveStart));
   await page.goto(`/?date=${simulatedDate}&play=0&rate=12`);
   const timeline = page.getByRole('region', { name: 'Simulation timeline' });
@@ -41,6 +43,7 @@ test('follows the device clock in Orbit and Sky and shares a live link', async (
 });
 
 test('opens live links at the current time and leaves live mode when a date is chosen', async ({ page }) => {
+  await supplyTestTextures(page);
   await page.clock.setFixedTime(new Date(liveStart));
   await page.goto(`/?live=1&date=${simulatedDate}&play=1`);
   const timeline = page.getByRole('region', { name: 'Simulation timeline' });

@@ -82,6 +82,7 @@ const createFlight = () => ({
   startDistance: 1,
   endDistance: 1,
   target: new THREE.Vector3(),
+  minDistance: 0.000001,
   previousTarget: new THREE.Vector3(),
   lookAt: new THREE.Vector3(),
   position: new THREE.Vector3(),
@@ -106,7 +107,10 @@ export const CameraController = ({ controlsRef }: CameraControllerProps) => {
     state.duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1.65;
 
     const interrupt = () => {
-      if (state.phase === 'flight') state.phase = 'follow';
+      if (state.phase === 'flight') {
+        state.phase = 'follow';
+        controls.minDistance = state.minDistance;
+      }
     };
     controls.addEventListener('controlstart', interrupt);
     controls.addEventListener('control', interrupt);
@@ -138,7 +142,10 @@ export const CameraController = ({ controlsRef }: CameraControllerProps) => {
       state.startDistance = Math.max(state.startDirection.length(), 0.000001);
       state.startDirection.normalize();
 
-      const frameHeight = Math.min(height * 0.50, width * 0.72);
+      const frameHeight = width > 980
+        ? Math.min(height * 0.59, width * 0.385)
+        : Math.min(height * 0.54, width * 0.78);
+      state.minDistance = Math.max(radius * 1.12, 0.000001);
       const halfFov = THREE.MathUtils.degToRad(camera.fov / 2);
       state.endDistance = radius / Math.sin(Math.atan(Math.tan(halfFov) * frameHeight / height));
       state.endDirection.copy(state.target).negate().normalize();
@@ -170,7 +177,7 @@ export const CameraController = ({ controlsRef }: CameraControllerProps) => {
       void controls.setLookAt(position.x, position.y, position.z, lookAt.x, lookAt.y, lookAt.z, false);
       if (progress === 1) {
         state.phase = 'follow';
-        controls.minDistance = Math.max(radius * 1.12, 0.000001);
+        controls.minDistance = state.minDistance;
       }
     } else {
       state.movement.subVectors(state.target, state.previousTarget);

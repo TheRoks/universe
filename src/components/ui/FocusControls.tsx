@@ -12,9 +12,10 @@ const FEATURED_BODY_IDS = ['sun', 'earth', 'moon', 'mars', 'jupiter'];
 interface FocusControlsProps {
   isOpen: boolean;
   onClose: () => void;
+  onOpen: () => void;
 }
 
-export const FocusControls = ({ isOpen, onClose }: FocusControlsProps) => {
+export const FocusControls = ({ isOpen, onClose, onOpen }: FocusControlsProps) => {
   const {
     focusedBody,
     setFocusedBody,
@@ -26,6 +27,7 @@ export const FocusControls = ({ isOpen, onClose }: FocusControlsProps) => {
     setShowMissionTrajectories
   } = useTime();
   const [searchQuery, setSearchQuery] = useState('');
+  const wantsSearchFocus = useRef(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const normalizedQuery = searchQuery.trim().toLocaleLowerCase();
   const searchResults = normalizedQuery
@@ -43,23 +45,34 @@ export const FocusControls = ({ isOpen, onClose }: FocusControlsProps) => {
       const target = event.target;
       const isEditing = target instanceof HTMLElement &&
         (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
-      if (event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey && !isEditing &&
-        searchInputRef.current?.getClientRects().length) {
+      if (event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey && !isEditing) {
         event.preventDefault();
-        searchInputRef.current?.focus();
+        if (searchInputRef.current?.getClientRects().length) {
+          searchInputRef.current.focus();
+        } else {
+          wantsSearchFocus.current = true;
+          onOpen();
+        }
       }
     };
     window.addEventListener('keydown', focusSearch);
     return () => window.removeEventListener('keydown', focusSearch);
-  }, []);
+  }, [onOpen]);
+
+  useEffect(() => {
+    if (!isOpen || !wantsSearchFocus.current) return;
+    wantsSearchFocus.current = false;
+    searchInputRef.current?.focus();
+  }, [isOpen]);
 
   const selectBody = (id: string | null) => {
     setFocusedBody(id);
     setSearchQuery('');
+    if (id) onClose();
   };
 
   return (
-    <aside className={`glass-panel explorer-panel${isOpen ? ' is-open' : ''}`} aria-label="Explore the solar system">
+    <aside id="explore-panel" className={`glass-panel explorer-panel${isOpen ? ' is-open' : ''}`} aria-label="Explore the solar system">
       <div className="panel-heading">
         <div>
           <span className="eyebrow">Navigate</span>
