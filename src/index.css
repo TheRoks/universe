@@ -480,3 +480,44 @@ canvas { display: block; touch-action: none; }
 .surface-notes select { margin-block: 0.35rem; }
 .surface-notes a { display: block; margin-top: 0.44rem; }
 .saturn-ring-chart { display: block; width: 100%; max-height: 135px; background: radial-gradient(ellipse at center, #172139, transparent 79%); }
+
+.observer-planning-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(290px, 360px);
+  align-items: start;
+  gap: 14px;
+  max-width: 1150px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 92px 20px calc(var(--timeline-clearance) + 22px);
+}
+.observer-horizon-panel { display: grid; justify-items: center; min-width: 0; }
+.observer-horizon-panel .observer-heading { position: static; transform: none; white-space: normal; pointer-events: auto; }
+.observer-dome { display: block; width: min(100%, 55vh); max-height: 55vh; overflow: visible; }
+.observer-selected { margin: 0.2rem 0 0; color: var(--cyan-bright); font-size: 0.8rem; }
+.observer-planning-layout .observer-coordinate-card { position: static; transform: none; width: auto; max-height: none; grid-column: 1 / -1; }
+.observer-coordinate-card summary { cursor: pointer; }
+.observer-coordinate-card[open] summary { margin-bottom: 0.65rem; }
+.tonight-planner { padding: 13px; border: 1px solid var(--line-strong); border-radius: 16px; background: rgba(5,11,23,0.84); }
+.tonight-heading, .tonight-phase, .tonight-scrub, .tonight-navigation { display: flex; justify-content: space-between; align-items: center; gap: 7px; }
+.tonight-heading h2 { margin: 0; font: 600 1.15rem var(--font-display); }
+.tonight-heading span, .tonight-phase span { color: var(--muted); font-size: 0.75rem; }
+.tonight-phase { margin: 0.5rem 0; }
+.tonight-targets { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin-bottom: 0.64rem; }
+.tonight-targets button { display: grid; gap: 3px; justify-items: start; text-align: left; }
+.tonight-targets button[aria-pressed='true'] { border-color: var(--cyan); color: var(--cyan-bright); }
+.tonight-targets button span { color: var(--muted); font-size: 0.68rem; }
+.tonight-planner select { margin-block: 0.25rem 0.4rem; }
+.tonight-chart { display: block; width: 100%; }
+.tonight-chart text { font-size: 8px; fill: #b7c8dc; }
+.tonight-scrub input { flex: 1; }
+.tonight-navigation { margin-top: 0.45rem; }
+@media (min-width: 981px) {
+  .is-sky-stage .compact-panel-nav { display: flex; }
+  .is-sky-stage .explorer-panel:not(.is-open), .is-sky-stage .inspector-panel:not(.is-open) { display: none; }
+  .is-sky-stage .panel-close { display: inline-grid; }
+}
+@media (max-width: 700px) {
+  .observer-planning-layout { grid-template-columns: minmax(0, 1fr); padding: 111px 12px calc(var(--timeline-clearance) + 14px); }
+  .observer-dome { width: min(100%, 39vh); max-height: 39vh; }
+}
