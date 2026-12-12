@@ -1,9 +1,7 @@
 import { Vector3 } from 'three';
 import type { TrajectorySample } from './trajectory';
 import { getTrajectoryState } from './trajectory';
-
-const auKilometers = 149_597_870.7;
-export const secondsPerLightAu = auKilometers / 299_792.458;
+import { auKilometers } from './astronomyUnits';
 
 export const getFlybyOffset = (spacecraft: readonly TrajectorySample[], target: readonly TrajectorySample[], date: Date) => {
   const ship = getTrajectoryState(spacecraft, date);

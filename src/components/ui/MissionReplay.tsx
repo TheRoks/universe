@@ -3,7 +3,8 @@ import { getMissionSamples, missionFlybys } from '../../data/missionReplays';
 import type { MissionTrajectoryData } from '../../data/missions';
 import { useTime } from '../../hooks/useTime';
 import { voyagerEncounter } from '../../utils/lightTravel';
-import { getFlybyOffset, getFlybyProjection, secondsPerLightAu } from '../../utils/flyby';
+import { getFlybyOffset, getFlybyProjection } from '../../utils/flyby';
+import { secondsPerLightAu } from '../../utils/astronomyUnits';
 
 const formatUtc = (time: number) => new Date(time).toISOString().slice(11, 19) + ' UTC';
 const formatLightTime = (seconds: number) => {

@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { useCurrentTime, useTime } from '../../hooks/useTime';
 import { createShareableSceneUrl } from '../../utils/sceneUrl';
 import { getAstronomicalEvents } from '../../utils/events';
 import { ModelLegend } from './ModelLegend';
-import { EventExplorer } from './EventExplorer';
+
+const EventExplorer = lazy(() => import('./EventExplorer').then((module) => ({ default: module.EventExplorer })));
 
 const DAY_MS = 86_400_000;
 const WINDOW_DAYS = 365;
@@ -171,7 +172,9 @@ export const TimeControls = ({ eventsOpen, onEventsOpenChange }: TimeControlsPro
 
       {eventsOpen && (
         <div className="event-popover">
-          <EventExplorer onClose={() => onEventsOpenChange(false)} />
+          <Suspense fallback={<p role="status">Loading events…</p>}>
+            <EventExplorer onClose={() => onEventsOpenChange(false)} />
+          </Suspense>
         </div>
       )}
     </section>

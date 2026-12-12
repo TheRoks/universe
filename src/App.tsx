@@ -1,16 +1,17 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
-import { Scene } from './components/3d/Scene';
-import { ObserverSky } from './components/3d/ObserverSky';
-import { TimeControls } from './components/ui/TimeControls';
-import { FocusControls } from './components/ui/FocusControls';
 import { FeaturedScenes } from './components/ui/FeaturedScenes';
 import { parseSceneUrl } from './utils/sceneUrl';
-import { InfoPanel } from './components/ui/InfoPanel';
 import { TimeProvider, useTime, type ViewMode } from './hooks/useTime';
 import { ExperienceLibrary } from './components/ui/ExperienceLibrary';
 import { SceneUrlSync } from './components/ui/SceneUrlSync';
 
 type CompactPanel = 'explore' | 'details' | null;
+
+const Scene = lazy(() => import('./components/3d/Scene').then((module) => ({ default: module.Scene })));
+const ObserverSky = lazy(() => import('./components/3d/ObserverSky').then((module) => ({ default: module.ObserverSky })));
+const TimeControls = lazy(() => import('./components/ui/TimeControls').then((module) => ({ default: module.TimeControls })));
+const FocusControls = lazy(() => import('./components/ui/FocusControls').then((module) => ({ default: module.FocusControls })));
+const InfoPanel = lazy(() => import('./components/ui/InfoPanel').then((module) => ({ default: module.InfoPanel })));
 const StellarNeighborhood = lazy(() => import('./components/ui/StellarNeighborhood').then((module) => ({ default: module.StellarNeighborhood })));
 const ObservedEarth = lazy(() => import('./components/ui/ObservedEarth').then((module) => ({ default: module.ObservedEarth })));
 const LunarTerrainAtlas = lazy(() => import('./components/ui/LunarTerrainAtlas').then((module) => ({ default: module.LunarTerrainAtlas })));
@@ -98,11 +99,9 @@ const SolarSystemExperience = () => {
   return (
     <div className={`app-shell${viewMode === 'augmented-sky' ? ' is-augmented' : ''}${isPlanetStage ? ' is-planet-stage' : ''}${viewMode === 'observer-sky' ? ' is-sky-stage' : ''}${featured ? ' is-featured-stage' : ''}`}>
       <main className="scene-stage" aria-label={viewMode === 'observer-sky' ? 'Observer sky' : viewMode === 'augmented-sky' ? 'Augmented sky' : 'Solar system model'}>
-        {viewMode === 'observer-sky'
-          ? <ObserverSky />
-          : viewMode === 'augmented-sky'
-            ? <Suspense fallback={<div className="augmented-loading" role="status">Loading augmented sky…</div>}><AugmentedSky /></Suspense>
-            : <Scene />}
+        <Suspense fallback={<div className="augmented-loading" role="status">Loading {viewMode === 'observer-sky' ? 'observer sky' : viewMode === 'augmented-sky' ? 'augmented sky' : 'orbit'}…</div>}>
+          {viewMode === 'observer-sky' ? <ObserverSky /> : viewMode === 'augmented-sky' ? <AugmentedSky /> : <Scene />}
+        </Suspense>
       </main>
 
       <header className="app-header">
@@ -154,24 +153,30 @@ const SolarSystemExperience = () => {
 
       {viewMode !== 'augmented-sky' && (
         <>
-          <FocusControls
-            isOpen={compactPanel === 'explore'}
-            onOpen={() => togglePanel('explore')}
-            onClose={() => setCompactPanel(null)}
-          />
-          <InfoPanel
-            onCompare={(first, second) => {
-              setComparisonPair([first, second]);
-              setCompactPanel(null);
-              setViewMode('world-comparison');
-            }}
-            isOpen={compactPanel === 'details'}
-            onClose={() => setCompactPanel(null)}
-          />
-          <TimeControls
-            eventsOpen={eventExplorerOpen}
-            onEventsOpenChange={handleEventExplorerOpenChange}
-          />
+          <Suspense fallback={null}>
+            <FocusControls
+              isOpen={compactPanel === 'explore'}
+              onOpen={() => togglePanel('explore')}
+              onClose={() => setCompactPanel(null)}
+            />
+          </Suspense>
+          <Suspense fallback={null}>
+            <InfoPanel
+              onCompare={(first, second) => {
+                setComparisonPair([first, second]);
+                setCompactPanel(null);
+                setViewMode('world-comparison');
+              }}
+              isOpen={compactPanel === 'details'}
+              onClose={() => setCompactPanel(null)}
+            />
+          </Suspense>
+          <Suspense fallback={null}>
+            <TimeControls
+              eventsOpen={eventExplorerOpen}
+              onEventsOpenChange={handleEventExplorerOpenChange}
+            />
+          </Suspense>
         </>
       )}
     </div>
