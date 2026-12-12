@@ -10,6 +10,7 @@ import { TimeProvider, useTime } from './hooks/useTime';
 import { SceneUrlSync } from './components/ui/SceneUrlSync';
 
 type CompactPanel = 'explore' | 'details' | null;
+const JupiterTelescope = lazy(() => import('./components/ui/JupiterTelescope').then((module) => ({ default: module.JupiterTelescope })));
 const LightTravel = lazy(() => import('./components/ui/LightTravel').then((module) => ({ default: module.LightTravel })));
 const WorldComparison = lazy(() => import('./components/ui/WorldComparison').then((module) => ({ default: module.WorldComparison })));
 const EclipseReplay = lazy(() => import('./components/ui/EclipseReplay').then((module) => ({ default: module.EclipseReplay })));
@@ -42,6 +43,10 @@ const SolarSystemExperience = () => {
     if (isOpen) { setCompactPanel(null); setShowFeatured(false); }
     setEventExplorerOpen(isOpen);
   };
+
+  if (viewMode === 'jupiter-telescope') {
+    return <main className="app-shell"><Suspense fallback={<div className="augmented-loading" role="status">Loading Jupiter’s moons…</div>}><JupiterTelescope /></Suspense></main>;
+  }
 
   if (viewMode === 'light-travel') {
     return <main className="app-shell"><Suspense fallback={<div className="augmented-loading" role="status">Loading light travel…</div>}><LightTravel /></Suspense></main>;

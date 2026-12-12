@@ -610,3 +610,18 @@ canvas { display: block; touch-action: none; }
   .featured-tile strong { font-size: 0.82rem; }
   .featured-tile span { font-size: 0.66rem; }
 }
+
+.telescope-scene { padding: 8px 14px; border: 1px solid var(--line); border-radius: 17px; background: radial-gradient(ellipse at center, #101c34, #040811 74%); }
+.telescope-scene svg { display: block; width: 100%; max-height: 43vh; }
+.telescope-caption { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--muted); font-size: 0.79rem; }
+.telescope-caption h2 { margin: 0; color: var(--ink); font: 600 1.14rem var(--font-display); }
+.telescope-controls { display: grid; grid-template-columns: 1fr 2fr; gap: 14px; margin-block: 14px; }
+.telescope-controls input { display: block; width: 100%; margin-top: 6px; }
+.telescope-events { padding: 13px; border-radius: 17px; border: 1px solid var(--line); background: #0c1527; }
+.telescope-events ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; list-style: none; padding: 0; }
+.telescope-events li button { display: flex; flex-wrap: wrap; width: 100%; justify-content: space-between; gap: 5px; text-align: left; }
+.telescope-events time, .telescope-visible { font-size: 0.72rem; color: var(--cyan-bright); }
+@media (max-width: 700px) {
+  .telescope-events ol { grid-template-columns: 1fr; }
+  .telescope-controls { grid-template-columns: 1fr; }
+}

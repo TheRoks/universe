@@ -17,6 +17,7 @@ A browser-based solar-system sandbox built with React, TypeScript, Vite, React T
 - Open Earth now, Tonight from here, or Voyager’s signal directly from the opening view. Share Light Travel with its exact anchor timestamp and signal source.
 - Copy a scene URL containing the date, playback rate, focus, size mode, labels, constellation backdrop, and trajectory visibility.
 - Enter latitude, longitude, and an IANA time zone for the observer-sky view, or request browser location explicitly. Coordinates stay in memory and are not included in scene links.
+- Open Jupiter’s telescope view from Orbit or Tonight. Set the field of view, scrub Jupiter and the Galilean moons at their apparent angular separations, and check approximate transits, shadow transits and occultations with local viewing conditions.
 - Plan a night in Sky with suggested targets, compass directions, Moon phase, and a linked altitude chart. The estimates use civil twilight and a clear horizon.
 - Start the mobile Augmented view to align the camera with the live sky, including all valid entries from the bundled Bright Star Catalogue and the Sun, Moon, and eight planets.
 - Replay the Jupiter, Neptune, and Titan flybys of Voyager 1, Voyager 2, and Cassini from their mission details. Scrub spacecraft motion relative to the encounter body, see recorded closest approach, and inspect modeled one-way signal time and data coverage.

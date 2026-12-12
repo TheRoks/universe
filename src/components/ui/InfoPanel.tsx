@@ -22,7 +22,7 @@ const kindLabels: Record<string, string> = {
 };
 
 export const InfoPanel = ({ isOpen, onClose, onCompare }: InfoPanelProps) => {
-  const { focusedBody } = useTime();
+  const { focusedBody, setViewMode } = useTime();
   const currentTime = useCurrentTime();
   const [compareBodyId, setCompareBodyId] = useState('');
   const bodyData = focusedBody ? getCatalogBody(focusedBody) ?? null : null;
@@ -63,6 +63,10 @@ export const InfoPanel = ({ isOpen, onClose, onCompare }: InfoPanelProps) => {
           {bodyData.id === 'earth' && <EarthDaylight currentTime={currentTime} onOpenSky={onClose} />}
 
           {bodyData.id === 'moon' && <LunarLandmarks />}
+          {bodyData.id === 'jupiter' && <button type="button" className="subtle-button" onClick={() => {
+            onClose();
+            setViewMode('jupiter-telescope');
+          }}>Open Jupiter telescope</button>}
           {bodyData.id === 'saturn' && currentTime && <SaturnRings date={currentTime} />}
 
           {(bodyData.id === 'earth' || bodyData.id === 'venus') && currentTime && <TimeComparison body={bodyData.id} date={currentTime} />}
