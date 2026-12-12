@@ -22,7 +22,7 @@ const EclipseReplay = lazy(() => import('./components/ui/EclipseReplay').then((m
 const AugmentedSky = lazy(() => import('./components/3d/AugmentedSky').then((module) => ({ default: module.AugmentedSky })));
 
 const SolarSystemExperience = () => {
-  const { viewMode, setViewMode, focusedBody, isLive } = useTime();
+  const { viewMode, setViewMode, focusedBody, isLive, navigationRevision } = useTime();
   const [showFeatured, setShowFeatured] = useState(() => !parseSceneUrl(window.location.search));
   const [comparisonPair, setComparisonPair] = useState<readonly [string, string]>(['earth', 'jupiter']);
   const [compactPanel, setCompactPanel] = useState<CompactPanel>(null);
@@ -90,7 +90,7 @@ const SolarSystemExperience = () => {
         <nav className="experience-toolbar" aria-label="Experience navigation">
           <ExperienceLibrary onChoose={openExperience} />
         </nav>
-        <Suspense fallback={<div className="augmented-loading" role="status">{detail.loading}</div>}>{detail.content}</Suspense>
+        <Suspense key={navigationRevision} fallback={<div className="augmented-loading" role="status">{detail.loading}</div>}>{detail.content}</Suspense>
       </main>
     );
   }

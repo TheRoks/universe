@@ -900,3 +900,22 @@ canvas { display: block; touch-action: none; }
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.experience-share {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 14px 5px;
+}
+
+.experience-share label {
+  flex: 1 1 225px;
+}
+
+.experience-share input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px;
+}

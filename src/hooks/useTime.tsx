@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
-import type { SceneUrlState } from '../utils/sceneUrl';
+import { getDefaultSceneUrlState, parseSceneUrl, type SceneUrlState } from '../utils/sceneUrl';
 
 import type { LightTarget, SignalAnchor } from '../utils/lightTravel';
 
@@ -45,6 +45,7 @@ interface TimeContextType {
   storyRestoreState: StoryRestoreState | null;
   setStoryRestoreState: (state: StoryRestoreState | null) => void;
   sceneRevision: number;
+  navigationRevision: number;
   simulationTimeRevision: number;
   applySceneUrlState: (state: SceneUrlState) => void;
   setSimulationTime: (date: Date) => void;
@@ -71,20 +72,20 @@ export interface StoryRestoreState {
 const TimeContext = createContext<TimeContextType | undefined>(undefined);
 
 export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [lightTarget, setLightTarget] = useState<LightTarget>('sun');
-  const [lightAnchor, setLightAnchor] = useState<SignalAnchor>('emission');
-  const timeRef = useRef(new Date());
-  const clockRef = useRef({ live: false, playing: true });
-  const [isLive, setIsLiveState] = useState(false);
-  const [isPlayingState, setIsPlayingState] = useState(true);
-  const [speed, setSpeedState] = useState(1);
-  const [isTrueScaleState, setIsTrueScaleState] = useState(false);
-  // Start with a neutral overview so the initial camera and welcome panel agree.
-  const [focusedBodyState, setFocusedBodyState] = useState<string | null>(null);
-  const [showConstellationsState, setShowConstellationsState] = useState(false);
-  const [showLabelsState, setShowLabelsState] = useState(true);
-  const [showMissionTrajectoriesState, setShowMissionTrajectoriesState] = useState(false);
-  const [viewMode, setViewModeState] = useState<ViewMode>('solar-system');
+  const [initial] = useState(() => ({ ...getDefaultSceneUrlState(), ...parseSceneUrl(window.location.search) }));
+  const [lightTarget, setLightTarget] = useState<LightTarget>(initial.lightTarget ?? 'sun');
+  const [lightAnchor, setLightAnchor] = useState<SignalAnchor>(initial.lightAnchor ?? 'emission');
+  const timeRef = useRef(initial.isLive ? new Date() : new Date(initial.date));
+  const clockRef = useRef({ live: initial.isLive, playing: !initial.isLive && initial.isPlaying });
+  const [isLive, setIsLiveState] = useState(initial.isLive);
+  const [isPlayingState, setIsPlayingState] = useState(!initial.isLive && initial.isPlaying);
+  const [speed, setSpeedState] = useState(initial.speed);
+  const [isTrueScaleState, setIsTrueScaleState] = useState(initial.isTrueScale);
+  const [focusedBodyState, setFocusedBodyState] = useState(initial.focusedBody);
+  const [showConstellationsState, setShowConstellationsState] = useState(initial.showConstellations);
+  const [showLabelsState, setShowLabelsState] = useState(initial.showLabels);
+  const [showMissionTrajectoriesState, setShowMissionTrajectoriesState] = useState(initial.showMissionTrajectories);
+  const [viewMode, setViewModeState] = useState<ViewMode>(initial.viewMode ?? 'solar-system');
   const [venusEarthView, setVenusEarthView] = useState(false);
   const [lunarLandmark, setLunarLandmark] = useState<string | null>(null);
   const [showEarthTerminator, setShowEarthTerminator] = useState(true);
@@ -94,6 +95,7 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isStoryPlaying, setIsStoryPlaying] = useState(false);
   const [storyRestoreState, setStoryRestoreState] = useState<StoryRestoreState | null>(null);
   const [sceneRevision, setSceneRevision] = useState(0);
+  const [navigationRevision, setNavigationRevision] = useState(0);
   const [simulationTimeRevision, setSimulationTimeRevision] = useState(0);
 
   const speedRef = useRef(speed);
@@ -142,8 +144,10 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [recordSceneChange]);
 
   const setViewMode = useCallback((mode: ViewMode) => {
+    if (mode === viewMode) return;
     setViewModeState(mode);
-  }, []);
+    recordSceneChange();
+  }, [recordSceneChange, viewMode]);
 
   const setObserverLocation = useCallback((location: ObserverLocation) => {
     setObserverLocationState(location);
@@ -176,7 +180,7 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const applySceneUrlState = useCallback((scene: SceneUrlState) => {
     setViewModeState(scene.viewMode ?? 'solar-system');
-    if (scene.lightTarget) setLightTarget(scene.lightTarget);
+    setLightTarget(scene.lightTarget ?? 'sun');
     setLightAnchor(scene.lightAnchor ?? 'emission');
     const live = scene.isLive;
     clockRef.current.live = live;
@@ -198,7 +202,9 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (scene.showConstellations !== undefined) setShowConstellationsState(scene.showConstellations);
     if (scene.showLabels !== undefined) setShowLabelsState(scene.showLabels);
     if (scene.showMissionTrajectories !== undefined) setShowMissionTrajectoriesState(scene.showMissionTrajectories);
-  }, [clearStory]);
+    setNavigationRevision((revision) => revision + 1);
+    recordSceneChange();
+  }, [clearStory, recordSceneChange]);
 
   const advanceTime = useCallback((delta: number) => {
     if (clockRef.current.live) {
@@ -253,6 +259,7 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
       storyRestoreState,
       setStoryRestoreState,
       sceneRevision,
+      navigationRevision,
       simulationTimeRevision,
       applySceneUrlState,
       setSimulationTime,

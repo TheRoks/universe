@@ -1,3 +1,4 @@
+import { ShareExperience } from './ShareExperience';
 import { useMemo, useState } from 'react';
 import { useCurrentTime, useTime } from '../../hooks/useTime';
 import { getJupiterTelescope, jupiterVisibility, upcomingJupiterEvents } from '../../utils/jupiterTelescope';
@@ -94,6 +95,7 @@ const TelescopeAt = ({ initialTime }: { initialTime: number }) => {
         <p className="source-note">Moon positions use light-time-corrected Jupiter and geocentric Galilean positions. Event times estimate center crossings. Shadow and marker sizes are simplified.</p>
         <a className="source-note" href="https://ssd.jpl.nasa.gov/sats/orbits.html" target="_blank" rel="noreferrer">JPL satellite ephemerides ↗</a>
       </div>
+      <ShareExperience timestamp={stamp} />
     </section>
   );
 };

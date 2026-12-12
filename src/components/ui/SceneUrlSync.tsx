@@ -24,54 +24,29 @@ export const SceneUrlSync = () => {
     applySceneUrlState
   } = useTime();
   const suppressHistoryRef = useRef(false);
-  const suppressTimerRef = useRef<number | null>(null);
 
-  const appendView = useEffectEvent(() => ({
-    viewMode: viewMode === 'observer-sky' || viewMode === 'light-travel' ? viewMode : undefined,
-    lightTarget,
-    lightAnchor,
-  }));
+  const currentView = useEffectEvent(() => ({ viewMode, lightTarget, lightAnchor }));
 
   useEffect(() => {
-    const initialScene = parseSceneUrl(window.location.search);
-    if (initialScene) applySceneUrlState(initialScene);
-
     const handlePopState = () => {
       suppressHistoryRef.current = true;
-      if (suppressTimerRef.current !== null) {
-        window.clearTimeout(suppressTimerRef.current);
-      }
-      suppressTimerRef.current = window.setTimeout(() => {
-        suppressHistoryRef.current = false;
-        suppressTimerRef.current = null;
-      }, 1000);
-
-      applySceneUrlState(
-        parseSceneUrl(window.location.search) ?? getDefaultSceneUrlState()
-      );
+      applySceneUrlState({ ...getDefaultSceneUrlState(), ...parseSceneUrl(window.location.search) });
     };
 
     window.addEventListener('popstate', handlePopState);
-    return () => {
-      window.removeEventListener('popstate', handlePopState);
-      if (suppressTimerRef.current !== null) window.clearTimeout(suppressTimerRef.current);
-    };
+    return () => window.removeEventListener('popstate', handlePopState);
   }, [applySceneUrlState]);
 
   useEffect(() => {
     if (sceneRevision === 0) return;
     if (suppressHistoryRef.current) {
       suppressHistoryRef.current = false;
-      if (suppressTimerRef.current !== null) {
-        window.clearTimeout(suppressTimerRef.current);
-        suppressTimerRef.current = null;
-      }
       return;
     }
 
     const timeout = window.setTimeout(() => {
       const nextUrl = createSceneUrl({
-        ...appendView(),
+        ...currentView(),
         isLive,
         date: new Date(timeRef.current),
         speed,
@@ -103,13 +78,13 @@ export const SceneUrlSync = () => {
   ]);
 
   useEffect(() => {
-    if (sceneRevision === 0 || isLive) return;
+    if (sceneRevision === 0 || isLive || !isPlaying) return;
 
     const interval = window.setInterval(() => {
       if (!parseSceneUrl(window.location.search)) return;
 
       const nextUrl = createSceneUrl({
-        ...appendView(),
+        ...currentView(),
         isLive,
         date: new Date(timeRef.current),
         speed,

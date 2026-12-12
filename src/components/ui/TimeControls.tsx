@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { useCurrentTime, useTime } from '../../hooks/useTime';
-import { createSceneUrl } from '../../utils/sceneUrl';
+import { createShareableSceneUrl } from '../../utils/sceneUrl';
 import { getAstronomicalEvents } from '../../utils/events';
 import { ModelLegend } from './ModelLegend';
 import { EventExplorer } from './EventExplorer';
@@ -60,7 +60,7 @@ export const TimeControls = ({ eventsOpen, onEventsOpenChange }: TimeControlsPro
   };
 
   const handleShareScene = async () => {
-    const url = createSceneUrl({
+    const url = createShareableSceneUrl({
       isLive, date: new Date(timeRef.current), speed, isPlaying, focusedBody, isTrueScale,
       showLabels, showConstellations, showMissionTrajectories,
       viewMode: viewMode === 'observer-sky' ? 'observer-sky' : 'solar-system',

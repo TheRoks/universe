@@ -1,3 +1,4 @@
+import { ShareExperience } from './ShareExperience';
 import { useMemo, useState } from 'react';
 import { EclipsePlanner } from './EclipsePlanner';
 import type { ObserverLocation } from '../../hooks/useTime';
@@ -24,7 +25,7 @@ export const EclipseReplay = () => {
   const location = locations[locationIndex] ?? locations[0];
   const global = useMemo(() => getGlobalReplayEclipse(), []);
   const local = useMemo(() => getLocalReplayEclipse(location), [location]);
-  const date = time ?? global.peak.date;
+  const date = time && time.getTime() >= eclipseStart && time.getTime() <= eclipseEnd ? time : global.peak.date;
   const disks = perspective === 'observer' ? getEclipseDisks(date, location) : null;
   const contacts = local ? [
     { label: 'Partial eclipse begins', event: local.partial_begin },
@@ -91,6 +92,7 @@ export const EclipseReplay = () => {
           aria-valuetext={`${formatClock(date, 'UTC')} UTC`} onChange={(event) => setSimulationTime(new Date(Number(event.target.value)))} />
         <button className="subtle-button" type="button" onClick={() => setSimulationTime(global.peak.date)}>Global peak</button>
       </div>
+      <ShareExperience timestamp={date.getTime()} />
     </section>
   );
 };
