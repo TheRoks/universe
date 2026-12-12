@@ -6,6 +6,8 @@ import { useTime } from '../../hooks/useTime';
 export const StoryControls = () => {
   const {
     timeRef,
+    isLive,
+    setLiveMode,
     isPlaying,
     setIsPlaying,
     speed,
@@ -34,12 +36,14 @@ export const StoryControls = () => {
   const startStory = (story: AstronomicalStory) => {
     setStoryRestoreState({
       date: new Date(timeRef.current),
+      isLive,
       speed,
       isPlaying,
       focusedBody,
       showLabels,
       showConstellations
     });
+    if (isLive) setLiveMode(false);
     setActiveStoryStepIndex(0);
     setIsStoryPlaying(true);
     setActiveStoryId(story.id);
@@ -54,6 +58,7 @@ export const StoryControls = () => {
       setShowLabels(previous.showLabels);
       setShowConstellations(previous.showConstellations);
       setIsPlaying(previous.isPlaying);
+      if (previous.isLive) setLiveMode(true);
     }
     setStoryRestoreState(null);
     setIsStoryPlaying(false);

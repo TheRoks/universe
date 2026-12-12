@@ -17,7 +17,7 @@ interface DwarfPlanetProps {
 export const DwarfPlanet = ({ data }: DwarfPlanetProps) => {
   const groupRef = useRef<Group>(null);
   const meshRef = useRef<Mesh>(null);
-  const { timeRef, isTrueScale, focusedBody, setFocusedBody, showLabels } = useTime();
+  const { timeRef, isLive, isTrueScale, focusedBody, setFocusedBody, showLabels } = useTime();
   const texture = useColorTexture(data.textureUrl);
 
   const trueScaleSize = (data.radius / 149600000) * AU_SCALE;
@@ -51,7 +51,7 @@ export const DwarfPlanet = ({ data }: DwarfPlanetProps) => {
     if (!groupRef.current) return;
     const [x, y, z] = getDwarfPlanetPosition(data, timeRef.current);
     groupRef.current.position.set(x, y, z);
-    if (meshRef.current) meshRef.current.rotation.y += 0.001;
+    if (!isLive && meshRef.current) meshRef.current.rotation.y += 0.001;
   }, -2);
 
   const handleClick = (event: ThreeEvent<MouseEvent>) => {

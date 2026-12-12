@@ -5,7 +5,7 @@ A browser-based solar-system sandbox built with React, TypeScript, Vite, React T
 ## Features
 
 - Search and focus the Sun, eight planets, configured moons, Ceres, Pluto, Eris, Halley's Comet, Voyager 1 and 2, Cassini, and Perseverance.
-- Set the simulation date and playback rate, pause and reverse time, and switch between visibility-sized and physical body radii.
+- Follow the device clock in Live mode, or set the simulation date and playback rate, pause and reverse time.
 - Inspect physical properties with units and links to their JPL/NASA sources; see modeled distances, speeds, and illumination for the selected date.
 - Compare available body radii, masses, and current distances.
 - Browse past and upcoming lunar phases, eclipses, transits, planetary alignments, and seasons. Setting an observer location adds local solar-eclipse predictions.
@@ -18,7 +18,7 @@ A browser-based solar-system sandbox built with React, TypeScript, Vite, React T
 ## Controls
 
 - **Explore bodies:** search by name or kind, choose a focus target, show labels, and toggle trajectory and constellation overlays.
-- **Time controls:** play or pause, choose a date, set a rate from −365 to +365 simulation days per real second, open the event explorer, change body-size mode, and copy a scene link.
+- **Time controls:** choose **Live** to follow the current time in Orbit and Sky. Turn it off to pause at the current time, or choose a date or event to explore it. In simulation mode, play or pause, choose a date, set a rate from −365 to +365 simulation days per real second, open the event explorer, change body-size mode, and copy a scene link.
 - **Details panel:** inspect sources and date-dependent values, then choose another object for comparison.
 - **Observer sky and location:** apply manual coordinates and a time zone or explicitly request browser geolocation, then choose the observer-sky view.
 - **Augmented sky:** on a supported mobile browser over HTTPS, start the view to request camera, location, and compass/motion access. Align the heading to geographic north if the browser only provides relative orientation. Turn off the camera to use a dark sky background.

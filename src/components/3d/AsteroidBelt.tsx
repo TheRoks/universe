@@ -1,9 +1,11 @@
 import { useMemo, useRef, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { InstancedMesh, Object3D, MathUtils } from 'three';
+import { useTime } from '../../hooks/useTime';
 import { AU_SCALE } from '../../utils/astronomy';
 
 export const AsteroidBelt = () => {
+  const { isLive } = useTime();
   const meshRef = useRef<InstancedMesh>(null);
   const count = 4000;
 
@@ -36,7 +38,7 @@ export const AsteroidBelt = () => {
   }, []);
 
   useFrame(() => {
-    if (!meshRef.current) return;
+    if (isLive || !meshRef.current) return;
 
     // Let's just rotate the mesh itself for the visual effect of orbit
     meshRef.current.rotation.y += 0.0001;
