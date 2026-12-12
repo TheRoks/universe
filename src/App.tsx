@@ -10,6 +10,7 @@ import { TimeProvider, useTime } from './hooks/useTime';
 import { SceneUrlSync } from './components/ui/SceneUrlSync';
 
 type CompactPanel = 'explore' | 'details' | null;
+const LunarTerrainAtlas = lazy(() => import('./components/ui/LunarTerrainAtlas').then((module) => ({ default: module.LunarTerrainAtlas })));
 const MarsHorizon = lazy(() => import('./components/ui/MarsHorizon').then((module) => ({ default: module.MarsHorizon })));
 const JupiterTelescope = lazy(() => import('./components/ui/JupiterTelescope').then((module) => ({ default: module.JupiterTelescope })));
 const LightTravel = lazy(() => import('./components/ui/LightTravel').then((module) => ({ default: module.LightTravel })));
@@ -44,6 +45,10 @@ const SolarSystemExperience = () => {
     if (isOpen) { setCompactPanel(null); setShowFeatured(false); }
     setEventExplorerOpen(isOpen);
   };
+
+  if (viewMode === 'lunar-terrain') {
+    return <main className="app-shell"><Suspense fallback={<div className="augmented-loading" role="status">Loading the lunar atlas…</div>}><LunarTerrainAtlas /></Suspense></main>;
+  }
 
   if (viewMode === 'mars-horizon') {
     return <main className="app-shell"><Suspense fallback={<div className="augmented-loading" role="status">Loading the Martian sky…</div>}><MarsHorizon /></Suspense></main>;

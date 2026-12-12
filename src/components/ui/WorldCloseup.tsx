@@ -10,7 +10,7 @@ const saturnOpening = (date: Date) => {
 };
 
 export const LunarLandmarks = () => {
-  const { lunarLandmark, setLunarLandmark, setIsPlaying } = useTime();
+  const { lunarLandmark, setLunarLandmark, setIsPlaying, setViewMode } = useTime();
   const landmark = lunarLandmarks.find(({ id }) => id === lunarLandmark);
   return (
     <section className="live-measurements surface-notes" aria-labelledby="lunar-landmarks-title">
@@ -24,6 +24,7 @@ export const LunarLandmarks = () => {
         {lunarLandmarks.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
       </select>
       {landmark && <p className="source-note">{landmark.description} {Math.abs(landmark.latitude)}° {landmark.latitude > 0 ? 'N' : 'S'}, {Math.abs(landmark.longitude)}° W.</p>}
+      <button type="button" className="subtle-button" onClick={() => setViewMode('lunar-terrain')}>Open Tycho terrain atlas</button>
       <a className="source-note" href="https://svs.gsfc.nasa.gov/4720/" target="_blank" rel="noreferrer">LRO color and elevation maps ↗</a>
     </section>
   );
