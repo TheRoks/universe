@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ChangeEvent } from 'react';
-import { format } from 'date-fns';
 import { useCurrentTime, useTime } from '../../hooks/useTime';
 import { createSceneUrl } from '../../utils/sceneUrl';
 import { getAstronomicalEvents } from '../../utils/events';
@@ -9,6 +8,9 @@ import { EventExplorer } from './EventExplorer';
 
 const DAY_MS = 86_400_000;
 const WINDOW_DAYS = 365;
+const utcDate = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
+});
 
 interface TimeControlsProps {
   eventsOpen: boolean;
@@ -89,7 +91,7 @@ export const TimeControls = ({ eventsOpen, onEventsOpenChange }: TimeControlsPro
         </button>
         <div className="timeline-date-block">
           <span className="eyebrow">Simulation date · UTC</span>
-          <time dateTime={currentTime.toISOString()}>{format(currentTime, 'EEE, d MMM yyyy · HH:mm:ss')}</time>
+          <time dateTime={currentTime.toISOString()}>{utcDate.format(currentTime)} · {currentTime.toISOString().slice(11, 19)}</time>
         </div>
         <label className="date-picker-wrap">
           <span className="sr-only">Choose simulation date</span>
@@ -102,7 +104,7 @@ export const TimeControls = ({ eventsOpen, onEventsOpenChange }: TimeControlsPro
       </div>
 
       <div className="timeline-scrubber-row">
-        <span className="timeline-edge-label">{format(new Date(rangeStart), 'yyyy')}</span>
+        <span className="timeline-edge-label">{new Date(rangeStart).getUTCFullYear()}</span>
         <div className="timeline-rail">
           <div className="timeline-event-ticks" aria-hidden="true">
             {eventMarkers.map((event) => (
@@ -119,7 +121,7 @@ export const TimeControls = ({ eventsOpen, onEventsOpenChange }: TimeControlsPro
             onChange={(event) => setSimulationTime(new Date(Number(event.target.value)))}
           />
         </div>
-        <span className="timeline-edge-label">{format(new Date(rangeEnd), 'yyyy')}</span>
+        <span className="timeline-edge-label">{new Date(rangeEnd).getUTCFullYear()}</span>
       </div>
 
       <div className="timeline-secondary-row">

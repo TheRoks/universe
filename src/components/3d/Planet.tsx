@@ -2,11 +2,12 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { ThreeEvent } from '@react-three/fiber';
 import { Vector4 } from 'three';
-import type { Group, Mesh, MeshStandardMaterial } from 'three';
+import type { Group, MeshStandardMaterial } from 'three';
 import { useTexture } from '@react-three/drei';
 import type { PlanetData } from '../../data/bodies';
 import { AU_SCALE, getMoonPosition, getPlanetPosition } from '../../utils/astronomy';
 import { useTime } from '../../hooks/useTime';
+import { setPlanetOrientation } from '../../utils/planetOrientation';
 import { Orbit } from './Orbit';
 import { Ring } from './Ring';
 import { createRingShadow } from './ringShadow';
@@ -25,6 +26,8 @@ const atmosphereProfiles: Record<string, { thickness: number; density: number; t
 
 export const Planet = ({ data }: { data: PlanetData }) => {
   const groupRef = useRef<Group>(null);
+  const orientationRef = useRef<Group>(null);
+  const orientationTime = useRef<number | null>(null);
   const { timeRef, isTrueScale, setFocusedBody, focusedBody, showLabels } = useTime();
   const isFocused = focusedBody === data.id;
   const casters = useMemo(() => (data.moons ?? []).map(() => new Vector4()), [data.moons]);
@@ -32,6 +35,11 @@ export const Planet = ({ data }: { data: PlanetData }) => {
   useFrame(() => {
     const date = timeRef.current;
     groupRef.current?.position.set(...getPlanetPosition(data.astronomyBody, date));
+    const timestamp = date.getTime();
+    if (orientationRef.current && orientationTime.current !== timestamp) {
+      setPlanetOrientation(data.astronomyBody, date, orientationRef.current.quaternion, data.textureCenterLongitude);
+      orientationTime.current = timestamp;
+    }
     data.moons?.forEach((moon, index) => {
       const caster = casters[index];
       const [x, y, z] = getMoonPosition(data.astronomyBody, moon, date);
@@ -42,7 +50,6 @@ export const Planet = ({ data }: { data: PlanetData }) => {
 
   const size = isTrueScale ? (data.radius / 149600000) * AU_SCALE : data.radius * 0.00002;
   const framingRadius = size * (data.rings?.outerRadius ?? 1);
-  const tilt = data.id === 'saturn' ? 0.466 : data.id === 'uranus' ? 1.706 : data.id === 'earth' ? 0.409 : 0;
   const atmosphere = atmosphereProfiles[data.id];
 
   const handlePlanetClick = (event: ThreeEvent<MouseEvent>) => {
@@ -53,7 +60,7 @@ export const Planet = ({ data }: { data: PlanetData }) => {
   return (
     <group>
       <group ref={groupRef}>
-        <group rotation={[tilt, 0, 0]} onClick={handlePlanetClick}>
+        <group ref={orientationRef} onClick={handlePlanetClick}>
           <PlanetSurface data={data} size={size} isFocused={isFocused} casters={casters} />
 
           {data.atmosphereColor && atmosphere && (
@@ -113,21 +120,11 @@ const PlanetSurface = ({ data, size, isFocused, casters }: PlanetSurfaceProps) =
     applySolarShadow(shader, casters);
   };
 
-  const surfaceRef = useRef<Mesh>(null);
-  const cloudsRef = useRef<Mesh>(null);
-  const { isPlaying } = useTime();
-  const rotationSpeed = (2 * Math.PI) / data.rotationPeriod;
   const segments = isFocused ? 96 : 32;
-
-  useFrame((_state, delta) => {
-    if (!isPlaying) return;
-    if (surfaceRef.current) surfaceRef.current.rotation.y += rotationSpeed * delta;
-    if (cloudsRef.current) cloudsRef.current.rotation.y += rotationSpeed * delta * 1.05;
-  });
 
   return (
     <>
-      <mesh ref={surfaceRef} scale={size}>
+      <mesh scale={size}>
         <sphereGeometry args={[1, segments, segments / 2]} />
         <meshPhysicalMaterial
           map={maps.albedo}
@@ -143,7 +140,7 @@ const PlanetSurface = ({ data, size, isFocused, casters }: PlanetSurfaceProps) =
       </mesh>
 
       {maps.cloudMask && (
-        <mesh ref={cloudsRef} raycast={() => null} renderOrder={1}>
+        <mesh raycast={() => null} renderOrder={1}>
           <sphereGeometry args={[size * 1.008, segments, segments / 2]} />
           <meshStandardMaterial
             color="#e7f2ff"

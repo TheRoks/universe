@@ -34,7 +34,7 @@ Orbit shows the bright-star catalog at fixed FK5 J2000 coordinates, with apparen
 
 Augmented view uses the real current time and GPS location for its live projection. It plots all 9,096 valid entries retrieved from the Yale Bright Star Catalogue (BSC5, VizieR V/50), including proper-motion propagation from the catalogue's FK5 J2000.0 epoch. It also plots the Sun, Moon, and eight solar-system planets. This finite bright-star catalogue is not a census of every star in the universe; exoplanets are not separate resolved points in the sky. The camera frames remain local to the browser. The display does not detect clouds, daylight, light pollution, or obstructions, and phone compass/camera calibration can shift overlay positions.
 
-Orbit renders soft eclipsing shadows using body positions and radii in the scaled model. Event and planetary calculations use Astronomy Engine. Global eclipse dates do not imply local visibility. Local solar-eclipse results are computed only after observer coordinates are supplied. Approximation notes and date validity are shown with the relevant body or view.
+The eight major planets use date-dependent poles and rotation angles in the same J2000 equatorial frame as the Sun and their orbits. Earth’s cloud texture shares its surface orientation. Several planetary maps have approximate longitude registration. Orbit renders soft eclipsing shadows using body positions and radii in the scaled model. Event and planetary calculations use Astronomy Engine. Global eclipse dates do not imply local visibility. Local solar-eclipse results are computed only after observer coordinates are supplied. Approximation notes and date validity are shown with the relevant body or view.
 
 ## Data and asset attribution
 

@@ -44,7 +44,7 @@ export interface PlanetData {
   };
   moons?: MoonData[];
   astronomyBody: Body;
-  rotationPeriod: number; // rotation period in Earth hours (for animation)
+  textureCenterLongitude?: number; // east longitude of the center of the surface map
   physicalProperties: PhysicalProperties;
   description?: string;
 }
@@ -61,10 +61,10 @@ export interface MoonData {
 }
 
 export const planets: PlanetData[] = [
-  { id: 'mercury', name: 'Mercury', radius: 2439.4, color: '#A5A5A5', textureUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/mercurymap.jpg', bumpMapUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/mercurybump.jpg', astronomyBody: Body.Mercury, rotationPeriod: 1407.6, description: 'The smallest planet and closest to the Sun', physicalProperties: { meanRadius: value(2439.4, 'km', JPL_PHYSICAL_PARAMETERS), meanDiameter: value(4878.8, 'km', JPL_PHYSICAL_PARAMETERS, 'Twice the JPL mean radius.'), mass: value(0.330103e24, 'kg', JPL_PHYSICAL_PARAMETERS), meanTemperature: value(167, '°C', NASA_TEMPERATURES), siderealRotation: value(58.6462 * 24, 'h', JPL_PHYSICAL_PARAMETERS) } },
-  { id: 'venus', name: 'Venus', radius: 6051.8, color: '#E3BB76', textureUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/venusmap.jpg', bumpMapUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/venusbump.jpg', atmosphereColor: '#E3BB76', astronomyBody: Body.Venus, rotationPeriod: -5832.5, description: 'The hottest planet with a thick toxic atmosphere', physicalProperties: { meanRadius: value(6051.8, 'km', JPL_PHYSICAL_PARAMETERS), meanDiameter: value(12103.6, 'km', JPL_PHYSICAL_PARAMETERS, 'Twice the JPL mean radius.'), mass: value(4.86731e24, 'kg', JPL_PHYSICAL_PARAMETERS), meanTemperature: value(464, '°C', NASA_TEMPERATURES), siderealRotation: value(-243.018 * 24, 'h', JPL_PHYSICAL_PARAMETERS) } },
+  { id: 'mercury', name: 'Mercury', radius: 2439.4, color: '#A5A5A5', textureUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/mercurymap.jpg', bumpMapUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/mercurybump.jpg', astronomyBody: Body.Mercury, description: 'The smallest planet and closest to the Sun', physicalProperties: { meanRadius: value(2439.4, 'km', JPL_PHYSICAL_PARAMETERS), meanDiameter: value(4878.8, 'km', JPL_PHYSICAL_PARAMETERS, 'Twice the JPL mean radius.'), mass: value(0.330103e24, 'kg', JPL_PHYSICAL_PARAMETERS), meanTemperature: value(167, '°C', NASA_TEMPERATURES), siderealRotation: value(58.6462 * 24, 'h', JPL_PHYSICAL_PARAMETERS) } },
+  { id: 'venus', name: 'Venus', radius: 6051.8, color: '#E3BB76', textureUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/venusmap.jpg', bumpMapUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/venusbump.jpg', atmosphereColor: '#E3BB76', astronomyBody: Body.Venus, description: 'The hottest planet with a thick toxic atmosphere', physicalProperties: { meanRadius: value(6051.8, 'km', JPL_PHYSICAL_PARAMETERS), meanDiameter: value(12103.6, 'km', JPL_PHYSICAL_PARAMETERS, 'Twice the JPL mean radius.'), mass: value(4.86731e24, 'kg', JPL_PHYSICAL_PARAMETERS), meanTemperature: value(464, '°C', NASA_TEMPERATURES), siderealRotation: value(-243.018 * 24, 'h', JPL_PHYSICAL_PARAMETERS) } },
   {
-    id: 'earth', name: 'Earth', radius: 6371, color: '#2233FF', textureUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/earthmap1k.jpg', bumpMapUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/earthbump1k.jpg', specularMapUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/earthspec1k.jpg', cloudMapUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/earthcloudmaptrans.jpg', atmosphereColor: '#00aaff', astronomyBody: Body.Earth, rotationPeriod: 24,
+    id: 'earth', name: 'Earth', radius: 6371, color: '#2233FF', textureUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/earthmap1k.jpg', bumpMapUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/earthbump1k.jpg', specularMapUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/earthspec1k.jpg', cloudMapUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/earthcloudmaptrans.jpg', atmosphereColor: '#00aaff', astronomyBody: Body.Earth,
     physicalProperties: { meanRadius: value(6371.0084, 'km', JPL_PHYSICAL_PARAMETERS), meanDiameter: value(12742.0168, 'km', JPL_PHYSICAL_PARAMETERS, 'Twice the JPL mean radius.'), mass: value(5.97217e24, 'kg', JPL_PHYSICAL_PARAMETERS), meanTemperature: value(15, '°C', NASA_TEMPERATURES), siderealRotation: value(0.99726968 * 24, 'h', JPL_PHYSICAL_PARAMETERS) },
     description: 'Our home planet, the only known world with life',
     moons: [
@@ -72,7 +72,7 @@ export const planets: PlanetData[] = [
     ]
   },
   {
-    id: 'mars', name: 'Mars', radius: 3389.5, color: '#E27B58', textureUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/marsmap1k.jpg', bumpMapUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/marsbump1k.jpg', atmosphereColor: '#E27B58', astronomyBody: Body.Mars, rotationPeriod: 24.6,
+    id: 'mars', name: 'Mars', radius: 3389.5, color: '#E27B58', textureUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/marsmap1k.jpg', bumpMapUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/marsbump1k.jpg', atmosphereColor: '#E27B58', astronomyBody: Body.Mars, textureCenterLongitude: 180,
     physicalProperties: { meanRadius: value(3389.5, 'km', JPL_PHYSICAL_PARAMETERS), meanDiameter: value(6779, 'km', JPL_PHYSICAL_PARAMETERS, 'Twice the JPL mean radius.'), mass: value(0.641691e24, 'kg', JPL_PHYSICAL_PARAMETERS), meanTemperature: value(-65, '°C', NASA_TEMPERATURES), siderealRotation: value(1.02595676 * 24, 'h', JPL_PHYSICAL_PARAMETERS) },
     description: 'The Red Planet, target of future human exploration',
     moons: [
@@ -81,7 +81,7 @@ export const planets: PlanetData[] = [
     ]
   },
   {
-    id: 'jupiter', name: 'Jupiter', radius: 69911, color: '#C88B3A', textureUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/jupitermap.jpg', astronomyBody: Body.Jupiter, rotationPeriod: 9.9,
+    id: 'jupiter', name: 'Jupiter', radius: 69911, color: '#C88B3A', textureUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/jupitermap.jpg', astronomyBody: Body.Jupiter,
     physicalProperties: { meanRadius: value(69911, 'km', JPL_PHYSICAL_PARAMETERS), meanDiameter: value(139822, 'km', JPL_PHYSICAL_PARAMETERS, 'Twice the JPL mean radius.'), mass: value(1898.125e24, 'kg', JPL_PHYSICAL_PARAMETERS), meanTemperature: value(-110, '°C', NASA_TEMPERATURES, 'For giant planets this is an atmospheric level at pressure equal to Earth sea level.'), siderealRotation: value(0.41354 * 24, 'h', JPL_PHYSICAL_PARAMETERS) },
     description: 'The largest planet, a gas giant with a Great Red Spot',
     moons: [
@@ -92,7 +92,7 @@ export const planets: PlanetData[] = [
     ]
   },
   {
-    id: 'saturn', name: 'Saturn', radius: 58232, color: '#C5AB6E', textureUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/saturnmap.jpg', rings: { innerRadius: 1.2, outerRadius: 2.3, textureUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/saturnringcolor.jpg', maskUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/saturnringpattern.gif' }, astronomyBody: Body.Saturn, rotationPeriod: 10.7,
+    id: 'saturn', name: 'Saturn', radius: 58232, color: '#C5AB6E', textureUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/saturnmap.jpg', rings: { innerRadius: 1.2, outerRadius: 2.3, textureUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/saturnringcolor.jpg', maskUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/saturnringpattern.gif' }, astronomyBody: Body.Saturn,
     physicalProperties: { meanRadius: value(58232, 'km', JPL_PHYSICAL_PARAMETERS), meanDiameter: value(116464, 'km', JPL_PHYSICAL_PARAMETERS, 'Twice the JPL mean radius.'), mass: value(568.317e24, 'kg', JPL_PHYSICAL_PARAMETERS), meanTemperature: value(-140, '°C', NASA_TEMPERATURES, 'For giant planets this is an atmospheric level at pressure equal to Earth sea level.'), siderealRotation: value(0.44401 * 24, 'h', JPL_PHYSICAL_PARAMETERS) },
     description: 'Famous for its spectacular ring system',
     moons: [
@@ -100,7 +100,7 @@ export const planets: PlanetData[] = [
     ]
   },
   {
-    id: 'uranus', name: 'Uranus', radius: 25362, color: '#4FD0E7', textureUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/uranusmap.jpg', rings: { innerRadius: 1.3, outerRadius: 2, textureUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/uranusringcolour.jpg', maskUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/uranusringtrans.gif' }, astronomyBody: Body.Uranus, rotationPeriod: -17.2,
+    id: 'uranus', name: 'Uranus', radius: 25362, color: '#4FD0E7', textureUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/uranusmap.jpg', rings: { innerRadius: 1.3, outerRadius: 2, textureUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/uranusringcolour.jpg', maskUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/uranusringtrans.gif' }, astronomyBody: Body.Uranus,
     physicalProperties: { meanRadius: value(25362, 'km', JPL_PHYSICAL_PARAMETERS), meanDiameter: value(50724, 'km', JPL_PHYSICAL_PARAMETERS, 'Twice the JPL mean radius.'), mass: value(86.8099e24, 'kg', JPL_PHYSICAL_PARAMETERS), meanTemperature: value(-195, '°C', NASA_TEMPERATURES, 'For giant planets this is an atmospheric level at pressure equal to Earth sea level.'), siderealRotation: value(-0.71833 * 24, 'h', JPL_PHYSICAL_PARAMETERS) },
     description: 'An ice giant that rotates on its side',
     moons: [
@@ -112,7 +112,7 @@ export const planets: PlanetData[] = [
     ]
   },
   {
-    id: 'neptune', name: 'Neptune', radius: 24622, color: '#5B5DDF', textureUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/neptunemap.jpg', astronomyBody: Body.Neptune, rotationPeriod: 16,
+    id: 'neptune', name: 'Neptune', radius: 24622, color: '#5B5DDF', textureUrl: 'https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/neptunemap.jpg', astronomyBody: Body.Neptune,
     physicalProperties: { meanRadius: value(24622, 'km', JPL_PHYSICAL_PARAMETERS), meanDiameter: value(49244, 'km', JPL_PHYSICAL_PARAMETERS, 'Twice the JPL mean radius.'), mass: value(102.4092e24, 'kg', JPL_PHYSICAL_PARAMETERS), meanTemperature: value(-200, '°C', NASA_TEMPERATURES, 'For giant planets this is an atmospheric level at pressure equal to Earth sea level.'), siderealRotation: value(0.67125 * 24, 'h', JPL_PHYSICAL_PARAMETERS) },
     description: 'The windiest planet in the solar system',
     moons: [

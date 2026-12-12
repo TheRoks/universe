@@ -48,9 +48,12 @@ const fragmentShader = /* glsl */ `
 
     for (int i = 0; i < 5; i++) {
       vec3 samplePoint = offset + ray * (entryPoint + (float(i) + 0.5) * stepSize);
-      float height = max(length(samplePoint) - 1.0, 0.0);
-      float solarElevation = dot(normalize(samplePoint), sunDirection);
-      float light = smoothstep(-0.15, 0.35, solarElevation);
+      float sampleRadius = max(length(samplePoint), 1.0);
+      float height = sampleRadius - 1.0;
+      float solarElevation = dot(samplePoint / sampleRadius, sunDirection);
+      // Higher air stays lit longer when its line to the Sun clears the solid globe.
+      float horizon = -sqrt(1.0 - 1.0 / (sampleRadius * sampleRadius));
+      float light = smoothstep(-0.012, 0.12, solarElevation - horizon);
       float sampleDepth = exp(-4.5 * height / thickness) * light * stepSize;
       opticalDepth += sampleDepth;
       twilightDepth += sampleDepth * (1.0 - smoothstep(0.02, 0.24, abs(solarElevation)));
