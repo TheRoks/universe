@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Scene } from './components/3d/Scene';
 import { ObserverSky } from './components/3d/ObserverSky';
 import { TimeControls } from './components/ui/TimeControls';
@@ -6,7 +6,8 @@ import { FocusControls } from './components/ui/FocusControls';
 import { FeaturedScenes } from './components/ui/FeaturedScenes';
 import { parseSceneUrl } from './utils/sceneUrl';
 import { InfoPanel } from './components/ui/InfoPanel';
-import { TimeProvider, useTime } from './hooks/useTime';
+import { TimeProvider, useTime, type ViewMode } from './hooks/useTime';
+import { ExperienceLibrary } from './components/ui/ExperienceLibrary';
 import { SceneUrlSync } from './components/ui/SceneUrlSync';
 
 type CompactPanel = 'explore' | 'details' | null;
@@ -48,36 +49,50 @@ const SolarSystemExperience = () => {
     setEventExplorerOpen(isOpen);
   };
 
-  if (viewMode === 'stellar-neighborhood') {
-    return <main className="app-shell"><Suspense fallback={<div className="augmented-loading" role="status">Loading measured stars…</div>}><StellarNeighborhood /></Suspense></main>;
+  const openExperience = (mode: ViewMode) => {
+    setCompactPanel(null);
+    setShowFeatured(false);
+    setEventExplorerOpen(false);
+    setViewMode(mode);
+  };
+
+  let detail: { content: ReactNode; loading: string } | undefined;
+  switch (viewMode) {
+    case 'stellar-neighborhood':
+      detail = { content: <StellarNeighborhood />, loading: 'Loading measured stars…' };
+      break;
+    case 'observed-earth':
+      detail = { content: <ObservedEarth />, loading: 'Loading Earth observations…' };
+      break;
+    case 'lunar-terrain':
+      detail = { content: <LunarTerrainAtlas />, loading: 'Loading the lunar atlas…' };
+      break;
+    case 'mars-horizon':
+      detail = { content: <MarsHorizon />, loading: 'Loading the Martian sky…' };
+      break;
+    case 'jupiter-telescope':
+      detail = { content: <JupiterTelescope />, loading: 'Loading Jupiter’s moons…' };
+      break;
+    case 'light-travel':
+      detail = { content: <LightTravel />, loading: 'Loading light travel…' };
+      break;
+    case 'world-comparison':
+      detail = { content: <WorldComparison initial={comparisonPair} />, loading: 'Loading world comparison…' };
+      break;
+    case 'eclipse-replay':
+      detail = { content: <EclipseReplay />, loading: 'Loading eclipse replay…' };
+      break;
   }
 
-  if (viewMode === 'observed-earth') {
-    return <main className="app-shell"><Suspense fallback={<div className="augmented-loading" role="status">Loading Earth observations…</div>}><ObservedEarth /></Suspense></main>;
-  }
-
-  if (viewMode === 'lunar-terrain') {
-    return <main className="app-shell"><Suspense fallback={<div className="augmented-loading" role="status">Loading the lunar atlas…</div>}><LunarTerrainAtlas /></Suspense></main>;
-  }
-
-  if (viewMode === 'mars-horizon') {
-    return <main className="app-shell"><Suspense fallback={<div className="augmented-loading" role="status">Loading the Martian sky…</div>}><MarsHorizon /></Suspense></main>;
-  }
-
-  if (viewMode === 'jupiter-telescope') {
-    return <main className="app-shell"><Suspense fallback={<div className="augmented-loading" role="status">Loading Jupiter’s moons…</div>}><JupiterTelescope /></Suspense></main>;
-  }
-
-  if (viewMode === 'light-travel') {
-    return <main className="app-shell"><Suspense fallback={<div className="augmented-loading" role="status">Loading light travel…</div>}><LightTravel /></Suspense></main>;
-  }
-
-  if (viewMode === 'world-comparison') {
-    return <main className="app-shell"><Suspense fallback={<div className="augmented-loading" role="status">Loading world comparison…</div>}><WorldComparison initial={comparisonPair} /></Suspense></main>;
-  }
-
-  if (viewMode === 'eclipse-replay') {
-    return <main className="app-shell"><Suspense fallback={<div className="augmented-loading" role="status">Loading eclipse replay…</div>}><EclipseReplay /></Suspense></main>;
+  if (detail) {
+    return (
+      <main className="app-shell experience-shell">
+        <nav className="experience-toolbar" aria-label="Experience navigation">
+          <ExperienceLibrary onChoose={openExperience} />
+        </nav>
+        <Suspense fallback={<div className="augmented-loading" role="status">{detail.loading}</div>}>{detail.content}</Suspense>
+      </main>
+    );
   }
 
   return (
@@ -120,6 +135,7 @@ const SolarSystemExperience = () => {
           <span className="model-status">
             {viewMode === 'augmented-sky' || isLive ? <><span className="status-dot" /> Live model</> : 'Simulation'}
           </span>
+          <ExperienceLibrary onChoose={openExperience} />
           <div className="view-switch" role="group" aria-label="View mode">
             <button type="button" aria-pressed={viewMode === 'solar-system'} onClick={() => setViewMode('solar-system')}>
               <span aria-hidden="true">◌</span><span>Orbit</span>
