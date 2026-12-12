@@ -34,3 +34,14 @@ export const setPlanetOrientation = (
   mapCenter.crossVectors(north, west);
   orientation.setFromRotationMatrix(basis.makeBasis(mapCenter, north, west));
 };
+
+export const mapDirection = (latitude: number, longitude: number, direction: Vector3) => {
+  const lat = MathUtils.degToRad(latitude);
+  const lon = MathUtils.degToRad(longitude);
+  return direction.set(Math.cos(lat) * Math.cos(lon), Math.sin(lat), -Math.cos(lat) * Math.sin(lon));
+};
+
+export const mapCoordinates = (direction: Vector3) => ({
+  latitude: MathUtils.radToDeg(Math.atan2(direction.y, Math.hypot(direction.x, direction.z))),
+  longitude: MathUtils.radToDeg(Math.atan2(-direction.z, direction.x)),
+});

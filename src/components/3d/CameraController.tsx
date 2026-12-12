@@ -8,6 +8,8 @@ import { missions } from '../../data/missions';
 import { smallBodies } from '../../data/smallBodies';
 import { getTrajectoryState } from '../../utils/trajectory';
 import * as THREE from 'three';
+import { Body } from 'astronomy-engine';
+import { mapDirection, setPlanetOrientation } from '../../utils/planetOrientation';
 
 interface CameraControllerProps {
   controlsRef: RefObject<TrackingCameraControls | null>;
@@ -76,6 +78,7 @@ const createFlight = () => ({
   endDirection: new THREE.Vector3(),
   rotation: new THREE.Quaternion(),
   turn: new THREE.Quaternion(),
+  planetOrientation: new THREE.Quaternion(),
   startDistance: 1,
   endDistance: 1,
   target: new THREE.Vector3(),
@@ -86,7 +89,8 @@ const createFlight = () => ({
 });
 
 export const CameraController = ({ controlsRef }: CameraControllerProps) => {
-  const { focusedBody, timeRef, isTrueScale } = useTime();
+  const { focusedBody, timeRef, isTrueScale, observerLocation } = useTime();
+  const city = focusedBody === 'earth' && observerLocation?.name ? observerLocation : null;
   const { width, height } = useThree((state) => state.size);
   const flight = useRef<ReturnType<typeof createFlight> | null>(null);
   if (flight.current === null) flight.current = createFlight();
@@ -111,6 +115,10 @@ export const CameraController = ({ controlsRef }: CameraControllerProps) => {
       controls.removeEventListener('control', interrupt);
     };
   }, [focusedBody, width, height, isTrueScale, controlsRef]);
+
+  useEffect(() => {
+    if (city && flight.current) flight.current.phase = 'pending';
+  }, [city]);
 
   useFrame(({ camera }, delta) => {
     const controls = controlsRef.current;
@@ -138,6 +146,10 @@ export const CameraController = ({ controlsRef }: CameraControllerProps) => {
       state.endDirection.applyAxisAngle(NORTH, Math.PI / 3);
       state.endDirection.z += 0.45;
       state.endDirection.normalize();
+      if (city) {
+        setPlanetOrientation(Body.Earth, timeRef.current, state.planetOrientation);
+        mapDirection(city.latitude, city.longitude, state.endDirection).applyQuaternion(state.planetOrientation);
+      }
       if (state.startDirection.lengthSq() === 0) state.startDirection.copy(state.endDirection);
       state.turn.setFromUnitVectors(state.startDirection, state.endDirection);
       state.elapsed = 0;
