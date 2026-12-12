@@ -521,3 +521,15 @@ canvas { display: block; touch-action: none; }
   .observer-planning-layout { grid-template-columns: minmax(0, 1fr); padding: 111px 12px calc(var(--timeline-clearance) + 14px); }
   .observer-dome { width: min(100%, 39vh); max-height: 39vh; }
 }
+
+.time-comparison-chart { display: block; width: 100%; margin-top: 0.6rem; }
+.time-comparison-chart text { font-size: 8px; fill: #b7c8dc; }
+.time-comparison input[type='range'] { display: block; width: 100%; margin: 0.45rem 0 0; }
+.time-comparison .subsection-heading > span { color: var(--muted); font-size: 0.76rem; }
+.season-presets { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+.season-presets button, .venus-appearance p { display: grid; gap: 4px; text-align: left; }
+.season-presets span, .venus-appearance span { color: var(--muted); font-size: 0.71rem; }
+.venus-appearance { display: flex; align-items: center; gap: 10px; }
+.venus-appearance svg { width: 52px; }
+.comparison-switches { display: flex; flex-wrap: wrap; gap: 4px; }
+.comparison-switches button[aria-pressed='true'] { border-color: var(--cyan); color: var(--cyan-bright); }
