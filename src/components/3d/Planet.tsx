@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { Suspense, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { ThreeEvent } from '@react-three/fiber';
 import { Vector4 } from 'three';
@@ -7,12 +7,13 @@ import { useTexture } from '@react-three/drei';
 import type { PlanetData } from '../../data/bodies';
 import { AU_SCALE, getMoonPosition, getPlanetPosition } from '../../utils/astronomy';
 import { useTime } from '../../hooks/useTime';
-import { setPlanetOrientation } from '../../utils/planetOrientation';
+import { mapCoordinates, setPlanetOrientation } from '../../utils/planetOrientation';
 import { Orbit } from './Orbit';
 import { Ring } from './Ring';
 import { createRingShadow } from './ringShadow';
 import { Moon } from './Moon';
 import { Atmosphere } from './Atmosphere';
+import { EarthLayers } from './EarthLayers';
 import { BodyLabel } from './BodyLabel';
 import { setColorTexture } from './useColorTexture';
 import { applySolarShadow } from './solarShadow';
@@ -20,7 +21,7 @@ import { applySolarShadow } from './solarShadow';
 // Readable limb profiles for the rendered globe sizes.
 const atmosphereProfiles: Record<string, { thickness: number; density: number; twilight?: string }> = {
   venus: { thickness: 0.075, density: 5.2 },
-  earth: { thickness: 0.05, density: 6.5, twilight: '#f99b59' },
+  earth: { thickness: 0.02, density: 10.3, twilight: '#f99b59' },
   mars: { thickness: 0.04, density: 2.5 },
 };
 
@@ -28,7 +29,7 @@ export const Planet = ({ data }: { data: PlanetData }) => {
   const groupRef = useRef<Group>(null);
   const orientationRef = useRef<Group>(null);
   const orientationTime = useRef<number | null>(null);
-  const { timeRef, isTrueScale, setFocusedBody, focusedBody, showLabels } = useTime();
+  const { timeRef, isTrueScale, setFocusedBody, focusedBody, showLabels, setObserverLocation } = useTime();
   const isFocused = focusedBody === data.id;
   const casters = useMemo(() => (data.moons ?? []).map(() => new Vector4()), [data.moons]);
 
@@ -54,7 +55,13 @@ export const Planet = ({ data }: { data: PlanetData }) => {
 
   const handlePlanetClick = (event: ThreeEvent<MouseEvent>) => {
     event.stopPropagation();
-    setFocusedBody(data.id);
+    if (event.delta > 5) return;
+    if (data.id === 'earth' && isFocused && orientationRef.current) {
+      const point = orientationRef.current.worldToLocal(event.point.clone());
+      setObserverLocation({ ...mapCoordinates(point), timeZone: 'UTC' });
+    } else {
+      setFocusedBody(data.id);
+    }
   };
 
   return (
@@ -62,6 +69,8 @@ export const Planet = ({ data }: { data: PlanetData }) => {
       <group ref={groupRef}>
         <group ref={orientationRef} onClick={handlePlanetClick}>
           <PlanetSurface data={data} size={size} isFocused={isFocused} casters={casters} />
+
+          {data.id === 'earth' && isFocused && <Suspense fallback={null}><EarthLayers radius={size} /></Suspense>}
 
           {data.atmosphereColor && atmosphere && (
             <Atmosphere radius={size} color={data.atmosphereColor} {...atmosphere} />

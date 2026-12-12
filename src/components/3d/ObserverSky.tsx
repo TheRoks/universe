@@ -57,7 +57,7 @@ export const ObserverSky = () => {
     <main aria-label="Observer sky view" className="observer-sky">
       <div className="observer-heading">
         <div className="eyebrow">Observer sky · horizontal coordinates</div>
-        <div>{observerLocation.latitude.toFixed(3)}°, {observerLocation.longitude.toFixed(3)}° · {observerLocation.timeZone}</div>
+        <div>{observerLocation.name ? `${observerLocation.name} · ` : ''}{observerLocation.latitude.toFixed(3)}°, {observerLocation.longitude.toFixed(3)}° · {observerLocation.timeZone}</div>
       </div>
 
       <svg viewBox={`0 0 ${VIEWBOX_SIZE} ${VIEWBOX_SIZE}`} role="img" aria-label="Horizon dome showing visible planets by azimuth and altitude" style={{ position: 'absolute', width: 'min(78vw, 72vh)', height: 'min(78vw, 72vh)', top: '50%', left: '50%', transform: 'translate(-50%, -54%)', overflow: 'visible' }}>

@@ -56,7 +56,10 @@ const fragmentShader = /* glsl */ `
       float light = smoothstep(-0.012, 0.12, solarElevation - horizon);
       float sampleDepth = exp(-4.5 * height / thickness) * light * stepSize;
       opticalDepth += sampleDepth;
-      twilightDepth += sampleDepth * (1.0 - smoothstep(0.02, 0.24, abs(solarElevation)));
+      // Keep the warm tint near the horizon: from civil dawn to a few degrees above it.
+      float twilight = smoothstep(-0.1045, -0.035, solarElevation)
+        * (1.0 - smoothstep(0.0, 0.0523, solarElevation));
+      twilightDepth += sampleDepth * twilight;
     }
 
     float forwardScatter = 0.72 + 0.28 * pow(max(dot(ray, sunDirection), 0.0), 2.0);

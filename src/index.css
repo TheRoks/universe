@@ -430,3 +430,10 @@ canvas { display: block; touch-action: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+.earth-daylight select { margin-block: 0.35rem 0.15rem; }
+.earth-daylight .source-note { display: block; margin-block: 0.45rem; }
+.earth-location-data { margin-block: 0.5rem; }
+.earth-location-data > .subtle-button { margin-top: 0.45rem; }
+.earth-layer-toggle { display: flex; align-items: center; gap: 0.4rem; margin-block: 0.6rem; font-size: 0.78rem; }
+.earth-layer-toggle input { accent-color: #84dce9; }

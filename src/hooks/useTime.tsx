@@ -21,6 +21,8 @@ interface TimeContextType {
   setShowMissionTrajectories: (show: boolean) => void;
   viewMode: 'solar-system' | 'observer-sky' | 'augmented-sky';
   setViewMode: (mode: 'solar-system' | 'observer-sky' | 'augmented-sky') => void;
+  showEarthTerminator: boolean;
+  setShowEarthTerminator: (show: boolean) => void;
   observerLocation: ObserverLocation | null;
   setObserverLocation: (location: ObserverLocation) => void;
   activeStoryId: string | null;
@@ -39,6 +41,7 @@ interface TimeContextType {
 }
 
 export interface ObserverLocation {
+  name?: string;
   latitude: number;
   longitude: number;
   timeZone: string;
@@ -69,6 +72,7 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [showLabelsState, setShowLabelsState] = useState(true);
   const [showMissionTrajectoriesState, setShowMissionTrajectoriesState] = useState(false);
   const [viewMode, setViewModeState] = useState<'solar-system' | 'observer-sky' | 'augmented-sky'>('solar-system');
+  const [showEarthTerminator, setShowEarthTerminator] = useState(true);
   const [observerLocation, setObserverLocationState] = useState<ObserverLocation | null>(null);
   const [activeStoryId, setActiveStoryId] = useState<string | null>(null);
   const [activeStoryStepIndex, setActiveStoryStepIndex] = useState(0);
@@ -211,6 +215,8 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setShowMissionTrajectories,
       viewMode,
       setViewMode,
+      showEarthTerminator,
+      setShowEarthTerminator,
       observerLocation,
       setObserverLocation,
       activeStoryId,

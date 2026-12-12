@@ -6,6 +6,7 @@ A browser-based solar-system sandbox built with React, TypeScript, Vite, React T
 
 - Search and focus the Sun, eight planets, configured moons, Ceres, Pluto, Eris, Halley's Comet, Voyager 1 and 2, Cassini, and Perseverance.
 - Follow the device clock in Live mode, or set the simulation date and playback rate, pause and reverse time.
+- Focus Earth and pin a city or click the globe to inspect daylight, local sunrise and sunset, or open the sky from that location at the same instant.
 - Inspect physical properties with units and links to their JPL/NASA sources; see modeled distances, speeds, and illumination for the selected date.
 - Compare available body radii, masses, and current distances.
 - Browse past and upcoming lunar phases, eclipses, transits, planetary alignments, and seasons. Setting an observer location adds local solar-eclipse predictions.
@@ -43,6 +44,7 @@ The eight major planets use date-dependent poles and rotation angles in the same
 - Sampled mission and comet vectors were generated from [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/); the static samples and their frame, interval, and validity metadata are in `src/data/missions.ts` and `src/data/smallBodies.ts`. This app does not call JPL SSD APIs from the browser.
 - Orbit and Augmented view use the [Bright Star Catalogue, 5th Revised Edition (Hoffleit & Warren, 1991), VizieR V/50](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=V%2F50%2Fcatalog), provided by CDS Strasbourg. The catalog file contains its retrieval date, coordinate frame, epoch, proper-motion units, and VizieR acknowledgement. Regenerate it with `npm run data:update-bright-stars`.
 - Planet, moon, Sun, and ring textures are loaded from the [`threex.planets` image paths](https://github.com/jeromeetienne/threex.planets), whose README attributes its planet maps to PlanetPixelEmporium. The app currently loads these files remotely, so an unavailable or changed upstream asset can affect rendering.
+- The Earth night layer uses the [NASA Earth Observatory Black Marble 2016 grayscale composite](https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/), resized to 2048 pixels wide. Its imagery represents 2016. The day–night line and sunrise/sunset are modeled for the scene date.
 - The source and license for `public/textures/milky_way.jpg` are not recorded in this repository yet. The asset is JPEG data and is named accordingly.
 
 ## Local development
