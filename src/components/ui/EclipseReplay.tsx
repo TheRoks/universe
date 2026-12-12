@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { EclipsePlanner } from './EclipsePlanner';
+import type { ObserverLocation } from '../../hooks/useTime';
 import { EclipseGlobe } from '../3d/EclipseGlobe';
 import { useCurrentTime, useTime } from '../../hooks/useTime';
 import { eclipseStart, eclipseEnd, eclipseLocations, eclipseSource, getEclipseDisks, getGlobalReplayEclipse, getLocalReplayEclipse } from '../../utils/eclipseReplay';
@@ -10,9 +12,15 @@ const formatClock = (date: Date, timeZone: string) => new Intl.DateTimeFormat(un
 export const EclipseReplay = () => {
   const { observerLocation, setSimulationTime, setViewMode } = useTime();
   const time = useCurrentTime();
-  const [perspective, setPerspective] = useState<'orbit' | 'observer'>('orbit');
+  const [perspective, setPerspective] = useState<'orbit' | 'observer' | 'map'>('orbit');
+  const [openedMap, setOpenedMap] = useState(false);
   const [locationIndex, setLocationIndex] = useState(0);
-  const locations = useMemo(() => observerLocation ? [...eclipseLocations, { ...observerLocation, name: observerLocation.name ?? 'Your observer' }] : eclipseLocations, [observerLocation]);
+  const [mapPin, setMapPin] = useState<(ObserverLocation & { name: string }) | null>(null);
+  const locations = useMemo(() => [
+    ...eclipseLocations,
+    ...(observerLocation ? [{ ...observerLocation, name: observerLocation.name ?? 'Your observer' }] : []),
+    ...(mapPin ? [mapPin] : []),
+  ], [mapPin, observerLocation]);
   const location = locations[locationIndex] ?? locations[0];
   const global = useMemo(() => getGlobalReplayEclipse(), []);
   const local = useMemo(() => getLocalReplayEclipse(location), [location]);
@@ -35,12 +43,21 @@ export const EclipseReplay = () => {
         <div><p className="eyebrow">2 August 2027</p><h1 id="eclipse-replay-title">Total solar eclipse</h1></div>
         <button type="button" className="subtle-button" onClick={() => setViewMode('solar-system')}>Return to Orbit</button>
       </header>
-      <div className="replay-layout">
+      <div className="comparison-switches eclipse-perspectives" role="group" aria-label="Eclipse perspective">
+        <button type="button" className="subtle-button" aria-pressed={perspective === 'orbit'} onClick={() => setPerspective('orbit')}>From space</button>
+        <button type="button" className="subtle-button" aria-pressed={perspective === 'observer'} onClick={() => setPerspective('observer')}>From the ground</button>
+        <button type="button" className="subtle-button" aria-pressed={perspective === 'map'} onClick={() => { setOpenedMap(true); setPerspective('map'); }}>Plan on map</button>
+      </div>
+      {openedMap && <div hidden={perspective !== 'map'}>
+        <EclipsePlanner onGround={(pin, peak) => {
+          setMapPin(pin);
+          setLocationIndex(eclipseLocations.length + (observerLocation ? 1 : 0));
+          setSimulationTime(peak);
+          setPerspective('observer');
+        }} />
+      </div>}
+      {perspective !== 'map' && <div className="replay-layout">
         <div className="replay-visual">
-          <div className="replay-perspectives" role="group" aria-label="Eclipse perspective">
-            <button type="button" className="subtle-button" aria-pressed={perspective === 'orbit'} onClick={() => setPerspective('orbit')}>From space</button>
-            <button type="button" className="subtle-button" aria-pressed={perspective === 'observer'} onClick={() => setPerspective('observer')}>From the ground</button>
-          </div>
           {disks ? (
             <svg className="eclipse-disks" viewBox="-2.7 -1.55 5.4 3.1" role="img" aria-label={`Apparent Sun and Moon disks from ${location.name}`}>
               <circle r={disks.sunRadius} fill="#ffdd95" stroke="#ffe8bd" strokeWidth="0.012" />
@@ -67,7 +84,7 @@ export const EclipseReplay = () => {
           {local && <small className="source-note">Contact times use {location.timeZone}.</small>}
           <a className="source-note" href={eclipseSource} target="_blank" rel="noreferrer">NASA GSFC eclipse predictions ↗</a>
         </div>
-      </div>
+      </div>}
       <div className="replay-timeline">
         <label className="field-label" htmlFor="eclipse-time">Replay time <time dateTime={date.toISOString()}>{formatClock(date, 'UTC')} UTC</time></label>
         <input id="eclipse-time" type="range" min={eclipseStart} max={eclipseEnd} step={1000} value={date.getTime()}
