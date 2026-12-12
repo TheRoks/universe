@@ -3,6 +3,8 @@ import type { SceneUrlState } from '../utils/sceneUrl';
 
 interface TimeContextType {
   timeRef: React.RefObject<Date>;
+  isLive: boolean;
+  setLiveMode: (live: boolean) => void;
   isPlaying: boolean;
   setIsPlaying: (playing: boolean) => void;
   speed: number;
@@ -44,6 +46,7 @@ export interface ObserverLocation {
 
 export interface StoryRestoreState {
   date: Date;
+  isLive: boolean;
   speed: number;
   isPlaying: boolean;
   focusedBody: string | null;
@@ -55,6 +58,8 @@ const TimeContext = createContext<TimeContextType | undefined>(undefined);
 
 export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const timeRef = useRef(new Date());
+  const clockRef = useRef({ live: false, playing: true });
+  const [isLive, setIsLiveState] = useState(false);
   const [isPlayingState, setIsPlayingState] = useState(true);
   const [speed, setSpeedState] = useState(1);
   const [isTrueScaleState, setIsTrueScaleState] = useState(false);
@@ -82,6 +87,7 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const recordSceneChange = useCallback(() => setSceneRevision((revision) => revision + 1), []);
 
   const setIsPlaying = useCallback((playing: boolean) => {
+    clockRef.current.playing = playing;
     setIsPlayingState(playing);
     recordSceneChange();
   }, [recordSceneChange]);
@@ -124,39 +130,71 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setObserverLocationState(location);
   }, []);
 
+  const clearStory = useCallback(() => {
+    setActiveStoryId(null);
+    setActiveStoryStepIndex(0);
+    setIsStoryPlaying(false);
+    setStoryRestoreState(null);
+  }, []);
+
+  const setLiveMode = useCallback((live: boolean) => {
+    clockRef.current = { live, playing: false };
+    timeRef.current.setTime(Date.now());
+    setIsLiveState(live);
+    setIsPlayingState(false);
+    if (live) clearStory();
+    setSimulationTimeRevision((revision) => revision + 1);
+    recordSceneChange();
+  }, [clearStory, recordSceneChange]);
+
   const setSimulationTime = useCallback((date: Date) => {
+    clockRef.current.live = false;
+    setIsLiveState(false);
     timeRef.current.setTime(date.getTime());
     setSimulationTimeRevision((revision) => revision + 1);
     recordSceneChange();
   }, [recordSceneChange]);
 
   const applySceneUrlState = useCallback((scene: SceneUrlState) => {
-    if (scene.date && Number.isFinite(scene.date.getTime())) {
-      timeRef.current.setTime(scene.date.getTime());
+    const live = scene.isLive;
+    clockRef.current.live = live;
+    setIsLiveState(live);
+    const timestamp = live ? Date.now() : scene.date?.getTime();
+    if (timestamp !== undefined && Number.isFinite(timestamp)) {
+      timeRef.current.setTime(timestamp);
       setSimulationTimeRevision((revision) => revision + 1);
     }
-    if (scene.isPlaying !== undefined) setIsPlayingState(scene.isPlaying);
+    const playing = live ? false : scene.isPlaying;
+    if (playing !== undefined) {
+      clockRef.current.playing = playing;
+      setIsPlayingState(playing);
+    }
+    if (live) clearStory();
     if (scene.speed !== undefined) setSpeedState(scene.speed);
     if (scene.isTrueScale !== undefined) setIsTrueScaleState(scene.isTrueScale);
     if (scene.focusedBody !== undefined) setFocusedBodyState(scene.focusedBody);
     if (scene.showConstellations !== undefined) setShowConstellationsState(scene.showConstellations);
     if (scene.showLabels !== undefined) setShowLabelsState(scene.showLabels);
     if (scene.showMissionTrajectories !== undefined) setShowMissionTrajectoriesState(scene.showMissionTrajectories);
-  }, []);
+  }, [clearStory]);
 
   const advanceTime = useCallback((delta: number) => {
-    if (isPlayingState && timeRef.current) {
+    if (clockRef.current.live) {
+      timeRef.current.setTime(Date.now());
+    } else if (clockRef.current.playing) {
       const damping = 2.0;
       speedRef.current += (targetSpeedRef.current - speedRef.current) * Math.min(1, delta * damping);
       const daysToAdd = speedRef.current * delta;
       const newTime = timeRef.current.getTime() + daysToAdd * 24 * 60 * 60 * 1000;
       timeRef.current.setTime(newTime);
     }
-  }, [isPlayingState]);
+  }, []);
 
   return (
     <TimeContext.Provider value={{
       timeRef,
+      isLive,
+      setLiveMode,
       isPlaying: isPlayingState,
       setIsPlaying,
       speed,
@@ -202,25 +240,24 @@ export const useTime = () => {
 };
 
 // Hook for UI components that need to display the simulation time.
-// Updates at 10 FPS to avoid excessive re-renders.
+// Refresh every second in Live mode, or ten times per second while simulating.
 // eslint-disable-next-line react-refresh/only-export-components
 export const useCurrentTime = () => {
-  const { timeRef, isPlaying, simulationTimeRevision } = useTime();
+  const { timeRef, isLive, isPlaying, simulationTimeRevision } = useTime();
   const [displayTime, setDisplayTime] = useState<Date | null>(null);
 
   useEffect(() => {
-    if (timeRef.current) setDisplayTime(new Date(timeRef.current));
-  }, [timeRef, simulationTimeRevision]);
+    const update = () => setDisplayTime(isLive ? new Date() : new Date(timeRef.current));
+    update();
+    if (!isLive && !isPlaying) return;
 
-  useEffect(() => {
-    if (!isPlaying) return;
-
-    const interval = setInterval(() => {
-      if (timeRef.current) setDisplayTime(new Date(timeRef.current));
-    }, 100);
-
-    return () => clearInterval(interval);
-  }, [isPlaying, timeRef]);
+    const interval = window.setInterval(update, isLive ? 1000 : 100);
+    if (isLive) document.addEventListener('visibilitychange', update);
+    return () => {
+      window.clearInterval(interval);
+      if (isLive) document.removeEventListener('visibilitychange', update);
+    };
+  }, [isLive, isPlaying, simulationTimeRevision, timeRef]);
 
   return displayTime;
 };

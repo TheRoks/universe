@@ -11,12 +11,12 @@ const formatLocalTime = (date: Date | null, timeZone: string) => date
   : 'No crossing in 7 days';
 
 export const ObserverSky = () => {
-  const { observerLocation, isPlaying, advanceTime } = useTime();
+  const { observerLocation, isLive, isPlaying, advanceTime } = useTime();
   const currentTime = useCurrentTime();
   const lastFrameRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (!isPlaying) {
+    if (!isPlaying && !isLive) {
       lastFrameRef.current = null;
       return;
     }
@@ -30,7 +30,7 @@ export const ObserverSky = () => {
     };
     frame = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(frame);
-  }, [advanceTime, isPlaying]);
+  }, [advanceTime, isLive, isPlaying]);
 
   const timeBucket = currentTime ? Math.floor(currentTime.getTime() / 1000) : null;
   const observerLatitude = observerLocation?.latitude ?? null;

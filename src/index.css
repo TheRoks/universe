@@ -186,6 +186,9 @@ canvas { display: block; touch-action: none; }
 .timeline-primary-row { display: flex; min-height: 43px; align-items: center; gap: 10px; }
 .play-button { display: inline-grid; width: 39px; height: 39px; flex: 0 0 auto; place-items: center; border: 1px solid rgba(140,228,238,0.35); border-radius: 13px; color: #052027; background: linear-gradient(140deg, var(--cyan-bright), #72cbd8); box-shadow: 0 0 22px rgba(140,228,238,0.12); cursor: pointer; font-size: 0.83rem; }
 .play-button:hover { box-shadow: 0 0 25px rgba(140,228,238,0.28); }
+.play-button:disabled { opacity: 0.48; cursor: default; box-shadow: none; }
+.live-button[aria-pressed="true"] { color: #b6f4eb; border-color: rgba(139, 232, 210, 0.43); background: rgba(139, 232, 210, 0.12); }
+.live-clock-note { flex: 1; color: var(--muted); font-size: 0.66rem; white-space: nowrap; }
 .play-button.is-playing { color: #c1fbf5; background: rgba(140,228,238,0.13); }
 .timeline-date-block { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
 .timeline-date-block time { color: #e7effb; font: 600 0.79rem var(--font-display); white-space: nowrap; }

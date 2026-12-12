@@ -19,7 +19,7 @@ interface TimeControlsProps {
 
 export const TimeControls = ({ eventsOpen, onEventsOpenChange }: TimeControlsProps) => {
   const {
-    timeRef, isPlaying, setIsPlaying, speed, setSpeed, isTrueScale, setIsTrueScale,
+    timeRef, isLive, setLiveMode, isPlaying, setIsPlaying, speed, setSpeed, isTrueScale, setIsTrueScale,
     focusedBody, showLabels, showConstellations, showMissionTrajectories,
     setSimulationTime, observerLocation
   } = useTime();
@@ -61,7 +61,7 @@ export const TimeControls = ({ eventsOpen, onEventsOpenChange }: TimeControlsPro
 
   const handleShareScene = async () => {
     const url = createSceneUrl({
-      date: new Date(timeRef.current), speed, isPlaying, focusedBody, isTrueScale,
+      isLive, date: new Date(timeRef.current), speed, isPlaying, focusedBody, isTrueScale,
       showLabels, showConstellations, showMissionTrajectories
     }, window.location.href);
     setShareUrl(url);
@@ -83,6 +83,7 @@ export const TimeControls = ({ eventsOpen, onEventsOpenChange }: TimeControlsPro
         <button
           className={`play-button${isPlaying ? ' is-playing' : ''}`}
           type="button"
+          disabled={isLive}
           onClick={() => setIsPlaying(!isPlaying)}
           aria-label={isPlaying ? 'Pause simulation' : 'Play simulation'}
           aria-pressed={isPlaying}
@@ -90,14 +91,21 @@ export const TimeControls = ({ eventsOpen, onEventsOpenChange }: TimeControlsPro
           <span aria-hidden="true">{isPlaying ? 'Ⅱ' : '▶'}</span>
         </button>
         <div className="timeline-date-block">
-          <span className="eyebrow">Simulation date · UTC</span>
+          <span className="eyebrow">{isLive ? 'Live date' : 'Simulation date'} · UTC</span>
           <time dateTime={currentTime.toISOString()}>{utcDate.format(currentTime)} · {currentTime.toISOString().slice(11, 19)}</time>
         </div>
         <label className="date-picker-wrap">
           <span className="sr-only">Choose simulation date</span>
           <input type="date" value={currentTime.toISOString().slice(0, 10)} onChange={handleDateChange} />
         </label>
-        <button className="subtle-button today-button" type="button" onClick={() => updateDate(new Date())}>Today</button>
+        <button className="subtle-button today-button" type="button" disabled={isLive} onClick={() => updateDate(new Date())}>Today</button>
+        <button
+          className="subtle-button live-button"
+          type="button"
+          aria-label="Live mode"
+          aria-pressed={isLive}
+          onClick={() => setLiveMode(!isLive)}
+        >Live</button>
         <button className={`subtle-button events-button${eventsOpen ? ' is-active' : ''}`} type="button" onClick={() => onEventsOpenChange(!eventsOpen)} aria-expanded={eventsOpen}>
           <span aria-hidden="true">✦</span> Events
         </button>
@@ -125,19 +133,23 @@ export const TimeControls = ({ eventsOpen, onEventsOpenChange }: TimeControlsPro
       </div>
 
       <div className="timeline-secondary-row">
-        <label className="speed-control">
-          <span>Speed</span>
-          <input
-            type="range"
-            min="-365"
-            max="365"
-            step="1"
-            value={speed}
-            onChange={(event) => setSpeed(Number(event.target.value))}
-            aria-label="Simulation speed"
-          />
-          <strong>{speed > 0 ? '+' : ''}{speed} <small>days/s</small></strong>
-        </label>
+        {isLive ? (
+          <span className="live-clock-note">Real time · 1×</span>
+        ) : (
+          <label className="speed-control">
+            <span>Speed</span>
+            <input
+              type="range"
+              min="-365"
+              max="365"
+              step="1"
+              value={speed}
+              onChange={(event) => setSpeed(Number(event.target.value))}
+              aria-label="Simulation speed"
+            />
+            <strong>{speed > 0 ? '+' : ''}{speed} <small>days/s</small></strong>
+          </label>
+        )}
         <details className="timeline-settings">
           <summary><span aria-hidden="true">⚙</span> View settings</summary>
           <div className="timeline-settings-popover">

@@ -9,6 +9,7 @@ import {
 export const SceneUrlSync = () => {
   const {
     timeRef,
+    isLive,
     isPlaying,
     speed,
     isTrueScale,
@@ -61,6 +62,7 @@ export const SceneUrlSync = () => {
 
     const timeout = window.setTimeout(() => {
       const nextUrl = createSceneUrl({
+        isLive,
         date: new Date(timeRef.current),
         speed,
         isPlaying,
@@ -80,6 +82,7 @@ export const SceneUrlSync = () => {
   }, [
     sceneRevision,
     timeRef,
+    isLive,
     isPlaying,
     speed,
     focusedBody,
@@ -90,12 +93,13 @@ export const SceneUrlSync = () => {
   ]);
 
   useEffect(() => {
-    if (sceneRevision === 0) return;
+    if (sceneRevision === 0 || isLive) return;
 
     const interval = window.setInterval(() => {
       if (!parseSceneUrl(window.location.search)) return;
 
       const nextUrl = createSceneUrl({
+        isLive,
         date: new Date(timeRef.current),
         speed,
         isPlaying,
@@ -115,6 +119,7 @@ export const SceneUrlSync = () => {
   }, [
     sceneRevision,
     timeRef,
+    isLive,
     isPlaying,
     speed,
     focusedBody,

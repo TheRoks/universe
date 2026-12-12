@@ -11,7 +11,7 @@ type CompactPanel = 'explore' | 'details' | null;
 const AugmentedSky = lazy(() => import('./components/3d/AugmentedSky').then((module) => ({ default: module.AugmentedSky })));
 
 const SolarSystemExperience = () => {
-  const { viewMode, setViewMode, focusedBody } = useTime();
+  const { viewMode, setViewMode, focusedBody, isLive } = useTime();
   const [compactPanel, setCompactPanel] = useState<CompactPanel>(null);
   const [eventExplorerOpen, setEventExplorerOpen] = useState(false);
 
@@ -70,7 +70,9 @@ const SolarSystemExperience = () => {
         )}
 
         <div className="header-trailing">
-          <span className="model-status"><span className="status-dot" /> Live model</span>
+          <span className="model-status">
+            {viewMode === 'augmented-sky' || isLive ? <><span className="status-dot" /> Live model</> : 'Simulation'}
+          </span>
           <div className="view-switch" role="group" aria-label="View mode">
             <button type="button" aria-pressed={viewMode === 'solar-system'} onClick={() => setViewMode('solar-system')}>
               <span aria-hidden="true">◌</span><span>Orbit</span>

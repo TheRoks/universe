@@ -1,6 +1,7 @@
 import { bodyCatalog } from '../data/bodyCatalog';
 
 export interface SceneUrlState {
+  isLive: boolean;
   date?: Date;
   speed?: number;
   isPlaying?: boolean;
@@ -12,6 +13,7 @@ export interface SceneUrlState {
 }
 
 export interface CompleteSceneUrlState {
+  isLive: boolean;
   date: Date;
   speed: number;
   isPlaying: boolean;
@@ -22,7 +24,7 @@ export interface CompleteSceneUrlState {
   showMissionTrajectories: boolean;
 }
 
-const SCENE_PARAMETERS = ['date', 'rate', 'body', 'play', 'size', 'labels', 'constellations', 'paths'];
+const SCENE_PARAMETERS = ['live', 'date', 'rate', 'body', 'play', 'size', 'labels', 'constellations', 'paths'];
 
 const parseBoolean = (value: string | null): boolean | undefined => {
   if (value === '1') return true;
@@ -34,7 +36,7 @@ export const parseSceneUrl = (search: string): SceneUrlState | null => {
   const params = new URLSearchParams(search);
   if (!SCENE_PARAMETERS.some((name) => params.has(name))) return null;
 
-  const state: SceneUrlState = {};
+  const state: SceneUrlState = { isLive: params.get('live') === '1' };
   const dateValue = params.get('date');
   if (dateValue) {
     const date = new Date(dateValue);
@@ -79,10 +81,11 @@ export const createSceneUrl = (state: CompleteSceneUrlState, currentUrl: string)
   const url = new URL(currentUrl);
   for (const name of SCENE_PARAMETERS) url.searchParams.delete(name);
 
-  url.searchParams.set('date', state.date.toISOString());
+  if (state.isLive) url.searchParams.set('live', '1');
+  else url.searchParams.set('date', state.date.toISOString());
   url.searchParams.set('rate', String(state.speed));
   url.searchParams.set('body', state.focusedBody ?? 'free');
-  url.searchParams.set('play', state.isPlaying ? '1' : '0');
+  if (!state.isLive) url.searchParams.set('play', state.isPlaying ? '1' : '0');
   url.searchParams.set('size', state.isTrueScale ? 'physical' : 'visual');
   url.searchParams.set('labels', state.showLabels ? '1' : '0');
   url.searchParams.set('constellations', state.showConstellations ? '1' : '0');
@@ -92,6 +95,7 @@ export const createSceneUrl = (state: CompleteSceneUrlState, currentUrl: string)
 };
 
 export const getDefaultSceneUrlState = (): CompleteSceneUrlState => ({
+  isLive: false,
   date: new Date(),
   speed: 1,
   isPlaying: true,
