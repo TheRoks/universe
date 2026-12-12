@@ -8,6 +8,7 @@ import { TimeProvider, useTime } from './hooks/useTime';
 import { SceneUrlSync } from './components/ui/SceneUrlSync';
 
 type CompactPanel = 'explore' | 'details' | null;
+const EclipseReplay = lazy(() => import('./components/ui/EclipseReplay').then((module) => ({ default: module.EclipseReplay })));
 const AugmentedSky = lazy(() => import('./components/3d/AugmentedSky').then((module) => ({ default: module.AugmentedSky })));
 
 const SolarSystemExperience = () => {
@@ -33,6 +34,10 @@ const SolarSystemExperience = () => {
     if (isOpen) setCompactPanel(null);
     setEventExplorerOpen(isOpen);
   };
+
+  if (viewMode === 'eclipse-replay') {
+    return <main className="app-shell"><Suspense fallback={<div className="augmented-loading" role="status">Loading eclipse replay…</div>}><EclipseReplay /></Suspense></main>;
+  }
 
   return (
     <div className={`app-shell${viewMode === 'augmented-sky' ? ' is-augmented' : ''}${isPlanetStage ? ' is-planet-stage' : ''}`}>

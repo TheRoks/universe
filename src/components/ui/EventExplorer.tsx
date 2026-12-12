@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useCurrentTime, useTime } from '../../hooks/useTime';
+import { getGlobalReplayEclipse } from '../../utils/eclipseReplay';
 import { getAstronomicalEvents, type AstronomicalEvent, type AstronomicalEventKind } from '../../utils/events';
 
 type EventRange = 'all' | 'past' | 'upcoming';
@@ -23,7 +24,7 @@ const formatUtc = (date: Date) => new Intl.DateTimeFormat(undefined, {
 
 export const EventExplorer = ({ onClose }: { onClose: () => void }) => {
   const currentTime = useCurrentTime();
-  const { setSimulationTime, setIsPlaying, setFocusedBody, observerLocation } = useTime();
+  const { setSimulationTime, setIsPlaying, setFocusedBody, observerLocation, setViewMode } = useTime();
   const [query, setQuery] = useState('');
   const [range, setRange] = useState<EventRange>('all');
   const [kind, setKind] = useState<'all' | AstronomicalEventKind>('all');
@@ -67,6 +68,17 @@ export const EventExplorer = ({ onClose }: { onClose: () => void }) => {
         </label>
         <button className="icon-button" type="button" onClick={onClose} aria-label="Close event explorer">×</button>
       </div>
+
+      <button className="subtle-button event-feature" type="button" onClick={() => {
+        setIsPlaying(false);
+        setSimulationTime(getGlobalReplayEclipse().peak.date);
+        setFocusedBody('earth');
+        setViewMode('eclipse-replay');
+        onClose();
+      }}>
+        <strong>Replay the 2027 total solar eclipse</strong>
+        <span>Follow the lunar shadow and see it from the ground.</span>
+      </button>
 
       <div className="event-filters">
         <label>
