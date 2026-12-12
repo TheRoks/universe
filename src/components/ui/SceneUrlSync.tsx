@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import { useTime } from '../../hooks/useTime';
 import {
   createSceneUrl,
@@ -9,6 +9,9 @@ import {
 export const SceneUrlSync = () => {
   const {
     timeRef,
+    viewMode,
+    lightTarget,
+    lightAnchor,
     isLive,
     isPlaying,
     speed,
@@ -22,6 +25,12 @@ export const SceneUrlSync = () => {
   } = useTime();
   const suppressHistoryRef = useRef(false);
   const suppressTimerRef = useRef<number | null>(null);
+
+  const appendView = useEffectEvent(() => ({
+    viewMode: viewMode === 'observer-sky' || viewMode === 'light-travel' ? viewMode : undefined,
+    lightTarget,
+    lightAnchor,
+  }));
 
   useEffect(() => {
     const initialScene = parseSceneUrl(window.location.search);
@@ -62,6 +71,7 @@ export const SceneUrlSync = () => {
 
     const timeout = window.setTimeout(() => {
       const nextUrl = createSceneUrl({
+        ...appendView(),
         isLive,
         date: new Date(timeRef.current),
         speed,
@@ -99,6 +109,7 @@ export const SceneUrlSync = () => {
       if (!parseSceneUrl(window.location.search)) return;
 
       const nextUrl = createSceneUrl({
+        ...appendView(),
         isLive,
         date: new Date(timeRef.current),
         speed,

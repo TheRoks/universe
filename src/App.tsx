@@ -3,6 +3,8 @@ import { Scene } from './components/3d/Scene';
 import { ObserverSky } from './components/3d/ObserverSky';
 import { TimeControls } from './components/ui/TimeControls';
 import { FocusControls } from './components/ui/FocusControls';
+import { FeaturedScenes } from './components/ui/FeaturedScenes';
+import { parseSceneUrl } from './utils/sceneUrl';
 import { InfoPanel } from './components/ui/InfoPanel';
 import { TimeProvider, useTime } from './hooks/useTime';
 import { SceneUrlSync } from './components/ui/SceneUrlSync';
@@ -15,9 +17,11 @@ const AugmentedSky = lazy(() => import('./components/3d/AugmentedSky').then((mod
 
 const SolarSystemExperience = () => {
   const { viewMode, setViewMode, focusedBody, isLive } = useTime();
+  const [showFeatured, setShowFeatured] = useState(() => !parseSceneUrl(window.location.search));
   const [comparisonPair, setComparisonPair] = useState<readonly [string, string]>(['earth', 'jupiter']);
   const [compactPanel, setCompactPanel] = useState<CompactPanel>(null);
   const isPlanetStage = viewMode === 'solar-system' && focusedBody !== null;
+  const featured = showFeatured && viewMode === 'solar-system' && focusedBody === null && compactPanel === null;
   const [eventExplorerOpen, setEventExplorerOpen] = useState(false);
 
   useEffect(() => {
@@ -28,13 +32,14 @@ const SolarSystemExperience = () => {
   }, []);
 
   const togglePanel = (panel: Exclude<CompactPanel, null>) => {
+    setShowFeatured(false);
     const nextPanel = compactPanel === panel ? null : panel;
     if (nextPanel) setEventExplorerOpen(false);
     setCompactPanel(nextPanel);
   };
 
   const handleEventExplorerOpenChange = (isOpen: boolean) => {
-    if (isOpen) setCompactPanel(null);
+    if (isOpen) { setCompactPanel(null); setShowFeatured(false); }
     setEventExplorerOpen(isOpen);
   };
 
@@ -51,7 +56,7 @@ const SolarSystemExperience = () => {
   }
 
   return (
-    <div className={`app-shell${viewMode === 'augmented-sky' ? ' is-augmented' : ''}${isPlanetStage ? ' is-planet-stage' : ''}${viewMode === 'observer-sky' ? ' is-sky-stage' : ''}`}>
+    <div className={`app-shell${viewMode === 'augmented-sky' ? ' is-augmented' : ''}${isPlanetStage ? ' is-planet-stage' : ''}${viewMode === 'observer-sky' ? ' is-sky-stage' : ''}${featured ? ' is-featured-stage' : ''}`}>
       <main className="scene-stage" aria-label={viewMode === 'observer-sky' ? 'Observer sky' : viewMode === 'augmented-sky' ? 'Augmented sky' : 'Solar system model'}>
         {viewMode === 'observer-sky'
           ? <ObserverSky />
@@ -103,6 +108,8 @@ const SolarSystemExperience = () => {
           </div>
         </div>
       </header>
+
+      {featured && !eventExplorerOpen && <FeaturedScenes onDismiss={() => setShowFeatured(false)} />}
 
       {viewMode !== 'augmented-sky' && (
         <>

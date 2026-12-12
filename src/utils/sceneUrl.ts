@@ -1,6 +1,15 @@
+import type { LightTarget, SignalAnchor } from './lightTravel';
 import { bodyCatalog } from '../data/bodyCatalog';
 
-export interface SceneUrlState {
+export type SharedView = 'solar-system' | 'observer-sky' | 'light-travel';
+
+interface SceneViewState {
+  viewMode?: SharedView;
+  lightTarget?: LightTarget;
+  lightAnchor?: SignalAnchor;
+}
+
+export interface SceneUrlState extends SceneViewState {
   isLive: boolean;
   date?: Date;
   speed?: number;
@@ -12,7 +21,7 @@ export interface SceneUrlState {
   showMissionTrajectories?: boolean;
 }
 
-export interface CompleteSceneUrlState {
+export interface CompleteSceneUrlState extends SceneViewState {
   isLive: boolean;
   date: Date;
   speed: number;
@@ -24,7 +33,7 @@ export interface CompleteSceneUrlState {
   showMissionTrajectories: boolean;
 }
 
-const SCENE_PARAMETERS = ['live', 'date', 'rate', 'body', 'play', 'size', 'labels', 'constellations', 'paths'];
+const SCENE_PARAMETERS = ['view', 'signal', 'anchor', 'live', 'date', 'rate', 'body', 'play', 'size', 'labels', 'constellations', 'paths'];
 
 const parseBoolean = (value: string | null): boolean | undefined => {
   if (value === '1') return true;
@@ -37,6 +46,17 @@ export const parseSceneUrl = (search: string): SceneUrlState | null => {
   if (!SCENE_PARAMETERS.some((name) => params.has(name))) return null;
 
   const state: SceneUrlState = { isLive: params.get('live') === '1' };
+  const view = params.get('view');
+  if (view === 'sky') state.viewMode = 'observer-sky';
+  if (view === 'orbit') state.viewMode = 'solar-system';
+  if (view === 'light-travel') {
+    state.viewMode = 'light-travel';
+    state.isLive = false;
+    state.isPlaying = false;
+    const target = params.get('signal');
+    state.lightTarget = target === 'mars' || target === 'voyager2' ? target : 'sun';
+    state.lightAnchor = params.get('anchor') === 'reception' ? 'reception' : 'emission';
+  }
   const dateValue = params.get('date');
   if (dateValue) {
     const date = new Date(dateValue);
@@ -59,7 +79,7 @@ export const parseSceneUrl = (search: string): SceneUrlState | null => {
   }
 
   const playValue = parseBoolean(params.get('play'));
-  if (playValue !== undefined) state.isPlaying = playValue;
+  if (playValue !== undefined && view !== 'light-travel') state.isPlaying = playValue;
 
   const sizeValue = params.get('size');
   if (sizeValue === 'physical') state.isTrueScale = true;
@@ -81,6 +101,13 @@ export const createSceneUrl = (state: CompleteSceneUrlState, currentUrl: string)
   const url = new URL(currentUrl);
   for (const name of SCENE_PARAMETERS) url.searchParams.delete(name);
 
+  if (state.viewMode === 'observer-sky') url.searchParams.set('view', 'sky');
+  if (state.viewMode === 'light-travel') {
+    url.searchParams.set('view', 'light-travel');
+    url.searchParams.set('signal', state.lightTarget ?? 'sun');
+    url.searchParams.set('anchor', state.lightAnchor ?? 'emission');
+  }
+
   if (state.isLive) url.searchParams.set('live', '1');
   else url.searchParams.set('date', state.date.toISOString());
   url.searchParams.set('rate', String(state.speed));
@@ -99,7 +126,7 @@ export const getDefaultSceneUrlState = (): CompleteSceneUrlState => ({
   date: new Date(),
   speed: 1,
   isPlaying: true,
-  focusedBody: 'sun',
+  focusedBody: null,
   isTrueScale: false,
   showLabels: true,
   showConstellations: false,

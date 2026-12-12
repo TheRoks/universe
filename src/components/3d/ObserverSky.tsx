@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCurrentTime, useTime } from '../../hooks/useTime';
+import { observerCities } from '../../utils/earthDaylight';
 import { TonightPlanner } from '../ui/TonightPlanner';
 import { getObserverSkyPositions } from '../../utils/observerSky';
 
@@ -12,7 +13,7 @@ const formatLocalTime = (date: Date | null, timeZone: string) => date
   : 'No crossing in 7 days';
 
 export const ObserverSky = () => {
-  const { observerLocation, isLive, isPlaying, advanceTime } = useTime();
+  const { observerLocation, isLive, isPlaying, advanceTime, setObserverLocation } = useTime();
   const [selectedTarget, setSelectedTarget] = useState<string | null>(null);
   const currentTime = useCurrentTime();
   const lastFrameRef = useRef<number | null>(null);
@@ -47,7 +48,16 @@ export const ObserverSky = () => {
       <section aria-label="Observer sky view" className="observer-sky observer-sky--empty">
         <section className="observer-empty-card">
           <h1>Set an observer location</h1>
-          <p>Open Explore → Observer location to enter latitude and longitude, or choose “Use my location”. Coordinates stay in memory for this session.</p>
+          <p>Choose a city to preview the sky, or open Explore → Observer location to enter your own coordinates.</p>
+          <label className="field-label">Preview a city
+            <select defaultValue="" onChange={(event) => {
+              const city = observerCities.find(({ name }) => name === event.target.value);
+              if (city) setObserverLocation(city);
+            }}>
+              <option value="" disabled>Choose a city</option>
+              {observerCities.map(({ name }) => <option key={name}>{name}</option>)}
+            </select>
+          </label>
         </section>
       </section>
     );

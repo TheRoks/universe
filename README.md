@@ -14,6 +14,7 @@ A browser-based solar-system sandbox built with React, TypeScript, Vite, React T
 - Browse past and upcoming lunar phases, eclipses, transits, planetary alignments, and seasons. Setting an observer location adds local solar-eclipse predictions.
 - Replay the 2 August 2027 total solar eclipse from orbit or the ground. The eclipse globe uses physical Sun–Moon–Earth geometry on a spherical Earth; local contact times use Astronomy Engine and link to the NASA GSFC reference predictions.
 - Follow three guided stories about the solar-system layout, eclipse geometry, and small worlds.
+- Open Earth now, Tonight from here, or Voyager’s signal directly from the opening view. Share Light Travel with its exact anchor timestamp and signal source.
 - Copy a scene URL containing the date, playback rate, focus, size mode, labels, constellation backdrop, and trajectory visibility.
 - Enter latitude, longitude, and an IANA time zone for the observer-sky view, or request browser location explicitly. Coordinates stay in memory and are not included in scene links.
 - Plan a night in Sky with suggested targets, compass directions, Moon phase, and a linked altitude chart. The estimates use civil twilight and a clear horizon.
