@@ -43,6 +43,8 @@ interface TimeContextType {
   lunarLandmark: string | null;
   setLunarLandmark: (id: string | null) => void;
   showEarthTerminator: boolean;
+  showSunDirection: boolean;
+  setShowSunDirection: (show: boolean) => void;
   setShowEarthTerminator: (show: boolean) => void;
   observerLocation: ObserverLocation | null;
   setObserverLocation: (location: ObserverLocation) => void;
@@ -102,6 +104,7 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [viewOptions, setViewOptions] = useState(initial.viewOptions);
   const [venusEarthView, setVenusEarthView] = useState(false);
   const [lunarLandmark, setLunarLandmark] = useState<string | null>(null);
+  const [showSunDirection, setShowSunDirection] = useState(false);
   const [showEarthTerminator, setShowEarthTerminator] = useState(true);
   const [observerLocation, setObserverLocationState] = useState<ObserverLocation | null>(null);
   const [activeStoryId, setActiveStoryId] = useState<string | null>(null);
@@ -273,6 +276,8 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
       lunarLandmark,
       setLunarLandmark,
       showEarthTerminator,
+      showSunDirection,
+      setShowSunDirection,
       setShowEarthTerminator,
       observerLocation,
       setObserverLocation,

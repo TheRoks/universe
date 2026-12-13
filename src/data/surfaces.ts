@@ -1,4 +1,4 @@
-const textures = `${import.meta.env.BASE_URL}textures/`;
+const textures = `${import.meta.env?.BASE_URL ?? '/'}textures/`;
 
 export const surfaceMaps = {
   earth: `${textures}earth-blue-marble.webp`,
@@ -7,6 +7,10 @@ export const surfaceMaps = {
   moonClose: `${textures}moon-lroc-close.webp`,
   moonRelief: `${textures}moon-lola.jpg`,
 };
+
+export const solarScopeSource = 'https://www.solarsystemscope.com/textures/';
+export const legacyMapSource = 'https://github.com/jeromeetienne/threex.planets/tree/3de707594b1178ba32c62199bf29efdf90f59cf0/images';
+export const orbitMap = (name: string) => `${textures}orbit/${name}.webp`;
 
 export const lunarLandmarks = [
   { id: 'tycho', name: 'Tycho', latitude: -43.31, longitude: -11.36, description: 'A young impact crater with a bright ray system.' },
