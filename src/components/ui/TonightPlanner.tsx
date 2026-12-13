@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { svgPoint } from '../../utils/svgPoint';
 import { useTime, type ObserverLocation } from '../../hooks/useTime';
-import { compassDirection, getLocalNoon, getObservingNight, getTonightPlan } from '../../utils/tonight';
+import { cloudForecastUrl, forecastSource, hourlyCloudCover, readCloudForecast } from '../../utils/cloudForecast';
+import { compassDirection, describeMoonInterference, getLocalNoon, getObservingNight, getTonightPlan } from '../../utils/tonight';
 
 const clock = (timestamp: number, timeZone: string) => new Intl.DateTimeFormat(undefined, {
   timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
@@ -17,11 +18,32 @@ export const TonightPlanner = ({ date, location, selected, onSelect }: {
   onSelect: (id: string) => void;
 }) => {
   const { setIsPlaying, setSimulationTime, setViewMode, setFocusedBody } = useTime();
+  const [forecast, setForecast] = useState<ReturnType<typeof readCloudForecast> | null>(null);
+  const [forecastStatus, setForecastStatus] = useState<'idle' | 'loading' | 'unavailable'>('idle');
+  const forecastRequest = useRef<AbortController | null>(null);
+  useEffect(() => () => forecastRequest.current?.abort(), []);
+  const loadForecast = async () => {
+    const request = new AbortController();
+    forecastRequest.current?.abort();
+    forecastRequest.current = request;
+    setForecastStatus('loading');
+    try {
+      const response = await fetch(cloudForecastUrl(location), { signal: request.signal, referrerPolicy: 'no-referrer' });
+      if (!response.ok) throw new Error('Forecast request failed');
+      const values = readCloudForecast(await response.json());
+      if (!values.size) throw new Error('No hourly forecast');
+      if (request.signal.aborted) return;
+      setForecast(values);
+      setForecastStatus('idle');
+    } catch {
+      if (!request.signal.aborted) setForecastStatus('unavailable');
+    }
+  };
   const [chosenNight, setChosenNight] = useState<number | null>(null);
   const start = chosenNight ?? getObservingNight(date, location.timeZone);
   const plan = useMemo(() => getTonightPlan(start, location), [start, location]);
   const target = plan.targets.find(({ id }) => id === selected) ?? plan.targets[0];
-  const recommendations = plan.targets.filter(({ best }) => best).slice(0, 4);
+  const recommendations = plan.targets.filter(({ best }) => best).slice(0, 3);
   const fraction = Math.max(0, Math.min(1, (date.getTime() - start) / (plan.end - start)));
   const selectedTime = start + fraction * (plan.end - start);
   const sampleIndex = Math.round(fraction * (target.samples.length - 1));
@@ -44,18 +66,33 @@ export const TonightPlanner = ({ date, location, selected, onSelect }: {
       </div>
       <div className="tonight-phase">
         <span>{plan.moonPhase}</span>
-        <button type="button" className="subtle-button" onClick={() => setViewMode('augmented-sky')}>Open live AR</button>
+        <button type="button" className="subtle-button" onClick={() => { setFocusedBody(target.id); setViewMode('augmented-sky'); }}>Find {target.name} in live AR</button>
         <button type="button" className="subtle-button" onClick={() => setViewMode('planet-visibility')}>Planet visibility calendar</button>
       </div>
       {recommendations.length ? (
         <div className="tonight-targets" role="group" aria-label="Recommended observing targets">
-          {recommendations.map(({ name, id, best }) => best && (
+          {recommendations.map(({ name, id, best }) => {
+            if (!best) return null;
+            const cover = forecast && hourlyCloudCover(forecast, best.timestamp);
+            return (
             <button type="button" className="subtle-button" key={id} aria-pressed={target.id === id} onClick={() => onSelect(id)}>
               <strong>{name}</strong><span>{clock(best.timestamp, location.timeZone)} · {compassDirection(best.azimuth)} · {Math.round(best.altitude)}°</span>
+              {id !== 'moon' && <span>{describeMoonInterference(best)}</span>}
+              {typeof cover === 'number' && <span>{cover}% forecast cloud cover</span>}
             </button>
-          ))}
+            );
+          })}
         </div>
       ) : <p className="source-note">No targets reach 10° altitude after civil twilight in this window.</p>}
+      <div className="tonight-forecast">
+        {!forecast && <button type="button" className="subtle-button" disabled={forecastStatus === 'loading'} onClick={() => void loadForecast()}>
+          {forecastStatus === 'loading' ? 'Loading cloud forecast…' : 'Load cloud forecast'}
+        </button>}
+        {!forecast && <small className="source-note">Sends your location rounded to 0.1° to Open-Meteo.</small>}
+        {forecastStatus === 'unavailable' && <span className="source-note" role="status">No cloud forecast could be loaded.</span>}
+        {forecast && <span className="source-note">{recommendations.some(({ best }) => best && hourlyCloudCover(forecast, best.timestamp) !== undefined)
+          ? 'Hourly cloud estimates from' : 'No cloud estimate for these hours. Source:'} <a href={forecastSource} target="_blank" rel="noreferrer">Open-Meteo ↗</a></span>}
+      </div>
       <label className="field-label" htmlFor="tonight-target">Altitude chart target</label>
       <select id="tonight-target" value={target.id} onChange={(event) => onSelect(event.target.value)}>
         {plan.targets.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}

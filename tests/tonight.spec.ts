@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { cloudForecastUrl, hourlyCloudCover, readCloudForecast } from '../src/utils/cloudForecast';
 import { getLocalNoon, getTonightPlan } from '../src/utils/tonight';
 import { supplyTestTextures } from './support/textures';
 
@@ -9,6 +10,16 @@ test('anchors observing nights to the local calendar across daylight saving', ()
   expect(new Date(noon).toISOString()).toBe('2027-03-27T11:00:00.000Z');
   expect(plan.end - plan.start).toBe(23 * 3_600_000);
   expect(plan.targets.filter(({ best }) => best).length).toBeGreaterThan(0);
+});
+
+test('reads hourly cloud cover and sends only rounded coordinates on request', () => {
+  const url = cloudForecastUrl({ latitude: 52.3676, longitude: 4.9041, timeZone: 'Europe/Amsterdam' });
+  expect(url.searchParams.get('latitude')).toBe('52.4');
+  expect(url.searchParams.get('longitude')).toBe('4.9');
+  const forecast = readCloudForecast({ hourly: { time: [3600, 7200, 10800], cloud_cover: [45, null, 109] } });
+  expect(hourlyCloudCover(forecast, 4_000_000)).toBe(45);
+  expect(hourlyCloudCover(forecast, 7_200_000)).toBeUndefined();
+  expect(forecast.size).toBe(1);
 });
 
 test('links the observing chart to the horizon on a narrow screen', async ({ page }) => {
@@ -31,4 +42,6 @@ test('links the observing chart to the horizon on a narrow screen', async ({ pag
   await page.getByRole('button', { name: 'Open instant in Sky' }).click();
   await expect(timeline.locator('time')).toHaveAttribute('datetime', instant!);
   await expect(planner.getByLabel('Altitude chart target')).toHaveValue('jupiter');
+  await planner.getByRole('button', { name: 'Find Jupiter in live AR' }).click();
+  await expect(page.getByText('Selected target · Jupiter. Positions use the live sky.')).toBeVisible();
 });
