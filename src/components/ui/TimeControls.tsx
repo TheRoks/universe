@@ -4,6 +4,7 @@ import { useCurrentTime, useTime } from '../../hooks/useTime';
 import { createShareableSceneUrl } from '../../utils/sceneUrl';
 import { getAstronomicalEvents } from '../../utils/events';
 import { ModelLegend } from './ModelLegend';
+import { SaveSceneButton } from './SaveSceneButton';
 
 const EventExplorer = lazy(() => import('./EventExplorer').then((module) => ({ default: module.EventExplorer })));
 
@@ -60,12 +61,21 @@ export const TimeControls = ({ eventsOpen, onEventsOpenChange }: TimeControlsPro
     if (Number.isFinite(date.getTime())) updateDate(date);
   };
 
+  const sceneLink = (freeze = false) => createShareableSceneUrl({
+    isLive: !freeze && isLive,
+    date: isLive ? new Date() : new Date(timeRef.current),
+    speed,
+    isPlaying: !freeze && isPlaying,
+    focusedBody,
+    isTrueScale,
+    showLabels,
+    showConstellations,
+    showMissionTrajectories,
+    viewMode: viewMode === 'observer-sky' ? 'observer-sky' : 'solar-system',
+  }, window.location.href);
+
   const handleShareScene = async () => {
-    const url = createShareableSceneUrl({
-      isLive, date: new Date(timeRef.current), speed, isPlaying, focusedBody, isTrueScale,
-      showLabels, showConstellations, showMissionTrajectories,
-      viewMode: viewMode === 'observer-sky' ? 'observer-sky' : 'solar-system',
-    }, window.location.href);
+    const url = sceneLink();
     setShareUrl(url);
     try {
       if (!navigator.clipboard?.writeText) throw new Error('Clipboard access is unavailable');
@@ -165,6 +175,7 @@ export const TimeControls = ({ eventsOpen, onEventsOpenChange }: TimeControlsPro
         <button className="share-button" type="button" onClick={() => void handleShareScene()} aria-label="Copy shareable scene link">
           <span aria-hidden="true">↗</span><span>Share scene</span>
         </button>
+        <SaveSceneButton link={() => sceneLink(true)} className="share-button" />
       </div>
 
       {shareStatus && <div className="share-feedback" role="status" aria-live="polite">{shareStatus}</div>}

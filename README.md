@@ -33,6 +33,7 @@ A browser-based solar-system sandbox built with React, TypeScript, Vite, React T
 ## Controls
 
 - **Experiences:** open the searchable gallery from any view to find visualizations by name, subject, or object.
+- **Saved scenes:** use Save scene by the share controls to keep a paused UTC instant. Reopen or remove saved scenes in Experiences. The list is local to this browser.
 - **Explore bodies:** search by name or kind, choose a focus target, show labels, and toggle trajectory and constellation overlays.
 - **Orbit visual quality:** open Layers & tools to choose Automatic, High detail, or Lower GPU use. The setting is saved in this browser.
 - **Time controls:** choose **Live** to follow the current time in Orbit and Sky. Turn it off to pause at the current time, or choose a date or event to explore it. In simulation mode, play or pause, choose a date, set a rate from −365 to +365 simulation days per real second, open the event explorer, change body-size mode, and copy a scene link.
