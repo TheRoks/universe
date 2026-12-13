@@ -61,8 +61,10 @@ const Horizon = ({ heading, elevation, sky }: { heading: number; elevation: numb
   );
 };
 
-export const MarsSkyCanvas = ({ heading, elevation, sky }: { heading: number; elevation: number; sky: MarsSky }) => (
-  <Canvas aria-hidden frameloop="demand" dpr={[1, 1.4]} camera={{ position: [0, 0, 0], fov: 47, near: 0.02, far: 100 }}>
+export const MarsSkyCanvas = ({ heading, elevation, sky, verticalFov = 47 }: {
+  heading: number; elevation: number; sky: MarsSky; verticalFov?: number;
+}) => (
+  <Canvas aria-hidden frameloop="demand" dpr={[1, 1.4]} camera={{ position: [0, 0, 0], fov: verticalFov, near: 0.02, far: 100 }}>
     <Horizon heading={heading} elevation={elevation} sky={sky} />
   </Canvas>
 );

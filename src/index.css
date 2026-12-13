@@ -649,10 +649,20 @@ canvas { display: block; touch-action: none; }
 .mars-horizon-controls input { display: block; padding: 6px; margin-top: 5px; max-width: 100%; }
 .mars-horizon-views { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 10px; }
 .mars-horizon-views figure { margin: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #0c1527; }
+.mars-horizon-comparison { grid-template-columns: minmax(0, 1fr); }
+.mars-horizon-comparison .mars-sky-scene { height: auto; aspect-ratio: 1450 / 907; }
+.mars-horizon-comparison .mars-pair-inset { top: auto; right: auto; bottom: 8px; left: 8px; }
+.curiosity-reveal-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
+.curiosity-reveal-divider { position: absolute; inset-block: 0; width: 2px; background: #ffe4a8; pointer-events: none; }
+.curiosity-reveal-model, .curiosity-reveal-observed { position: absolute; top: 9px; padding: 5px 8px; border-radius: 4px; background: #080e1bd9; font-size: 0.75rem; pointer-events: none; }
+.curiosity-reveal-model { left: 9px; }
+.curiosity-reveal-observed { right: 9px; }
+.curiosity-reveal-control { display: grid; gap: 7px; padding: 10px 12px 0; }
+.curiosity-reveal-control input { width: 100%; margin: 0; }
+.curiosity-capture { margin-block: 10px; }
 .mars-horizon-views figcaption { padding: 8px; color: var(--muted); font-size: .75rem; }
 .mars-sky-scene { height: clamp(185px, 42vh, 390px); background: linear-gradient(#090f22, #233148 62%, #996957 96%); }
 .mars-sky-scene.mars-sky-light { background: linear-gradient(#545272, #a77965 80%, #bb8b6a); }
-.curiosity-photo img { display: block; width: 100%; height: clamp(185px, 42vh, 390px); object-fit: contain; background: #040607; }
 .mars-sky-label { display: block; min-width: max-content; color: #e4f6ff; font-size: .79rem; text-shadow: 0 1px 5px black; pointer-events: none; }
 .mars-sky-data { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap: 8px; }
 .mars-sky-data > div { padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: #0c1527; }
