@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { ApophisCanvas } from '../3d/ApophisCanvas';
 import { apophisStart } from '../../data/apophisVectors';
 import { useCurrentTime, useTime } from '../../hooks/useTime';
 import { apophisClosest, apophisEnd, apophisState, apophisStraightLine, apophisTrack, earthMeanRadiusKm } from '../../utils/apophis';
 import { ShareExperience } from './ShareExperience';
+
+const ApophisObserver = lazy(() => import('./ApophisObserver').then((module) => ({ default: module.ApophisObserver })));
 
 const hour = 3_600_000;
 const closeStart = apophisClosest - 2 * hour;
@@ -51,6 +53,7 @@ const FlybyAt = ({ initialTime }: { initialTime: number }) => {
   const { setFocusedBody, setSimulationTime, setIsPlaying, setViewMode } = useTime();
   const [stamp, setStamp] = useState(initialTime >= apophisStart && initialTime <= apophisEnd ? initialTime : apophisClosest);
   const [wide, setWide] = useState(initialTime >= apophisStart && initialTime <= apophisEnd && (initialTime < closeStart || initialTime > closeEnd));
+  const [showObserver, setShowObserver] = useState(false);
   const [showStraight, setShowStraight] = useState(false);
   const [playFrom, setPlayFrom] = useState<number | null>(null);
   const start = wide ? apophisStart : closeStart;
@@ -96,14 +99,22 @@ const FlybyAt = ({ initialTime }: { initialTime: number }) => {
     <section className="eclipse-replay apophis-replay" aria-labelledby="apophis-title">
       <header className="replay-header">
         <div><p className="eyebrow">13 April 2029 · Earth flyby</p><h1 id="apophis-title">Apophis close approach</h1></div>
-        <button type="button" className="subtle-button" onClick={openOrbit}>Open Earth in Orbit</button>
+        <div className="comparison-switches">
+          <button type="button" className="subtle-button" aria-pressed={showObserver} onClick={() => setShowObserver(!showObserver)}>Local visibility</button>
+          <button type="button" className="subtle-button" onClick={openOrbit}>Open Earth in Orbit</button>
+        </div>
       </header>
       <dl className="apophis-metrics">
         <div><dt>Selected instant</dt><dd><time dateTime={new Date(stamp).toISOString()}>{formatUtc(stamp)}</time></dd></div>
         <div><dt>Above Earth’s mean radius</dt><dd>{distanceFormat.format(altitude)} km</dd></div>
         <div><dt>Speed relative to Earth</dt><dd>{state.speed.toFixed(2)} km/s</dd></div>
       </dl>
-      <div className="apophis-layout">
+      {showObserver ? <Suspense fallback={<p role="status">Loading local visibility…</p>}>
+        <ApophisObserver timestamp={stamp} onSeek={(time) => {
+          if (time < start || time > end) setWide(true);
+          seek(time);
+        }} />
+      </Suspense> : <div className="apophis-layout">
         <div className="apophis-visual">
           <div className="apophis-canvas"><ApophisCanvas timestamp={stamp} start={start} end={end} wide={wide} showStraight={showStraight} /></div>
           <div className="apophis-legend" aria-label="Trajectory colors">
@@ -123,7 +134,7 @@ const FlybyAt = ({ initialTime }: { initialTime: number }) => {
           </label>
           {separation !== null && <p className="source-note">The paths are {distanceFormat.format(separation)} km apart at this instant.</p>}
         </div>
-      </div>
+      </div>}
       <div className="apophis-playback">
         <button type="button" className="subtle-button" onClick={() => setPlayFrom(playFrom === null ? (stamp >= end || stamp === apophisClosest ? start : stamp) : null)}>{playFrom === null ? 'Play flyby' : 'Pause flyby'}</button>
         <label className="field-label">Flyby time

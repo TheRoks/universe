@@ -1531,3 +1531,14 @@ canvas { display: block; touch-action: none; }
 .terrain-contour-map { margin: 4px 0 8px; }
 .terrain-contour-map svg { width: 100%; max-height: 55vh; display: block; cursor: crosshair; }
 .terrain-contour-map text { fill: #eef4fa; font-size: 12px; paint-order: stroke; stroke: #081426; stroke-width: 2.4px; }
+
+.apophis-observer { padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #0c1527; }
+.apophis-observer select { display: block; padding: 6px; margin-top: 4px; }
+.apophis-observer-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-block: 12px; }
+.apophis-observer-charts figure { margin: 0; align-self: center; }
+.apophis-observer-charts svg { display: block; width: 100%; background: #070f20; border-radius: 6px; }
+.apophis-observer-charts text { fill: #b6cadd; font-size: 13px; }
+.apophis-visibility-key { display: flex; flex-wrap: wrap; gap: 5px 13px; margin-top: 5px; font-size: .73rem; }
+.apophis-visibility-key span:first-child { color: #7dece2; }
+.apophis-visibility-key span:last-child { color: #efbf81; }
+@media (max-width: 720px) { .apophis-observer-charts { grid-template-columns: 1fr; } }
