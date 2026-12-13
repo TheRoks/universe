@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { planets } from '../src/data/bodies';
 import { Body, HelioVector, RotationAxis } from 'astronomy-engine';
 import { MathUtils, Quaternion, Vector3 } from 'three';
 import { setPlanetOrientation } from '../src/utils/planetOrientation';
@@ -47,4 +49,15 @@ test('Earth’s sunlight follows longitude and the seasons', () => {
   expect(equinoxEvening.longitude - equinoxNoon.longitude).toBeCloseTo(-90, 0);
   expect(earthSubsolarPoint(new Date('2026-06-21T12:00:00Z')).latitude).toBeCloseTo(23.44, 1);
   expect(earthSubsolarPoint(new Date('2026-12-21T12:00:00Z')).latitude).toBeCloseTo(-23.44, 1);
+});
+
+
+test('bundles each planetary color map locally and pins remaining external detail maps', async () => {
+  for (const planet of planets) {
+    expect(planet.textureUrl).toMatch(/^\/textures\//);
+    const path = new URL(`../public${planet.textureUrl}`, import.meta.url);
+    expect((await readFile(path)).subarray(0, 4).toString()).toBe('RIFF');
+    const extras = [planet.bumpMapUrl, planet.specularMapUrl, planet.cloudMapUrl, planet.rings?.textureUrl, planet.rings?.maskUrl];
+    for (const extra of extras.filter(Boolean)) expect(extra).toMatch(/threex\.planets\/[a-f0-9]{40}\/images\//);
+  }
 });

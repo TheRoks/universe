@@ -1,3 +1,4 @@
+import { orbitMap } from '../../data/surfaces';
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { AdditiveBlending } from 'three';
@@ -85,7 +86,7 @@ export const Sun = () => {
   const surfaceRef = useRef<Mesh>(null);
   const coronaRef = useRef<ShaderMaterial>(null);
   const { isTrueScale, isPlaying, setFocusedBody, focusedBody, showLabels } = useTime();
-  const texture = useColorTexture('https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/sunmap.jpg');
+  const texture = useColorTexture(orbitMap('sun'));
   const surfaceUniforms = useMemo(() => ({ photosphere: { value: texture } }), [texture]);
   const coronaUniforms = useMemo(() => ({ elapsed: { value: 0 } }), []);
   const radius = isTrueScale ? (695700 / 149600000) * AU_SCALE : 2;

@@ -50,7 +50,7 @@ Pluto has an Astronomy Engine position model. Ceres and Eris currently use circu
 
 Body sizes, planet distances, moon positions, trajectory tracks, star backdrops, and scene illumination serve different purposes. Body-size exaggeration and moon-orbit scaling are visible in the model notes. Astronomy Engine provides the planetary/event/observer calculations; JPL and NASA source links accompany configured physical values and JPL Horizons-derived trajectory samples.
 
-Texture maps are loaded from the `threex.planets` image paths. Their upstream repository attributes its planet maps to PlanetPixelEmporium. The source and license for the local Milky Way background image are not recorded in this repository yet. External texture URLs can change or become unavailable.
+Orbit bundles Solar System Scope’s color maps under CC BY 4.0, including the illustrative Milky Way backdrop. Earth and the Moon use NASA imagery. The remaining Earth and ring detail assets are pinned to a `threex.planets` revision. Turn on Sun direction in Layers & tools to display the lighting direction for a focused planet.
 
 ## Roadmap — deferred ideas
 
@@ -58,7 +58,6 @@ These items are not currently implemented:
 
 - Add sourced, date-aware orbital elements and ephemeris paths for Ceres and Eris.
 - Expand the curated catalogue to other dwarf planets, asteroids, comets, spacecraft, and more moons while preserving source and validity metadata.
-- Replace externally hosted textures with pinned, locally managed assets and record complete per-asset attribution.
 - Add a true scale ruler, light-time calculator, orbital element inspector, and uncertainty-aware comparison visualizations.
 - Improve small-screen layout and keyboard/focus behavior through explicit manual accessibility review.
 - Evaluate code splitting and asset loading to reduce the production JavaScript bundle size.

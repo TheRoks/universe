@@ -1,3 +1,4 @@
+import { orbitMap } from '../../data/surfaces';
 import { useFrame } from '@react-three/fiber';
 import { lazy, Suspense, useMemo, useRef } from 'react';
 import { BackSide, MathUtils } from 'three';
@@ -48,7 +49,7 @@ const fragmentShader = /* glsl */ `
 `;
 
 export const Background = () => {
-  const texture = useColorTexture('/textures/milky_way.jpg');
+  const texture = useColorTexture(orbitMap('stars-milky-way'));
   const uniforms = useMemo(() => ({ milkyWay: { value: texture }, exposure: { value: 0.38 } }), [texture]);
   const sky = useRef<Group>(null);
   const material = useRef<ShaderMaterial>(null);

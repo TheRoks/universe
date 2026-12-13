@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { bodyCatalog, getCatalogBody, getCatalogBodyLabel } from '../../data/bodyCatalog';
 import { useCurrentTime, useTime } from '../../hooks/useTime';
+import { solarScopeSource, legacyMapSource } from '../../data/surfaces';
 import { missions } from '../../data/missions';
 import { TimeComparison } from './TimeComparison';
 import { LunarLandmarks, SaturnRings } from './WorldCloseup';
@@ -82,6 +83,14 @@ export const InfoPanel = ({ isOpen, onClose, onCompare }: InfoPanelProps) => {
               <MissionReplay mission={mission} date={currentTime} earthDistance={measurements?.distanceFromEarthAu} />
             </Suspense>
           )}
+
+          <div className="scene-evidence" aria-label="How this view is made">
+            {bodyData.id === 'earth' || bodyData.id === 'moon' ? <span>NASA surface imagery</span>
+              : ['planet', 'star'].includes(bodyData.kind) ? <a href={solarScopeSource} target="_blank" rel="noreferrer">Processed surface map ↗</a>
+                : ['moon', 'dwarf-planet'].includes(bodyData.kind) ? <span>Illustrative lunar texture</span> : null}
+            <span>{bodyData.kind === 'spacecraft' || bodyData.kind === 'comet' ? 'Sampled trajectory' : 'Modeled motion'}</span>
+            {['earth', 'saturn', 'uranus'].includes(bodyData.id) && <a href={legacyMapSource} target="_blank" rel="noreferrer">Cloud, relief or ring assets ↗</a>}
+          </div>
 
           <KeyFacts properties={bodyData.physicalProperties} />
 

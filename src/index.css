@@ -1493,3 +1493,7 @@ canvas { display: block; touch-action: none; }
 .olympus-profile text {
   font-size: 11px;
 }
+
+.scene-evidence { display: flex; flex-wrap: wrap; gap: 5px 8px; margin-block: 9px; font-size: 0.72rem; color: var(--muted); }
+.scene-evidence > * { border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; }
+.scene-evidence a { color: var(--cyan-bright); text-underline-offset: 3px; }

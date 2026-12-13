@@ -17,6 +17,7 @@ import { surfaceMaps } from '../../data/surfaces';
 import { useCloseSurfaceMap } from '../../hooks/useCloseSurfaceMap';
 import { CloseSurfaceMap } from './CloseSurfaceMap';
 import { EarthLayers } from './EarthLayers';
+import { SunDirectionGuide } from './SunDirectionGuide';
 import { BodyLabel } from './BodyLabel';
 import { setColorTexture } from './useColorTexture';
 import { applySolarShadow } from './solarShadow';
@@ -32,7 +33,7 @@ export const Planet = ({ data }: { data: PlanetData }) => {
   const groupRef = useRef<Group>(null);
   const orientationRef = useRef<Group>(null);
   const orientationTime = useRef<number | null>(null);
-  const { timeRef, isTrueScale, setFocusedBody, focusedBody, showLabels, setObserverLocation } = useTime();
+  const { timeRef, isTrueScale, setFocusedBody, focusedBody, showLabels, showSunDirection, setObserverLocation } = useTime();
   const isFocused = focusedBody === data.id;
   const casters = useMemo(() => (data.moons ?? []).map(() => new Vector4()), [data.moons]);
 
@@ -81,6 +82,8 @@ export const Planet = ({ data }: { data: PlanetData }) => {
 
           {data.rings && <Ring planetRadius={size} {...data.rings} />}
         </group>
+
+        {showSunDirection && isFocused && <SunDirectionGuide body={data.astronomyBody} radius={size} />}
 
         {data.moons?.map((moon) => (
           <Moon key={moon.id} data={moon} parentBody={data.astronomyBody} parentRadius={size} />

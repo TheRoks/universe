@@ -24,6 +24,8 @@ export const FocusControls = ({ isOpen, onClose, onOpen }: FocusControlsProps) =
     showConstellations,
     setShowConstellations,
     showLabels,
+    showSunDirection,
+    setShowSunDirection,
     setShowLabels,
     showMissionTrajectories,
     setShowMissionTrajectories,
@@ -193,6 +195,10 @@ export const FocusControls = ({ isOpen, onClose, onOpen }: FocusControlsProps) =
             <input id="labels" type="checkbox" checked={showLabels} onChange={(event) => setShowLabels(event.target.checked)} />
             <span><strong>Object labels</strong><small>Label the selected body</small></span>
           </label>
+          {viewMode === 'solar-system' && <label className="toggle-row">
+            <input type="checkbox" checked={showSunDirection} onChange={(event) => setShowSunDirection(event.target.checked)} />
+            <span><strong>Sun direction</strong><small>Draw an arrow from the selected planet toward the Sun</small></span>
+          </label>}
           {viewMode === 'solar-system' && (
             <label className="field-label orbit-quality">Orbit visual quality
               <select value={orbitQuality} aria-describedby="orbit-quality-note" onChange={(event) => setOrbitQuality(event.target.value as OrbitQuality)}>

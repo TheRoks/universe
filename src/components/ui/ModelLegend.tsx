@@ -1,3 +1,5 @@
+import { solarScopeSource } from '../../data/surfaces';
+
 interface ModelLegendProps {
   isTrueScale: boolean;
 }
@@ -13,7 +15,7 @@ export const ModelLegend = ({ isTrueScale }: ModelLegendProps) => (
           : 'Body radii are enlarged for visibility; select physical body radii to use the same scale as planetary positions.'}
       </li>
       <li>Moon orbit distances are enlarged 50×. Several configured moon paths are circular and flat.</li>
-      <li>The starfield and constellation lines use fixed equatorial coordinates; use Observer sky for location-aware horizontal coordinates.</li>
+      <li>The plotted stars and constellation lines use fixed equatorial coordinates. The diffuse <a href={solarScopeSource} target="_blank" rel="noreferrer">Solar System Scope backdrop</a> is illustrative.</li>
       <li>Ceres and Eris use illustrative circular orbits based on configured average distance and period.</li>
       <li>Pluto uses an Astronomy Engine position model. Spacecraft and Halley markers are enlarged; their static JPL Horizons sample paths are linearly interpolated only within each published data window.</li>
       <li>The asteroid belt is an illustrative field; its instances rotate together.</li>
