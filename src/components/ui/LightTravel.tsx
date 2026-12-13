@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTime } from '../../hooks/useTime';
 import { createShareableSceneUrl } from '../../utils/sceneUrl';
+import { SaveSceneButton } from './SaveSceneButton';
 import { SignalPath } from '../3d/SignalPath';
 import { getLightTravel, lightTargets, voyagerEncounter, type LightTarget, type SignalAnchor } from '../../utils/lightTravel';
 
@@ -37,12 +38,14 @@ export const LightTravel = () => {
     return () => cancelAnimationFrame(frame);
   }, [playing]);
 
+  const sceneLink = () => createShareableSceneUrl({
+    isLive: false, date: new Date(time), speed: 1, isPlaying: false, focusedBody: lightTarget,
+    isTrueScale: false, showLabels: true, showConstellations: false, showMissionTrajectories: lightTarget === 'voyager2',
+    viewMode: 'light-travel', lightTarget, lightAnchor: anchor,
+  }, window.location.href);
+
   const share = () => {
-    const url = createShareableSceneUrl({
-      isLive: false, date: new Date(time), speed: 1, isPlaying: false, focusedBody: lightTarget,
-      isTrueScale: false, showLabels: true, showConstellations: false, showMissionTrajectories: lightTarget === 'voyager2',
-      viewMode: 'light-travel', lightTarget, lightAnchor: anchor,
-    }, window.location.href);
+    const url = sceneLink();
     setSharedLink(url);
     void navigator.clipboard?.writeText(url).catch(() => undefined);
   };
@@ -124,6 +127,7 @@ export const LightTravel = () => {
               <button type="button" className="subtle-button" aria-pressed={seen} onClick={() => setSeen(true)}>When light left</button>
               <button type="button" className="subtle-button" aria-pressed={!seen} onClick={() => setSeen(false)}>At Earth reception</button>
               <button type="button" className="subtle-button" onClick={share}>Share this instant</button>
+              <SaveSceneButton link={sceneLink} />
               <button type="button" className="subtle-button" onClick={() => openOrbit(seen ? signal.emittedAt : signal.receivedAt)}>Inspect position in Orbit</button>
             </div>
             {sharedLink && <input className="light-share" aria-label="Shareable light travel link" type="url" readOnly value={sharedLink} onFocus={(event) => event.target.select()} />}
