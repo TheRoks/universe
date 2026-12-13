@@ -1281,3 +1281,107 @@ canvas { display: block; touch-action: none; }
     flex-wrap: wrap;
   }
 }
+
+.moon-comparison-controls,
+.moon-time-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 14px;
+  margin-block: 12px;
+}
+
+.moon-comparison-controls input,
+.moon-time-tools input,
+.moon-site-controls select {
+  display: block;
+  width: 100%;
+  margin: 5px 0 0;
+}
+
+.moon-comparison-controls input {
+  padding: 8px;
+}
+
+.moon-site-controls,
+.moon-local-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.moon-perspective-figure {
+  margin: 10px 0;
+}
+
+.moon-pair-canvas {
+  position: relative;
+  height: clamp(165px, 42vw, 385px);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: radial-gradient(ellipse at center, #17243b, #070c18 78%);
+}
+
+.moon-pair-canvas::after {
+  position: absolute;
+  top: 10%;
+  bottom: 10%;
+  left: 50%;
+  border-left: 1px solid #718aab44;
+  content: '';
+  pointer-events: none;
+}
+
+.moon-perspective-figure figcaption {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.moon-local {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #101c30;
+}
+
+.moon-local p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.77rem;
+}
+
+.moon-local dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-block: 9px;
+}
+
+.moon-local dt {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.moon-local dd {
+  margin: 2px 0 0;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.moon-time-tools label {
+  flex: 1 1 185px;
+}
+
+@media (max-width: 700px) {
+  .moon-local dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .moon-local button {
+    white-space: normal;
+  }
+}
