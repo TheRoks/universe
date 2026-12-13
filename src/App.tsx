@@ -12,6 +12,7 @@ const ObserverSky = lazy(() => import('./components/3d/ObserverSky').then((modul
 const TimeControls = lazy(() => import('./components/ui/TimeControls').then((module) => ({ default: module.TimeControls })));
 const FocusControls = lazy(() => import('./components/ui/FocusControls').then((module) => ({ default: module.FocusControls })));
 const InfoPanel = lazy(() => import('./components/ui/InfoPanel').then((module) => ({ default: module.InfoPanel })));
+const ApophisFlyby = lazy(() => import('./components/ui/ApophisFlyby').then((module) => ({ default: module.ApophisFlyby })));
 const StellarNeighborhood = lazy(() => import('./components/ui/StellarNeighborhood').then((module) => ({ default: module.StellarNeighborhood })));
 const ObservedEarth = lazy(() => import('./components/ui/ObservedEarth').then((module) => ({ default: module.ObservedEarth })));
 const LunarTerrainAtlas = lazy(() => import('./components/ui/LunarTerrainAtlas').then((module) => ({ default: module.LunarTerrainAtlas })));
@@ -59,6 +60,9 @@ const SolarSystemExperience = () => {
 
   let detail: { content: ReactNode; loading: string } | undefined;
   switch (viewMode) {
+    case 'apophis-flyby':
+      detail = { content: <ApophisFlyby />, loading: 'Loading Apophis’s flyby…' };
+      break;
     case 'stellar-neighborhood':
       detail = { content: <StellarNeighborhood />, loading: 'Loading measured stars…' };
       break;
