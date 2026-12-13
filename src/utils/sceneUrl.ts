@@ -19,6 +19,7 @@ const viewSlugs = {
   'planet-visibility': 'planet-visibility',
   'moon-perspectives': 'moon-perspectives',
   'mars-terrain': 'mars-terrain',
+  'solar-storm': 'solar-storm',
 } satisfies Record<ViewMode, string>;
 
 const viewBySlug = new Map(Object.entries(viewSlugs).map(([mode, slug]) => [slug, mode as ViewMode]));
