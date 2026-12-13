@@ -21,6 +21,10 @@ test('descends to Gale Crater and compares the Curiosity photograph with the mod
   await page.getByRole('button', { name: /Recreate Curiosity/ }).click();
   await expect(page.getByRole('img', { name: /Curiosity’s wide view/ })).toBeVisible();
   await expect(page.getByRole('img', { name: 'Earth and Moon separation enlarged' })).toBeVisible();
+  const reveal = page.getByRole('slider', { name: 'Reveal archived photo' });
+  await reveal.fill('85');
+  await expect(page.getByText('Reveal archived photo · 85%')).toBeVisible();
+  await expect(page.getByText('20° × 15°')).toBeVisible();
   await page.getByRole('button', { name: 'Open instant in Orbit' }).click();
   await expect(page.getByRole('region', { name: 'Simulation timeline' }).locator('time')).toHaveAttribute('datetime', new Date(getCuriosityPhotoTime()).toISOString());
 });
