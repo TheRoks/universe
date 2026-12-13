@@ -19,6 +19,7 @@ const experiences: readonly {
   { mode: 'augmented-sky', name: 'Augmented sky', description: 'Align the live sky with the direction of your phone.', category: 'Observing', mark: '⌖', color: '#796fbb', keywords: 'ar camera compass' },
   { mode: 'jupiter-telescope', name: 'Jupiter telescope', description: 'Watch the Galilean moons pass Jupiter and cast shadows.', category: 'Observing', mark: '◒', color: '#bb8c65', keywords: 'io europa ganymede callisto transit occultation' },
   { mode: 'eclipse-replay', name: '2027 eclipse planner', description: 'Compare locations, then replay totality from orbit or the ground.', category: 'Observing', mark: '◕', color: '#caa66e', keywords: 'sun moon eclipse date event map' },
+  { mode: 'apophis-flyby', name: 'Apophis flyby', description: 'Follow the asteroid’s predicted close approach to Earth in 2029.', category: 'Space and time', mark: '↝', color: '#c7a367', keywords: 'near earth asteroid flyby geostationary asteroid 99942' },
   { mode: 'light-travel', name: 'Light travel', description: 'Follow signals from the Sun, Mars or Voyager 2.', category: 'Space and time', mark: '⟶', color: '#c6a567', keywords: 'spacecraft light speed delay' },
   { mode: 'stellar-neighborhood', name: 'Stellar neighborhood', description: 'See the Big Dipper and nearby stars at their measured distances.', category: 'Space and time', mark: '✧', color: '#6e9bd7', keywords: 'gaia hipparcos parallax constellation' },
 ];
