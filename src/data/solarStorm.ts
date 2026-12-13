@@ -33,10 +33,12 @@ export const readRecentKp = (input: unknown) => {
   if (!Array.isArray(input)) return null;
   let latest: { time: number; value: number } | null = null;
   for (const row of input) {
-    if (!Array.isArray(row) || typeof row[0] !== 'string' || typeof row[1] !== 'string' && typeof row[1] !== 'number') continue;
-    const time = Date.parse(row[0].replace(' ', 'T') + (row[0].endsWith('Z') ? '' : 'Z'));
-    const value = Number(row[1]);
-    if (Number.isFinite(time) && String(row[1]).trim() && value >= 0 && value <= 9 && (!latest || time > latest.time)) latest = { time, value };
+    const [stamp, rawValue] = Array.isArray(row) ? row : row && typeof row === 'object' ? [row.time_tag, row.Kp] : [];
+    if (typeof stamp !== 'string' || (typeof rawValue !== 'string' && typeof rawValue !== 'number')) continue;
+    const normalized = stamp.replace(' ', 'T');
+    const time = Date.parse(/(?:Z|[+-]\d{2}:?\d{2})$/i.test(normalized) ? normalized : normalized + 'Z');
+    const value = Number(rawValue);
+    if (Number.isFinite(time) && String(rawValue).trim() && value >= 0 && value <= 9 && (!latest || time > latest.time)) latest = { time, value };
   }
   return latest;
 };

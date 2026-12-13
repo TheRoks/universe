@@ -9,10 +9,15 @@ test('keeps observations chronological and preserves the definitive Kp intervals
   ]);
   expect(readRecentKp([['time_tag', 'Kp'], ['2024-05-11 00:00:00.000', '9.00'], ['2024-05-10 21:00:00.000', '8.67']])).toEqual({ time: Date.UTC(2024, 4, 11), value: 9 });
   expect(readRecentKp([['2024-05-11 00:00:00.000', '']])).toBeNull();
+  expect(readRecentKp([
+    { time_tag: '2026-12-13T03:00:00', Kp: 0.33, a_running: 2, station_count: 7 },
+    { time_tag: '2026-12-13T06:00:00', Kp: 0, a_running: 0, station_count: 8 },
+    { time_tag: '2026-12-13T09:00:00', Kp: null },
+  ])).toEqual({ time: Date.UTC(2026, 11, 13, 6), value: 0 });
 });
 
 test('scrubs the Gannon storm and keeps recent NOAA estimates separate', async ({ page }) => {
-  await page.route('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json', (route) => route.fulfill({ json: [['2026-12-13 12:00:00.000', '1.33']] }));
+  await page.route('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json', (route) => route.fulfill({ json: [{ time_tag: '2026-12-13T12:00:00', Kp: 1.33, a_running: 5, station_count: 8 }] }));
   await page.goto('/?view=solar-storm');
   await page.getByRole('button', { name: /Aurora seen from orbit/ }).click();
   await expect(page.getByRole('slider', { name: /Replay time/ })).toHaveAttribute('aria-valuetext', /08:20 UTC/);
