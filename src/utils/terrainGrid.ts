@@ -71,6 +71,20 @@ export const terrainProfile = (grid: TerrainGrid, heights: Float32Array, from: T
   return { distance, points };
 };
 
+export const nearestProfileIndex = (grid: TerrainGrid, points: readonly { point: TerrainPoint }[], target: TerrainPoint) => {
+  const { width, depth } = terrainDimensions(grid);
+  let nearest = 0;
+  let nearestDistance = Infinity;
+  points.forEach(({ point }, index) => {
+    const distance = ((point[0] - target[0]) * width) ** 2 + ((point[1] - target[1]) * depth) ** 2;
+    if (distance < nearestDistance) {
+      nearest = index;
+      nearestDistance = distance;
+    }
+  });
+  return nearest;
+};
+
 export const terrainSun = (body: Body, date: Date, grid: TerrainGrid) => {
   const { latitude, longitude } = terrainCenter(grid);
   const quaternion = new Quaternion();

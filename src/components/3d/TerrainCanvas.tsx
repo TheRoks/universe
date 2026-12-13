@@ -9,6 +9,7 @@ export interface TerrainCanvasProps {
   grid: TerrainGrid;
   heights: Float32Array;
   profile: readonly { point: TerrainPoint; height: number }[];
+  profileIndex: number;
   sun: Vector3;
   exaggeration: number;
   palette: readonly [string, string, string?];
@@ -20,7 +21,7 @@ export interface TerrainCanvasProps {
 
 const SurfaceColor = ({ source }: { source: string }) => <meshStandardMaterial map={useColorTexture(source)} roughness={0.88} />;
 
-const Terrain = ({ grid, heights, profile, sun, exaggeration, palette, sceneScale, surfaceMap, summit, onPick }: TerrainCanvasProps) => {
+const Terrain = ({ grid, heights, profile, profileIndex, sun, exaggeration, palette, sceneScale, surfaceMap, summit, onPick }: TerrainCanvasProps) => {
   const { width, depth } = terrainDimensions(grid);
   const geometry = useMemo(() => {
     const plane = new PlaneGeometry(width, depth, grid.columns - 1, grid.rows - 1).rotateX(-Math.PI / 2);
@@ -83,6 +84,10 @@ const Terrain = ({ grid, heights, profile, sun, exaggeration, palette, sceneScal
           <meshBasicMaterial color={index === 0 ? '#aef8ff' : '#f6cc89'} depthTest={false} />
         </mesh>
       ))}
+      <mesh position={line[profileIndex]} renderOrder={4}>
+        <sphereGeometry args={[2.6 * sceneScale, 12, 8]} />
+        <meshBasicMaterial color="#ffe29a" depthTest={false} />
+      </mesh>
       {summit && <mesh position={terrainPosition(summit)} renderOrder={3}>
         <octahedronGeometry args={[2 * sceneScale]} />
         <meshBasicMaterial color="#fff4cc" depthTest={false} />

@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { marsProfile, olympusCaldera, olympusMeasurements, olympusSun, readMarsHeights } from '../src/utils/marsTerrain';
+import { nearestProfileIndex } from '../src/utils/terrainGrid';
+import { olympus } from '../src/utils/marsTerrain';
 import { supplyTestTextures } from './support/textures';
 
 test('preserves the published MOLA summit cell and profile units', async () => {
@@ -14,6 +16,7 @@ test('preserves the published MOLA summit cell and profile units', async () => {
   expect(measured.longitude).toBe(226.96875);
 
   const crossing = marsProfile(map, [0.1, olympusCaldera[1]], [0.9, olympusCaldera[1]]);
+  expect(nearestProfileIndex(olympus, crossing.points, crossing.points[33].point)).toBe(33);
   expect(crossing.distance).toBeGreaterThan(700);
   expect(crossing.distance).toBeLessThan(800);
   expect(Math.max(...crossing.points.map(({ height }) => height))).toBeGreaterThan(19);
@@ -30,6 +33,11 @@ test('opens the Mars atlas and changes relief, lighting and the transect', async
 
   const chart = page.locator('.olympus-profile figcaption');
   const original = await chart.textContent();
+  const sample = page.getByRole('slider', { name: /Inspect elevation profile/ });
+  await sample.press('Home');
+  await expect(sample).toHaveAttribute('aria-valuetext', /^0\.0 km from A/);
+  await sample.press('End');
+  await expect(sample).toHaveAttribute('aria-valuetext', /^7[0-9]{2}\.[0-9] km from A/);
   await page.getByRole('button', { name: 'Cross the summit' }).click();
   await expect(chart).not.toHaveText(original ?? '');
   await page.getByText('Adjust profile endpoints').click();

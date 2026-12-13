@@ -665,6 +665,11 @@ canvas { display: block; touch-action: none; }
 .lunar-profile-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .lunar-profile-inputs fieldset { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 8px; margin: 0; }
 .lunar-profile-inputs input, .lunar-sun-time input { display: block; width: 100%; margin-top: 5px; }
+.terrain-and-profile { display: grid; align-items: center; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 12px; }
+.terrain-profile-scrub { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px 12px; }
+.terrain-profile-scrub output { color: var(--gold); font-variant-numeric: tabular-nums; }
+.lunar-profile input { width: 100%; accent-color: var(--gold); }
+@media (max-width: 760px) { .terrain-and-profile { grid-template-columns: 1fr; gap: 0; } }
 .lunar-profile { margin: 10px 0; padding: 8px; background: #0c1527; border: 1px solid var(--line); border-radius: 10px; }
 .lunar-profile svg { display: block; width: 100%; max-height: 120px; }
 .lunar-profile text { font-size: 9px; fill: #b6cadd; }

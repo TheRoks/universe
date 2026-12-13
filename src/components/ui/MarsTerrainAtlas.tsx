@@ -3,8 +3,9 @@ import { Vector3 } from 'three';
 import { TerrainCanvas } from '../3d/TerrainCanvas';
 import { useCurrentTime, useTime } from '../../hooks/useTime';
 import { marsProfile, olympus, olympusCaldera, olympusMeasurements, olympusSun, readMarsHeights } from '../../utils/marsTerrain';
-import { terrainDimensions, type TerrainPoint } from '../../utils/terrainGrid';
+import { nearestProfileIndex, terrainDimensions, type TerrainPoint } from '../../utils/terrainGrid';
 import { ShareExperience } from './ShareExperience';
+import { TerrainProfile } from './TerrainProfile';
 import { TerrainProfileInputs } from './TerrainProfileInputs';
 
 const hour = 3_600_000;
@@ -12,32 +13,6 @@ const reliefLight = new Vector3(-0.65, 0.42, 0.45).normalize();
 const palette = ['#463647', '#f4cc87', '#9d4e41'] as const;
 const { width, depth } = terrainDimensions(olympus);
 const scale = Math.max(width, depth) / 240;
-
-const ProfileChart = ({ profile }: { profile: ReturnType<typeof marsProfile> }) => {
-  const elevations = profile.points.map(({ height }) => height);
-  const low = Math.min(0, ...elevations);
-  const high = Math.max(0, ...elevations);
-  const y = (height: number) => 82 - (height - low) * 67 / Math.max(0.1, high - low);
-  const path = profile.points.map(({ height }, index) => {
-    const x = 56 + 565 * index / (profile.points.length - 1);
-    return `${index ? 'L' : 'M'} ${x.toFixed(2)} ${y(height).toFixed(2)}`;
-  }).join(' ');
-  return (
-    <figure className="lunar-profile olympus-profile">
-      <svg viewBox="0 0 640 106" role="img" aria-label="Measured Olympus Mons profile between points A and B">
-        {[high, 0, low].filter((value, index, values) => values.indexOf(value) === index).map((height) => (
-          <g key={height}>
-            <line x1="56" x2="621" y1={y(height)} y2={y(height)} stroke={height === 0 ? '#7589a0' : '#304958'} />
-            <text x="50" y={y(height) + 4} textAnchor="end">{height.toFixed(1)} km</text>
-          </g>
-        ))}
-        <path d={path} fill="none" stroke="#83e9df" strokeWidth="2" />
-        <text x="55" y="101">A</text><text x="621" y="101" textAnchor="end">B</text>
-      </svg>
-      <figcaption>{profile.distance.toFixed(0)} km across · {Math.min(...elevations).toFixed(1)} to {Math.max(...elevations).toFixed(1)} km relative to the Martian reference surface</figcaption>
-    </figure>
-  );
-};
 
 export const MarsTerrainAtlas = () => {
   const date = useCurrentTime();
@@ -53,7 +28,8 @@ const OlympusAt = ({ initial }: { initial: number }) => {
   const [to, setTo] = useState<TerrainPoint>([0.90, olympusCaldera[1]]);
   const [exaggerated, setExaggerated] = useState(true);
   const [sceneLight, setSceneLight] = useState(false);
-  const [pickEnd, setPickEnd] = useState<'a' | 'b'>('a');
+  const [pickEnd, setPickEnd] = useState<'a' | 'b' | 'inspect'>('inspect');
+  const [profileIndex, setProfileIndex] = useState(48);
   const profile = useMemo(() => heights ? marsProfile(heights, from, to) : null, [from, heights, to]);
   const terrain = useMemo(() => heights ? olympusMeasurements(heights) : null, [heights]);
   const sun = useMemo(() => sceneLight ? olympusSun(new Date(stamp)) : reliefLight, [sceneLight, stamp]);
@@ -77,6 +53,10 @@ const OlympusAt = ({ initial }: { initial: number }) => {
   };
 
   const selectPoint = (point: TerrainPoint) => {
+    if (pickEnd === 'inspect') {
+      if (profile) setProfileIndex(nearestProfileIndex(olympus, profile.points, point));
+      return;
+    }
     if (pickEnd === 'a') setFrom(point);
     else setTo(point);
     setPickEnd(pickEnd === 'a' ? 'b' : 'a');
@@ -111,22 +91,26 @@ const OlympusAt = ({ initial }: { initial: number }) => {
             </label>
             <span className="source-note">Sun altitude {(Math.asin(sun.y) * 180 / Math.PI).toFixed(1)}°</span>
           </div>}
+          <div className="terrain-and-profile">
           <div className="lunar-atlas-scene olympus-terrain">
-            <TerrainCanvas grid={olympus} heights={heights} profile={profile.points} sun={sun} exaggeration={exaggerated ? 5 : 1}
+            <TerrainCanvas grid={olympus} heights={heights} profile={profile.points} profileIndex={profileIndex} sun={sun} exaggeration={exaggerated ? 5 : 1}
               sceneScale={scale} palette={palette} summit={terrain.summit} onPick={selectPoint} />
+          </div>
+          <TerrainProfile profile={profile} index={profileIndex} onInspect={setProfileIndex} className="olympus-profile"
+            label="Measured Olympus Mons profile between points A and B" reference="Elevations are relative to the Martian reference surface." />
           </div>
           <div className="comparison-switches" role="group" aria-label="Elevation profile controls">
             <button type="button" className="subtle-button" onClick={() => setTransect(olympusCaldera)}>Cross the caldera</button>
             <button type="button" className="subtle-button" onClick={() => setTransect(terrain.summit.point)}>Cross the summit</button>
+            <button type="button" className="subtle-button" aria-pressed={pickEnd === 'inspect'} onClick={() => setPickEnd('inspect')}>Inspect profile</button>
             <button type="button" className="subtle-button" aria-pressed={pickEnd === 'a'} onClick={() => setPickEnd('a')}>Place A</button>
             <button type="button" className="subtle-button" aria-pressed={pickEnd === 'b'} onClick={() => setPickEnd('b')}>Place B</button>
           </div>
-          <ProfileChart profile={profile} />
           <details className="tool-disclosure">
             <summary>Adjust profile endpoints</summary>
             <TerrainProfileInputs from={from} to={to} setFrom={setFrom} setTo={setTo} />
           </details>
-          <p className="source-note">Drag to orbit. Click the surface to move a profile endpoint. The gold marker identifies the highest grid cell. MOLA elevations use the areoid, Mars’s gravity reference surface. Profile measurements use actual elevations and approximate surface distances.</p>
+          <p className="source-note">Drag to orbit. Select the surface to inspect the nearest point along the transect, or choose Place A or B to move an endpoint. The pale diamond marks the highest grid cell. MOLA elevations use the areoid, Mars’s gravity reference surface. Profile measurements use actual elevations and approximate surface distances.</p>
         </>
       ) : <p className="notice-card" role="status">Loading MOLA terrain…</p>}
       <div className="stellar-sources">
