@@ -1385,3 +1385,76 @@ canvas { display: block; touch-action: none; }
     white-space: normal;
   }
 }
+
+.earth-satellites {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.earth-satellites button {
+  display: grid;
+  gap: 3px;
+  justify-content: start;
+  min-height: 51px;
+  padding: 8px 10px;
+  text-align: left;
+  white-space: normal;
+}
+
+.earth-satellites button[aria-pressed='true'] {
+  border-color: #80c4d48a;
+  color: var(--cyan-bright);
+  background: #11253a;
+}
+
+.earth-satellites strong {
+  font-size: 0.81rem;
+  line-height: 1.15;
+}
+
+.earth-satellites span {
+  color: var(--muted);
+  font-weight: normal;
+  line-height: 1.25;
+}
+
+.earth-infrared-legend {
+  width: min(100%, 440px);
+  margin: 14px 0;
+  color: var(--muted);
+  font-size: 0.73rem;
+}
+
+.earth-infrared-gradient {
+  height: 13px;
+  margin-top: 6px;
+  border: 1px solid #6e80a3;
+  border-radius: 4px;
+}
+
+.earth-infrared-ticks {
+  position: relative;
+  height: 18px;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.earth-infrared-ticks span {
+  position: absolute;
+}
+
+.earth-infrared-ticks span:nth-child(2) {
+  left: 34.9%;
+  transform: translateX(-50%);
+}
+
+.earth-infrared-ticks span:nth-child(3) {
+  left: 61.7%;
+  transform: translateX(-50%);
+}
+
+.earth-infrared-ticks span:last-child {
+  right: 0;
+}
