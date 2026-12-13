@@ -1512,3 +1512,15 @@ canvas { display: block; touch-action: none; }
 .storm-recent h2 { margin-top: 0; }
 @media (max-width: 700px) { .storm-events { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 490px) { .storm-plates { grid-template-columns: 1fr; } }
+
+.transit-layout { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); gap: 12px; }
+.transit-layout figure, .transit-controls { margin: 0; border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: #0c1527; }
+.transit-layout svg { width: 100%; display: block; }
+.transit-layout text { fill: #b6cadd; font-size: 13px; }
+.transit-layout figcaption { display: flex; flex-wrap: wrap; gap: 5px 13px; color: var(--muted); font-size: .79rem; }
+.transit-observed-key { color: #86e2e8; }
+.transit-fit-key { color: #f7cb8d; }
+.transit-controls { margin-top: 12px; }
+.transit-controls > label { display: flex; justify-content: space-between; gap: 8px; }
+.transit-controls > input { display: block; width: 100%; margin-block: 9px; }
+@media (max-width: 700px) { .transit-layout { grid-template-columns: 1fr; } }

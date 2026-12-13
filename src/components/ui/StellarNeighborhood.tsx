@@ -35,6 +35,7 @@ export const StellarNeighborhood = () => {
       <header className="replay-header">
         <div><p className="eyebrow">Measured starlight</p><h1 id="stellar-title">Stellar neighborhood</h1></div>
         <button type="button" className="subtle-button" onClick={() => setViewMode('solar-system')}>Return to Orbit</button>
+        <button type="button" className="subtle-button" onClick={() => setViewMode('transit-explorer')}>Explore an exoplanet transit</button>
       </header>
       <div className="stellar-tabs" role="group" aria-label="Stellar view">
         {views.map(({ id, label }) => (
