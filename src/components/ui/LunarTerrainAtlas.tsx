@@ -2,7 +2,9 @@ import { ShareExperience } from './ShareExperience';
 import { useEffect, useMemo, useState } from 'react';
 import { LunarTerrainCanvas } from '../3d/LunarTerrainCanvas';
 import { useCurrentTime, useTime } from '../../hooks/useTime';
-import { lunarProfile, lunarSun, readLunarHeights, type TerrainPoint } from '../../utils/lunarTerrain';
+import { lunarProfile, lunarSun, readLunarHeights, tycho, type TerrainPoint } from '../../utils/lunarTerrain';
+import { nearestProfileIndex } from '../../utils/terrainGrid';
+import { TerrainProfile } from './TerrainProfile';
 import { TerrainProfileInputs } from './TerrainProfileInputs';
 
 const day = 86_400_000;
@@ -22,7 +24,8 @@ const AtlasAt = ({ initialTime }: { initialTime: number }) => {
   const [exaggerated, setExaggerated] = useState(true);
   const [from, setFrom] = useState<TerrainPoint>([0.21, 0.51]);
   const [to, setTo] = useState<TerrainPoint>([0.76, 0.51]);
-  const [pickEnd, setPickEnd] = useState<'a' | 'b'>('a');
+  const [pickEnd, setPickEnd] = useState<'a' | 'b' | 'inspect'>('inspect');
+  const [profileIndex, setProfileIndex] = useState(48);
   const profile = useMemo(() => heights ? lunarProfile(heights, from, to) : null, [from, heights, to]);
   const sun = useMemo(() => lunarSun(new Date(stamp)), [stamp]);
   const sunElevation = Math.asin(sun.y) * 180 / Math.PI;
@@ -54,11 +57,6 @@ const AtlasAt = ({ initialTime }: { initialTime: number }) => {
     }
   };
 
-  const profileHeights = profile?.points.map(({ height }) => height) ?? [];
-  const min = Math.min(...profileHeights);
-  const max = Math.max(...profileHeights);
-  const scale = Math.max(0.1, max - min);
-
   return (
     <section className="eclipse-replay lunar-atlas" aria-labelledby="lunar-atlas-title">
       <header className="replay-header">
@@ -77,30 +75,25 @@ const AtlasAt = ({ initialTime }: { initialTime: number }) => {
             <button type="button" className="subtle-button" aria-pressed={!colored} onClick={() => setColored(false)}>Natural color</button>
             <button type="button" className="subtle-button" aria-pressed={exaggerated} onClick={() => setExaggerated(!exaggerated)}>3× vertical relief</button>
           </div>
+          <div className="terrain-and-profile">
           <div className="lunar-atlas-scene">
-            <LunarTerrainCanvas heights={heights} profile={profile.points} sun={sun} exaggeration={exaggerated ? 3 : 1}
+            <LunarTerrainCanvas heights={heights} profile={profile.points} profileIndex={profileIndex} sun={sun} exaggeration={exaggerated ? 3 : 1}
               colored={colored} onPick={(point) => {
-                if (pickEnd === 'a') { setFrom(point); setPickEnd('b'); }
+                if (pickEnd === 'inspect') setProfileIndex(nearestProfileIndex(tycho, profile.points, point));
+                else if (pickEnd === 'a') { setFrom(point); setPickEnd('b'); }
                 else { setTo(point); setPickEnd('a'); }
               }} />
           </div>
+          <TerrainProfile profile={profile} index={profileIndex} onInspect={setProfileIndex}
+            label="Measured elevation profile between points A and B" reference="Elevations are relative to the 1,737.4 km lunar reference radius." />
+          </div>
           <div className="comparison-switches" role="group" aria-label="Profile point to place on terrain">
+            <button type="button" className="subtle-button" aria-pressed={pickEnd === 'inspect'} onClick={() => setPickEnd('inspect')}>Inspect profile</button>
             <button type="button" className="subtle-button" aria-pressed={pickEnd === 'a'} onClick={() => setPickEnd('a')}>Place A</button>
             <button type="button" className="subtle-button" aria-pressed={pickEnd === 'b'} onClick={() => setPickEnd('b')}>Place B</button>
           </div>
-          <p className="source-note">Click the terrain to place A or B, or adjust the coordinates below.</p>
+          <p className="source-note">Select the terrain to inspect the nearest point along the transect, or choose Place A or B to move an endpoint.</p>
           <TerrainProfileInputs from={from} to={to} setFrom={setFrom} setTo={setTo} />
-          <figure className="lunar-profile">
-            <svg viewBox="0 0 640 86" role="img" aria-label="Measured elevation profile between points A and B">
-              <path d="M37 18H622 M37 62H622" stroke="#304958" />
-              <text x="34" y="21" textAnchor="end">{max.toFixed(1)} km</text>
-              <text x="34" y="65" textAnchor="end">{min.toFixed(1)} km</text>
-              <path d={profile.points.map(({ height }, index) => (index ? 'L' : 'M') + (37 + index * 585 / 96).toFixed(2) + ' ' + (62 - (height - min) * 44 / scale).toFixed(2)).join(' ')}
-                fill="none" stroke="#83e9df" strokeWidth="2" />
-              <text x="37" y="80">A</text><text x="622" y="80" textAnchor="end">B</text>
-            </svg>
-            <figcaption>{profile.distance.toFixed(1)} km across · {(max - min).toFixed(2)} km elevation range. Heights are relative to the 1,737.4 km lunar reference radius.</figcaption>
-          </figure>
           <div className="lunar-sun-time">
             <label className="field-label">Sunlight · {new Date(stamp).toISOString().slice(0, 16).replace('T', ' ')} UTC
               <input aria-label="Lunar sunlight date" type="range" min={anchor - 7 * day} max={anchor + 7 * day} step={30 * 60_000} value={stamp} onChange={(event) => setStamp(Number(event.target.value))} />

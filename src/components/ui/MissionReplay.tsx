@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { svgPoint } from '../../utils/svgPoint';
 import { getMissionSamples, missionFlybys } from '../../data/missionReplays';
 import type { MissionTrajectoryData } from '../../data/missions';
 import { useTime } from '../../hooks/useTime';
@@ -38,7 +39,15 @@ export const MissionReplay = ({ mission, date, earthDistance }: { mission: Missi
         <>
           <div className="mission-replay-title"><strong>{flyby.title}</strong><time dateTime={flyby.closest}>{flyby.closest.slice(0, 10)}</time></div>
           <p className="source-note">{flyby.description}</p>
-          <svg className="flyby-chart" viewBox="0 0 296 125" role="img" aria-label={`${mission.name} trajectory relative to ${flyby.bodyName}`}>
+          <svg className="flyby-chart" viewBox="0 0 296 125" role="img" aria-label={`${mission.name} trajectory relative to ${flyby.bodyName}`} onClick={(event) => {
+            const point = svgPoint(event);
+            if (!point) return;
+            const index = projection.samples.reduce((nearest, sample, index, samples) => {
+              const distance = (x: number, y: number) => (x - point.x) ** 2 + (y - point.y) ** 2;
+              return distance(sample.x, sample.y) < distance(samples[nearest].x, samples[nearest].y) ? index : nearest;
+            }, 0);
+            selectInstant(projection.start + (projection.end - projection.start) * index / (projection.samples.length - 1));
+          }}>
             <path d="M 12 58 H 284 M 148 8 V 108" stroke="#283950" strokeDasharray="3 4" />
             <path d={projection.samples.map(({ x, y }, index) => `${index ? 'L' : 'M'} ${x.toFixed(2)} ${y.toFixed(2)}`).join(' ')}
               stroke="#76e3f2" strokeWidth="1.7" fill="none" />
@@ -46,6 +55,7 @@ export const MissionReplay = ({ mission, date, earthDistance }: { mission: Missi
             {marker && <circle cx={marker.x} cy={marker.y} r="4" fill="#ffe29a" stroke="#101720" />}
             <text x="148" y="118" textAnchor="middle">{flyby.bodyName} · approach plane</text>
           </svg>
+          {offset && <div className="metric-row"><span>Distance from {flyby.bodyName} center</span><strong>{Math.round(offset.length()).toLocaleString()} km</strong></div>}
           <div className="metric-row"><span>Recorded closest approach</span><strong>{flyby.reportedDistance}</strong></div>
           <div className="mission-replay-actions">
             <button type="button" className="subtle-button" onClick={() => selectInstant(projection.start)}>Start flyby</button>

@@ -2,7 +2,7 @@ import { surfaceMaps } from '../../data/surfaces';
 import { tycho } from '../../utils/lunarTerrain';
 import { TerrainCanvas, type TerrainCanvasProps } from './TerrainCanvas';
 
-type LunarCanvasProps = Pick<TerrainCanvasProps, 'heights' | 'profile' | 'sun' | 'exaggeration' | 'onPick'> & { colored: boolean };
+type LunarCanvasProps = Pick<TerrainCanvasProps, 'heights' | 'profile' | 'profileIndex' | 'sun' | 'exaggeration' | 'onPick'> & { colored: boolean };
 const palette = ['#384c83', '#f4d18c'] as const;
 
 export const LunarTerrainCanvas = ({ colored, ...props }: LunarCanvasProps) => (

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { svgPoint } from '../../utils/svgPoint';
 import { useTime, type ObserverLocation } from '../../hooks/useTime';
 import { compassDirection, getLocalNoon, getObservingNight, getTonightPlan } from '../../utils/tonight';
 
@@ -23,6 +24,8 @@ export const TonightPlanner = ({ date, location, selected, onSelect }: {
   const recommendations = plan.targets.filter(({ best }) => best).slice(0, 4);
   const fraction = Math.max(0, Math.min(1, (date.getTime() - start) / (plan.end - start)));
   const selectedTime = start + fraction * (plan.end - start);
+  const sampleIndex = Math.round(fraction * (target.samples.length - 1));
+  const sample = target.samples[sampleIndex];
   const path = target.samples.map((sample, index) =>
     `${index === 0 ? 'M' : 'L'} ${chartX((sample.timestamp - start) / (plan.end - start)).toFixed(2)} ${chartY(sample.altitude).toFixed(2)}`,
   ).join(' ');
@@ -57,7 +60,13 @@ export const TonightPlanner = ({ date, location, selected, onSelect }: {
       <select id="tonight-target" value={target.id} onChange={(event) => onSelect(event.target.value)}>
         {plan.targets.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
       </select>
-      <svg className="tonight-chart" viewBox="0 0 328 146" role="img" aria-label={`${target.name} altitude through the night`}>
+      <svg className="tonight-chart" viewBox="0 0 328 146" role="img" aria-label={`${target.name} altitude through the night`} onClick={(event) => {
+        const point = svgPoint(event);
+        if (point && point.x >= 26 && point.x <= 318) {
+          const index = Math.round((point.x - 26) / 292 * (target.samples.length - 1));
+          goTo(target.samples[index].timestamp);
+        }
+      }}>
         <rect x="26" y="9" width="292" height="116" rx="4" fill="#050b17" />
         {plan.daylight.slice(0, -1).map((day, index) => day && (
           <rect key={index} x={chartX(index / (plan.daylight.length - 1))} y="9" width={292 / (plan.daylight.length - 1) + 0.3} height="116" fill="#6a4e37" opacity="0.42" />
@@ -67,10 +76,11 @@ export const TonightPlanner = ({ date, location, selected, onSelect }: {
         ))}
         <path d={path} fill="none" stroke="#77edf0" strokeWidth="2.3" />
         <line x1={chartX(fraction)} x2={chartX(fraction)} y1="9" y2="125" stroke="#fff1ba" strokeDasharray="3 3" />
+        <circle cx={chartX((sample.timestamp - start) / (plan.end - start))} cy={chartY(sample.altitude)} r="3.5" fill="#ffe29a" />
         {[0, 0.25, 0.5, 0.75, 1].map((part) => <text key={part} x={chartX(part)} y="140" textAnchor={part === 1 ? 'end' : part === 0 ? 'start' : 'middle'}>{clock(start + part * (plan.end - start), location.timeZone)}</text>)}
       </svg>
       <div className="tonight-scrub">
-        <label className="field-label" htmlFor="tonight-time">{clock(selectedTime, location.timeZone)}</label>
+        <label className="field-label" htmlFor="tonight-time">{clock(selectedTime, location.timeZone)} · {sample.altitude.toFixed(1)}° altitude</label>
         <input id="tonight-time" aria-label="Preview the night" aria-valuetext={clock(selectedTime, location.timeZone)} type="range"
           min={start} max={plan.end} step={15 * 60_000} value={selectedTime} onChange={(event) => goTo(Number(event.target.value))} />
         {target.best && <button className="subtle-button" type="button" onClick={() => goTo(target.best!.timestamp)}>Best time</button>}
