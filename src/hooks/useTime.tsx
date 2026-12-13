@@ -10,7 +10,7 @@ export type LinkedMoment = {
   label: string;
 } & ({ view: 'eclipse-replay'; location: ObserverLocation & { name: string } } | { view: 'jupiter-telescope' });
 
-export type ViewMode = 'solar-system' | 'observer-sky' | 'augmented-sky' | 'eclipse-replay' | 'world-comparison' | 'light-travel' | 'jupiter-telescope' | 'mars-horizon' | 'lunar-terrain' | 'observed-earth' | 'stellar-neighborhood' | 'apophis-flyby' | 'planet-visibility' | 'moon-perspectives' | 'mars-terrain';
+export type ViewMode = 'solar-system' | 'observer-sky' | 'augmented-sky' | 'eclipse-replay' | 'world-comparison' | 'light-travel' | 'jupiter-telescope' | 'mars-horizon' | 'lunar-terrain' | 'observed-earth' | 'stellar-neighborhood' | 'apophis-flyby' | 'planet-visibility' | 'moon-perspectives' | 'mars-terrain' | 'solar-storm';
 
 interface TimeContextType {
   timeRef: React.RefObject<Date>;

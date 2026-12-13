@@ -12,6 +12,7 @@ const ObserverSky = lazy(() => import('./components/3d/ObserverSky').then((modul
 const TimeControls = lazy(() => import('./components/ui/TimeControls').then((module) => ({ default: module.TimeControls })));
 const FocusControls = lazy(() => import('./components/ui/FocusControls').then((module) => ({ default: module.FocusControls })));
 const InfoPanel = lazy(() => import('./components/ui/InfoPanel').then((module) => ({ default: module.InfoPanel })));
+const SolarStorm = lazy(() => import('./components/ui/SolarStorm').then((module) => ({ default: module.SolarStorm })));
 const MarsTerrainAtlas = lazy(() => import('./components/ui/MarsTerrainAtlas').then((module) => ({ default: module.MarsTerrainAtlas })));
 const MoonPerspectives = lazy(() => import('./components/ui/MoonPerspectives').then((module) => ({ default: module.MoonPerspectives })));
 const PlanetVisibility = lazy(() => import('./components/ui/PlanetVisibility').then((module) => ({ default: module.PlanetVisibility })));
@@ -63,6 +64,9 @@ const SolarSystemExperience = () => {
 
   let detail: { content: ReactNode; loading: string } | undefined;
   switch (viewMode) {
+    case 'solar-storm':
+      detail = { content: <SolarStorm />, loading: 'Loading solar-storm replay…' };
+      break;
     case 'mars-terrain':
       detail = { content: <MarsTerrainAtlas />, loading: 'Loading Martian relief…' };
       break;

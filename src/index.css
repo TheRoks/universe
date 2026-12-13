@@ -1497,3 +1497,18 @@ canvas { display: block; touch-action: none; }
 .scene-evidence { display: flex; flex-wrap: wrap; gap: 5px 8px; margin-block: 9px; font-size: 0.72rem; color: var(--muted); }
 .scene-evidence > * { border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; }
 .scene-evidence a { color: var(--cyan-bright); text-underline-offset: 3px; }
+
+.storm-events, .storm-plates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-block: 12px; }
+.storm-events { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.storm-events button { display: grid; justify-items: start; gap: 4px; white-space: normal; text-align: left; }
+.storm-events small, .storm-events span, .storm-caption, .storm-image small { color: var(--muted); font-size: .79rem; }
+.storm-chart, .storm-image, .storm-recent { margin: 0; padding: 12px; background: #0c1527; border: 1px solid var(--line); border-radius: 12px; }
+.storm-chart svg { display: block; width: 100%; }
+.storm-chart text { fill: #b6cadd; font-size: 15px; }
+.storm-chart label { display: flex; justify-content: space-between; gap: 10px; }
+.storm-chart input { width: 100%; }
+.storm-image img { display: block; width: 100%; height: auto; aspect-ratio: 1.65; object-fit: contain; background: #030711; }
+.storm-image figcaption { display: grid; gap: 4px; margin-top: 6px; }
+.storm-recent h2 { margin-top: 0; }
+@media (max-width: 700px) { .storm-events { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 490px) { .storm-plates { grid-template-columns: 1fr; } }
