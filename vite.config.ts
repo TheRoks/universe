@@ -6,5 +6,12 @@ export default defineConfig({
   plugins: [react()],
   server: {
     allowedHosts: ['dev-vite.theroks.com'],
+    proxy: {
+      '/api/noaa-kp': {
+        target: 'https://services.swpc.noaa.gov',
+        changeOrigin: true,
+        rewrite: () => '/products/noaa-planetary-k-index.json',
+      },
+    },
   },
 })

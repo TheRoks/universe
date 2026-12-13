@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { serveNoaaKp } from '../server/noaaKp.js';
 import { readRecentKp, stormEvents, stormKp } from '../src/data/solarStorm';
 
 test('keeps observations chronological and preserves the definitive Kp intervals', () => {
@@ -16,8 +17,20 @@ test('keeps observations chronological and preserves the definitive Kp intervals
   ])).toEqual({ time: Date.UTC(2026, 11, 13, 6), value: 0 });
 });
 
+test('serves the fixed NOAA feed and returns an explicit upstream error', async () => {
+  const request = new Request('https://orbital.test/api/noaa-kp?url=https://other.example/');
+  const response = await serveNoaaKp(request, async (source: string) => {
+    expect(source).toBe('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json');
+    return Response.json([{ time_tag: '2026-12-13T06:00:00', Kp: 0 }]);
+  });
+  expect(response.status).toBe(200);
+  expect(readRecentKp(await response.json())?.value).toBe(0);
+  expect((await serveNoaaKp(request, async () => new Response(null, { status: 503 }))).status).toBe(502);
+  expect((await serveNoaaKp(new Request(request.url, { method: 'POST' }))).status).toBe(405);
+});
+
 test('scrubs the Gannon storm and keeps recent NOAA estimates separate', async ({ page }) => {
-  await page.route('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json', (route) => route.fulfill({ json: [{ time_tag: '2026-12-13T12:00:00', Kp: 1.33, a_running: 5, station_count: 8 }] }));
+  await page.route('**/api/noaa-kp', (route) => route.fulfill({ json: [{ time_tag: '2026-12-13T12:00:00', Kp: 1.33, a_running: 5, station_count: 8 }] }));
   await page.goto('/?view=solar-storm');
   await page.getByRole('button', { name: /Aurora seen from orbit/ }).click();
   await expect(page.getByRole('slider', { name: /Replay time/ })).toHaveAttribute('aria-valuetext', /08:20 UTC/);
