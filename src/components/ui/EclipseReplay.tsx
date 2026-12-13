@@ -6,23 +6,32 @@ import { EclipseGlobe } from '../3d/EclipseGlobe';
 import { useCurrentTime, useTime } from '../../hooks/useTime';
 import { eclipseStart, eclipseEnd, eclipseLocations, eclipseSource, getEclipseDisks, getGlobalReplayEclipse, getLocalReplayEclipse } from '../../utils/eclipseReplay';
 
+const sameSite = (first: ObserverLocation, second: ObserverLocation) =>
+  first.latitude === second.latitude && first.longitude === second.longitude && first.timeZone === second.timeZone;
+
 const formatClock = (date: Date, timeZone: string) => new Intl.DateTimeFormat(undefined, {
   timeZone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
 }).format(date);
 
 export const EclipseReplay = () => {
-  const { observerLocation, setSimulationTime, setViewMode } = useTime();
+  const { observerLocation, setSimulationTime, setViewMode, setIsPlaying, setFocusedBody, linkedMoment, setLinkedMoment } = useTime();
+  const linkedLocation = linkedMoment?.view === 'eclipse-replay' ? linkedMoment.location : null;
   const time = useCurrentTime();
   const [perspective, setPerspective] = useState<'orbit' | 'observer' | 'map'>('orbit');
   const [openedMap, setOpenedMap] = useState(false);
   const [locationIndex, setLocationIndex] = useState(0);
-  const [mapPin, setMapPin] = useState<(ObserverLocation & { name: string }) | null>(null);
-  const locations = useMemo(() => [
-    ...eclipseLocations,
-    ...(observerLocation ? [{ ...observerLocation, name: observerLocation.name ?? 'Your observer' }] : []),
-    ...(mapPin ? [mapPin] : []),
-  ], [mapPin, observerLocation]);
-  const location = locations[locationIndex] ?? locations[0];
+  const [mapPin, setMapPin] = useState<(ObserverLocation & { name: string }) | null>(linkedLocation);
+  const [preferMapPin, setPreferMapPin] = useState(Boolean(linkedLocation));
+  const locations = useMemo(() => {
+    const sites = [...eclipseLocations];
+    if (observerLocation && !sites.some((site) => sameSite(site, observerLocation))) {
+      sites.push({ ...observerLocation, name: observerLocation.name ?? 'Your observer' });
+    }
+    if (mapPin && !sites.some((site) => sameSite(site, mapPin))) sites.push(mapPin);
+    return sites;
+  }, [mapPin, observerLocation]);
+  const selectedIndex = preferMapPin && mapPin ? locations.findIndex((site) => sameSite(site, mapPin)) : locationIndex;
+  const location = locations[selectedIndex] ?? locations[0];
   const global = useMemo(() => getGlobalReplayEclipse(), []);
   const local = useMemo(() => getLocalReplayEclipse(location), [location]);
   const date = time && time.getTime() >= eclipseStart && time.getTime() <= eclipseEnd ? time : global.peak.date;
@@ -34,6 +43,20 @@ export const EclipseReplay = () => {
     { label: 'Totality ends', event: local.total_end },
     { label: 'Partial eclipse ends', event: local.partial_end },
   ] : [];
+  const activeContact = contacts.find(({ event }) => event?.time.date.getTime() === date.getTime());
+  const chooseInstant = (instant: Date) => {
+    setIsPlaying(false);
+    setSimulationTime(instant);
+  };
+  const openOrbit = () => {
+    chooseInstant(date);
+    setLinkedMoment({
+      view: 'eclipse-replay', timestamp: date.getTime(), location,
+      label: `${location.name} · ${activeContact?.label ?? '2027 solar eclipse'}`,
+    });
+    setFocusedBody('earth');
+    setViewMode('solar-system');
+  };
   const totality = local?.total_begin && local.total_end
     ? Math.round((local.total_end.time.date.getTime() - local.total_begin.time.date.getTime()) / 1000)
     : null;
@@ -42,7 +65,7 @@ export const EclipseReplay = () => {
     <section className="eclipse-replay" aria-labelledby="eclipse-replay-title">
       <header className="replay-header">
         <div><p className="eyebrow">2 August 2027</p><h1 id="eclipse-replay-title">Total solar eclipse</h1></div>
-        <button type="button" className="subtle-button" onClick={() => setViewMode('solar-system')}>Return to Orbit</button>
+        <button type="button" className="subtle-button" onClick={openOrbit}>Open instant in Orbit</button>
       </header>
       <div className="comparison-switches eclipse-perspectives" role="group" aria-label="Eclipse perspective">
         <button type="button" className="subtle-button" aria-pressed={perspective === 'orbit'} onClick={() => setPerspective('orbit')}>From space</button>
@@ -50,10 +73,10 @@ export const EclipseReplay = () => {
         <button type="button" className="subtle-button" aria-pressed={perspective === 'map'} onClick={() => { setOpenedMap(true); setPerspective('map'); }}>Plan on map</button>
       </div>
       {openedMap && <div hidden={perspective !== 'map'}>
-        <EclipsePlanner onGround={(pin, peak) => {
+        <EclipsePlanner date={date} initialPin={location} onGround={(pin, peak) => {
           setMapPin(pin);
-          setLocationIndex(eclipseLocations.length + (observerLocation ? 1 : 0));
-          setSimulationTime(peak);
+          setPreferMapPin(true);
+          chooseInstant(peak ?? date);
           setPerspective('observer');
         }} />
       </div>}
@@ -69,7 +92,10 @@ export const EclipseReplay = () => {
         </div>
         <div className="replay-local">
           <label className="field-label" htmlFor="eclipse-location">Observer location</label>
-          <select id="eclipse-location" value={locationIndex} onChange={(event) => setLocationIndex(Number(event.target.value))}>
+          <select id="eclipse-location" value={selectedIndex} onChange={(event) => {
+            setPreferMapPin(false);
+            setLocationIndex(Number(event.target.value));
+          }}>
             {locations.map((item, index) => <option key={index} value={index}>{item.name}</option>)}
           </select>
           <p className="replay-peak"><strong>{local ? `${(local.obscuration * 100).toFixed(1)}%` : 'Outside visibility'}</strong>
@@ -77,7 +103,7 @@ export const EclipseReplay = () => {
           </p>
           <div className="replay-contacts">
             {contacts.flatMap(({ label, event }) => event ? (
-              <button className="subtle-button" key={label} type="button" onClick={() => setSimulationTime(event.time.date)}>
+              <button className="subtle-button" key={label} type="button" aria-pressed={event.time.date.getTime() === date.getTime()} onClick={() => chooseInstant(event.time.date)}>
                 <span>{label}</span><time dateTime={event.time.date.toISOString()}>{formatClock(event.time.date, location.timeZone)}</time>
               </button>
             ) : [])}
@@ -89,8 +115,8 @@ export const EclipseReplay = () => {
       <div className="replay-timeline">
         <label className="field-label" htmlFor="eclipse-time">Replay time <time dateTime={date.toISOString()}>{formatClock(date, 'UTC')} UTC</time></label>
         <input id="eclipse-time" type="range" min={eclipseStart} max={eclipseEnd} step={1000} value={date.getTime()}
-          aria-valuetext={`${formatClock(date, 'UTC')} UTC`} onChange={(event) => setSimulationTime(new Date(Number(event.target.value)))} />
-        <button className="subtle-button" type="button" onClick={() => setSimulationTime(global.peak.date)}>Global peak</button>
+          aria-valuetext={`${formatClock(date, 'UTC')} UTC`} onChange={(event) => chooseInstant(new Date(Number(event.target.value)))} />
+        <button className="subtle-button" type="button" onClick={() => chooseInstant(global.peak.date)}>Global peak</button>
       </div>
       <ShareExperience timestamp={date.getTime()} />
     </section>

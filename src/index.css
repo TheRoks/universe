@@ -210,6 +210,8 @@ canvas { display: block; touch-action: none; }
 .timeline-rail input::-webkit-slider-thumb { width: 13px; height: 13px; margin-top: -5px; appearance: none; border: 2px solid #d2fbff; border-radius: 50%; background: #5dc8d7; box-shadow: 0 0 12px rgba(140,228,238,0.65); }
 .timeline-rail input::-moz-range-thumb { width: 10px; height: 10px; border: 2px solid #d2fbff; border-radius: 50%; background: #5dc8d7; box-shadow: 0 0 12px rgba(140,228,238,0.65); }
 .timeline-event-ticks { position: absolute; z-index: 1; top: 6px; right: 0; left: 0; height: 5px; pointer-events: none; }
+.timeline-event-ticks .timeline-linked-tick { z-index: 1; width: 7px; height: 7px; background: var(--cyan-bright); transform: translateX(-50%) rotate(45deg); }
+.timeline-linked-moment { justify-self: start; font-size: 0.75rem; color: var(--cyan-bright); }
 .timeline-event-ticks span { position: absolute; top: 0; width: 2px; height: 6px; border-radius: 2px; background: var(--gold); box-shadow: 0 0 5px rgba(248,202,120,0.48); }
 .timeline-secondary-row { display: flex; min-height: 34px; align-items: center; gap: 13px; border-top: 1px solid rgba(181,205,241,0.09); }
 .speed-control { display: flex; min-width: 220px; flex: 1; align-items: center; gap: 8px; color: var(--muted); font-size: 0.65rem; }

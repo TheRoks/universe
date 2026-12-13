@@ -5,6 +5,11 @@ import { readOrbitQuality, saveOrbitQuality, type OrbitQuality } from '../utils/
 import type { SceneViewOptions } from '../utils/sceneViewOptions';
 import type { LightTarget, SignalAnchor } from '../utils/lightTravel';
 
+export type LinkedMoment = {
+  timestamp: number;
+  label: string;
+} & ({ view: 'eclipse-replay'; location: ObserverLocation & { name: string } } | { view: 'jupiter-telescope' });
+
 export type ViewMode = 'solar-system' | 'observer-sky' | 'augmented-sky' | 'eclipse-replay' | 'world-comparison' | 'light-travel' | 'jupiter-telescope' | 'mars-horizon' | 'lunar-terrain' | 'observed-earth' | 'stellar-neighborhood' | 'apophis-flyby' | 'planet-visibility' | 'moon-perspectives' | 'mars-terrain';
 
 interface TimeContextType {
@@ -51,6 +56,8 @@ interface TimeContextType {
   setStoryRestoreState: (state: StoryRestoreState | null) => void;
   sceneRevision: number;
   navigationRevision: number;
+  linkedMoment: LinkedMoment | null;
+  setLinkedMoment: (moment: LinkedMoment | null) => void;
   simulationTimeRevision: number;
   applySceneUrlState: (state: SceneUrlState) => void;
   setSimulationTime: (date: Date) => void;
@@ -102,6 +109,7 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isStoryPlaying, setIsStoryPlaying] = useState(false);
   const [storyRestoreState, setStoryRestoreState] = useState<StoryRestoreState | null>(null);
   const [sceneRevision, setSceneRevision] = useState(0);
+  const [linkedMoment, setLinkedMoment] = useState<LinkedMoment | null>(null);
   const [navigationRevision, setNavigationRevision] = useState(0);
   const [simulationTimeRevision, setSimulationTimeRevision] = useState(0);
 
@@ -192,6 +200,7 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [recordSceneChange]);
 
   const applySceneUrlState = useCallback((scene: SceneUrlState) => {
+    setLinkedMoment(null);
     setViewModeState(scene.viewMode ?? 'solar-system');
     setViewOptions(scene.viewOptions);
     setLightTarget(scene.lightTarget ?? 'sun');
@@ -277,6 +286,8 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setStoryRestoreState,
       sceneRevision,
       navigationRevision,
+      linkedMoment,
+      setLinkedMoment,
       simulationTimeRevision,
       applySceneUrlState,
       setSimulationTime,

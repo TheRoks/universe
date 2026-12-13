@@ -24,5 +24,11 @@ test('links the observing chart to the horizon on a narrow screen', async ({ pag
   await expect(planner.getByRole('img', { name: 'Jupiter altitude through the night' })).toBeVisible();
   await planner.getByRole('button', { name: 'Best time' }).click();
   await expect(page.getByText(/^Jupiter · altitude/)).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Simulation timeline' }).locator('time')).not.toHaveAttribute('datetime', '2026-12-12T18:00:00.000Z');
+  const timeline = page.getByRole('region', { name: 'Simulation timeline' });
+  await expect(timeline.locator('time')).not.toHaveAttribute('datetime', '2026-12-12T18:00:00.000Z');
+  const instant = await timeline.locator('time').getAttribute('datetime');
+  await planner.getByRole('button', { name: 'Open Jupiter telescope' }).click();
+  await page.getByRole('button', { name: 'Open instant in Sky' }).click();
+  await expect(timeline.locator('time')).toHaveAttribute('datetime', instant!);
+  await expect(planner.getByLabel('Altitude chart target')).toHaveValue('jupiter');
 });

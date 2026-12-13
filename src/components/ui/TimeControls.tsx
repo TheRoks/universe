@@ -23,7 +23,7 @@ export const TimeControls = ({ eventsOpen, onEventsOpenChange }: TimeControlsPro
   const {
     timeRef, viewMode, isLive, setLiveMode, isPlaying, setIsPlaying, speed, setSpeed, isTrueScale, setIsTrueScale,
     focusedBody, showLabels, showConstellations, showMissionTrajectories,
-    setSimulationTime, observerLocation
+    setSimulationTime, observerLocation, linkedMoment, setViewMode
   } = useTime();
   const currentTime = useCurrentTime();
   const [shareUrl, setShareUrl] = useState('');
@@ -87,6 +87,7 @@ export const TimeControls = ({ eventsOpen, onEventsOpenChange }: TimeControlsPro
   };
 
   if (!currentTime) return null;
+  const linkedPosition = linkedMoment && (linkedMoment.timestamp - rangeStart) / (rangeEnd - rangeStart);
   const clampedTime = Math.min(rangeEnd, Math.max(rangeStart, currentTime.getTime()));
 
   return (
@@ -127,6 +128,9 @@ export const TimeControls = ({ eventsOpen, onEventsOpenChange }: TimeControlsPro
         <span className="timeline-edge-label">{new Date(rangeStart).getUTCFullYear()}</span>
         <div className="timeline-rail">
           <div className="timeline-event-ticks" aria-hidden="true">
+            {linkedMoment && linkedPosition !== null && linkedPosition >= 0 && linkedPosition <= 1 && (
+              <span className="timeline-linked-tick" title={linkedMoment.label} style={{ left: `${linkedPosition * 100}%` }} />
+            )}
             {eventMarkers.map((event) => (
               <span key={event.id} title={event.title} style={{ left: `${((event.date.getTime() - rangeStart) / (rangeEnd - rangeStart)) * 100}%` }} />
             ))}
@@ -144,6 +148,13 @@ export const TimeControls = ({ eventsOpen, onEventsOpenChange }: TimeControlsPro
         <span className="timeline-edge-label">{new Date(rangeEnd).getUTCFullYear()}</span>
       </div>
 
+      {linkedMoment && <button className="subtle-button timeline-linked-moment" type="button" onClick={() => {
+        setIsPlaying(false);
+        setSimulationTime(new Date(linkedMoment.timestamp));
+        setViewMode(linkedMoment.view);
+      }}>
+        <span aria-hidden="true">↗</span> {linkedMoment.label}<span className="sr-only"> · Reopen linked view</span>
+      </button>}
       <div className="timeline-secondary-row">
         {isLive ? (
           <span className="live-clock-note">Real time · 1×</span>

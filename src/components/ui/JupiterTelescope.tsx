@@ -15,7 +15,7 @@ export const JupiterTelescope = () => {
 };
 
 const TelescopeAt = ({ initialTime }: { initialTime: number }) => {
-  const { observerLocation, setSimulationTime, setIsPlaying, setFocusedBody, setViewMode } = useTime();
+  const { observerLocation, setSimulationTime, setIsPlaying, setFocusedBody, setViewMode, setLinkedMoment } = useTime();
   const [stamp, setStamp] = useState(initialTime);
   const [start, setStart] = useState(initialTime);
   const [field, setField] = useState(8);
@@ -29,18 +29,24 @@ const TelescopeAt = ({ initialTime }: { initialTime: number }) => {
     setStart(next);
     setStamp(next);
   };
-  const returnToOrbit = () => {
+  const selectedEvent = events.find(({ timestamp }) => timestamp === stamp);
+  const eventLabel = selectedEvent ? `${selectedEvent.moon} · ${kindLabels[selectedEvent.kind]} ${selectedEvent.begins ? 'begins' : 'ends'}` : 'Jupiter telescope';
+  const openInstant = (view: 'solar-system' | 'observer-sky') => {
+    setLinkedMoment({ view: 'jupiter-telescope', timestamp: stamp, label: eventLabel });
     setIsPlaying(false);
     setSimulationTime(new Date(stamp));
     setFocusedBody('jupiter');
-    setViewMode('solar-system');
+    setViewMode(view);
   };
 
   return (
     <section className="eclipse-replay jupiter-telescope" aria-labelledby="telescope-title">
       <header className="replay-header">
         <h1 id="telescope-title">Jupiter through a telescope</h1>
-        <button type="button" className="subtle-button" onClick={returnToOrbit}>Open instant in Orbit</button>
+        <div className="comparison-switches">
+          <button type="button" className="subtle-button" onClick={() => openInstant('observer-sky')}>Open instant in Sky</button>
+          <button type="button" className="subtle-button" onClick={() => openInstant('solar-system')}>Open instant in Orbit</button>
+        </div>
       </header>
       <div className="telescope-scene">
         <svg viewBox="-360 -117 720 234" role="img" aria-label="Apparent positions of Jupiter and its Galilean moons">
@@ -80,7 +86,7 @@ const TelescopeAt = ({ initialTime }: { initialTime: number }) => {
           {events.map((event) => {
             const local = observerLocation ? jupiterVisibility(new Date(event.timestamp), observerLocation) : null;
             return <li key={`${event.moon}-${event.kind}-${event.timestamp}`}>
-              <button type="button" className="subtle-button" onClick={() => setStamp(event.timestamp)}>
+              <button type="button" className="subtle-button" aria-pressed={event.timestamp === stamp} onClick={() => setStamp(event.timestamp)}>
                 <span>{event.moon} · {kindLabels[event.kind]} {event.begins ? 'begins' : 'ends'}</span>
                 <time dateTime={new Date(event.timestamp).toISOString()}>{format(event.timestamp, zone)}</time>
                 {local?.suitable && <span className="telescope-visible">Local viewing window</span>}
