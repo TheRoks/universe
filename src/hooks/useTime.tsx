@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useRef, useCallb
 import { getDefaultSceneUrlState, parseSceneUrl, type SceneUrlState } from '../utils/sceneUrl';
 
 import { readOrbitQuality, saveOrbitQuality, type OrbitQuality } from '../utils/orbitQuality';
+import type { SceneViewOptions } from '../utils/sceneViewOptions';
 import type { LightTarget, SignalAnchor } from '../utils/lightTravel';
 
 export type ViewMode = 'solar-system' | 'observer-sky' | 'augmented-sky' | 'eclipse-replay' | 'world-comparison' | 'light-travel' | 'jupiter-telescope' | 'mars-horizon' | 'lunar-terrain' | 'observed-earth' | 'stellar-neighborhood' | 'apophis-flyby' | 'planet-visibility' | 'moon-perspectives';
@@ -30,6 +31,7 @@ interface TimeContextType {
   showMissionTrajectories: boolean;
   setShowMissionTrajectories: (show: boolean) => void;
   viewMode: ViewMode;
+  viewOptions: SceneViewOptions | undefined;
   setViewMode: (mode: ViewMode) => void;
   venusEarthView: boolean;
   setVenusEarthView: (enabled: boolean) => void;
@@ -90,6 +92,7 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [showLabelsState, setShowLabelsState] = useState(initial.showLabels);
   const [showMissionTrajectoriesState, setShowMissionTrajectoriesState] = useState(initial.showMissionTrajectories);
   const [viewMode, setViewModeState] = useState<ViewMode>(initial.viewMode ?? 'solar-system');
+  const [viewOptions, setViewOptions] = useState(initial.viewOptions);
   const [venusEarthView, setVenusEarthView] = useState(false);
   const [lunarLandmark, setLunarLandmark] = useState<string | null>(null);
   const [showEarthTerminator, setShowEarthTerminator] = useState(true);
@@ -155,6 +158,7 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const setViewMode = useCallback((mode: ViewMode) => {
     if (mode === viewMode) return;
     setViewModeState(mode);
+    setViewOptions(undefined);
     recordSceneChange();
   }, [recordSceneChange, viewMode]);
 
@@ -189,6 +193,7 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const applySceneUrlState = useCallback((scene: SceneUrlState) => {
     setViewModeState(scene.viewMode ?? 'solar-system');
+    setViewOptions(scene.viewOptions);
     setLightTarget(scene.lightTarget ?? 'sun');
     setLightAnchor(scene.lightAnchor ?? 'emission');
     const live = scene.isLive;
@@ -252,6 +257,7 @@ export const TimeProvider: React.FC<{ children: React.ReactNode }> = ({ children
       showMissionTrajectories: showMissionTrajectoriesState,
       setShowMissionTrajectories,
       viewMode,
+      viewOptions,
       setViewMode,
       venusEarthView,
       setVenusEarthView,

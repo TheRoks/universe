@@ -14,11 +14,12 @@ const distanceFormat = new Intl.NumberFormat('en', { minimumFractionDigits: 2, m
 const narrowRangeFormat = new Intl.NumberFormat('en', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
 
 export const StellarNeighborhood = () => {
-  const { setViewMode } = useTime();
+  const { setViewMode, viewOptions } = useTime();
+  const shared = viewOptions?.view === 'stellar-neighborhood' ? viewOptions : undefined;
   const currentTime = useCurrentTime();
-  const [view, setView] = useState<StellarView>('pattern');
-  const [dipperSelection, setDipperSelection] = useState(bigDipper[0].id);
-  const [nearbySelection, setNearbySelection] = useState(nearbyStars[0].id);
+  const [view, setView] = useState<StellarView>(shared?.layout ?? 'pattern');
+  const [dipperSelection, setDipperSelection] = useState(() => bigDipper.find(({ id }) => id === shared?.star)?.id ?? bigDipper[0].id);
+  const [nearbySelection, setNearbySelection] = useState(() => nearbyStars.find(({ id }) => id === shared?.star)?.id ?? nearbyStars[0].id);
   const nearby = view === 'nearby';
   const stars = nearby ? nearbyStars : bigDipper;
   const selection = nearby ? nearbySelection : dipperSelection;
@@ -65,7 +66,7 @@ export const StellarNeighborhood = () => {
         <a className="source-note" href={hipparcosSource} target="_blank" rel="noreferrer">Hipparcos new reduction ↗</a>
         <a className="source-note" href={gaiaSource} target="_blank" rel="noreferrer">ESA/Gaia/DPAC · Gaia DR3 ↗</a>
       </div>
-      <ShareExperience />
+      <ShareExperience options={{ view: 'stellar-neighborhood', layout: view, star: star.id }} />
     </section>
   );
 };

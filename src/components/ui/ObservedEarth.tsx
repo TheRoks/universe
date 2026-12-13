@@ -14,12 +14,13 @@ const formatUtc = (time: number) => new Date(time).toISOString().slice(0, 19).re
 
 export const ObservedEarth = () => {
   const currentTime = useCurrentTime();
-  const { setFocusedBody, setViewMode } = useTime();
-  const [feed, setFeed] = useState<SatelliteFeed>(satelliteFeeds[0]);
+  const { setFocusedBody, setViewMode, viewOptions } = useTime();
+  const shared = viewOptions?.view === 'observed-earth' ? viewOptions : undefined;
+  const [feed, setFeed] = useState<SatelliteFeed>(() => satelliteFeeds.find(({ id }) => id === shared?.satellite) ?? satelliteFeeds[0]);
   const [revision, setRevision] = useState(0);
   const [observations, setObservations] = useState<Observations>({ frames: [], loading: true });
   const [active, setActive] = useState(0);
-  const [opacity, setOpacity] = useState(0.9);
+  const [opacity, setOpacity] = useState(shared?.opacity ?? 0.9);
   const [playing, setPlaying] = useState(false);
   const frame = observations.frames[active];
 
@@ -158,7 +159,7 @@ export const ObservedEarth = () => {
       </figure>
       <p className="source-note">{feed.agency} {feed.instrument} band 13 (10.3 µm) senses infrared radiation from clouds and the surface. The base globe is visible outside the satellite footprint. Each feed uses its own observation timestamps.</p>
       <a className="source-note" href={satelliteSource(feed)} target="_blank" rel="noreferrer">Open {feed.name} in NASA Worldview ↗</a>
-      <ShareExperience />
+      <ShareExperience options={{ view: 'observed-earth', satellite: feed.id, opacity }} />
     </section>
   );
 };
