@@ -28,7 +28,7 @@ export const stormKp = [2.67, 2.67, 2.33, 2, 3.67, 7.67, 8.67, 8.67, 9, 8.33, 8.
   start: kpStart + index * interval, end: kpStart + (index + 1) * interval, value,
 }));
 
-export const recentKpUrl = 'https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json';
+export const recentKpUrl = '/api/noaa-kp';
 export const readRecentKp = (input: unknown) => {
   if (!Array.isArray(input)) return null;
   let latest: { time: number; value: number } | null = null;
