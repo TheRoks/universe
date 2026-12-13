@@ -10,6 +10,7 @@ export const SceneUrlSync = () => {
   const {
     timeRef,
     viewMode,
+    viewOptions,
     lightTarget,
     lightAnchor,
     isLive,
@@ -25,7 +26,7 @@ export const SceneUrlSync = () => {
   } = useTime();
   const suppressHistoryRef = useRef(false);
 
-  const currentView = useEffectEvent(() => ({ viewMode, lightTarget, lightAnchor }));
+  const currentView = useEffectEvent(() => ({ viewMode, viewOptions, lightTarget, lightAnchor }));
 
   useEffect(() => {
     const handlePopState = () => {

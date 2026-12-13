@@ -64,4 +64,13 @@ test('switches satellite footprints on one globe and skips transparent frames', 
   await expect(page.getByText('Japan Meteorological Agency AHI', { exact: false })).toBeVisible();
   await expect(page.getByText('2026-01-01 04:35:00 UTC')).toBeVisible();
   await expect(globe).toHaveAttribute('data-test-canvas', 'same');
+
+  const opacity = page.getByRole('slider', { name: 'Layer opacity' });
+  await opacity.fill('0.35');
+  await page.getByRole('button', { name: 'Share experience' }).click();
+  const link = await page.getByRole('textbox', { name: 'Experience link' }).inputValue();
+  await page.goto(link);
+  await expect(page.getByRole('button', { name: /Himawari-9/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(opacity).toHaveValue('0.35');
+  await expect(page.getByText('2026-01-01 04:35:00 UTC')).toBeVisible();
 });

@@ -14,11 +14,13 @@ const metrics: { id: ComparisonMetric; name: string; unit: string; digits: numbe
 ];
 
 export const WorldComparison = ({ initial }: { initial: readonly [string, string] }) => {
-  const { setViewMode } = useTime();
-  const [leftId, setLeftId] = useState(initial[0]);
-  const [rightId, setRightId] = useState(initial[1]);
-  const [withEarth, setWithEarth] = useState(false);
-  const [metric, setMetric] = useState<ComparisonMetric>('diameter');
+  const { setViewMode, viewOptions } = useTime();
+  const shared = viewOptions?.view === 'world-comparison' ? viewOptions : undefined;
+  const worlds = shared?.worlds ?? initial;
+  const [leftId, setLeftId] = useState(worlds[0]);
+  const [rightId, setRightId] = useState(worlds[1]);
+  const [withEarth, setWithEarth] = useState(shared?.withEarth ?? false);
+  const [metric, setMetric] = useState<ComparisonMetric>(shared?.metric ?? 'diameter');
   const left = eligible.find(({ id }) => id === leftId) ?? earth;
   const right = eligible.find(({ id }) => id === rightId) ?? eligible.find(({ id }) => id === 'jupiter')!;
   const hasEarth = left.id === 'earth' || right.id === 'earth';
@@ -78,7 +80,7 @@ export const WorldComparison = ({ initial }: { initial: readonly [string, string
         {metric === 'gravity' && <p className="source-note">Gravity is estimated from mass and mean radius. The estimate excludes centrifugal acceleration and local differences.</p>}
         {metric === 'day' && <p className="source-note">Time from one solar noon to the next. Giant planets use their adopted rotation periods. <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/index.html" target="_blank" rel="noreferrer">NASA fact sheet ↗</a></p>}
       </div>
-      <ShareExperience />
+      <ShareExperience options={{ view: 'world-comparison', worlds: [left.id, right.id], metric, withEarth }} />
     </section>
   );
 };

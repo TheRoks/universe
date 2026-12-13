@@ -1,5 +1,6 @@
 import { bodyCatalog } from '../data/bodyCatalog';
 import { experiences } from '../data/experiences';
+import { satelliteFeeds } from './observedEarth';
 import { createShareableSceneUrl, getDefaultSceneUrlState, parseSceneUrl } from './sceneUrl';
 
 interface SavedScene {
@@ -28,10 +29,16 @@ const parseSavedScene = (value: string): SavedScene | null => {
 
   const view = state.viewMode ?? 'solar-system';
   const experience = experiences.find(({ mode }) => mode === view);
-  const target = view === 'solar-system' || view === 'light-travel'
+  let detail = view === 'solar-system' || view === 'light-travel'
     ? bodyCatalog.find(({ id }) => id === state.focusedBody)?.name
     : undefined;
-  const name = [experience?.name ?? 'Orbit', target].filter(Boolean).join(' · ');
+  if (state.viewOptions?.view === 'world-comparison' && state.viewOptions.worlds) {
+    detail = state.viewOptions.worlds.map((world) => bodyCatalog.find(({ id }) => id === world)?.name ?? world).join(' / ');
+  } else if (state.viewOptions?.view === 'observed-earth') {
+    const satellite = state.viewOptions.satellite;
+    detail = satelliteFeeds.find(({ id }) => id === satellite)?.name;
+  }
+  const name = [experience?.name ?? 'Orbit', detail].filter(Boolean).join(' · ');
   const href = new URL(createShareableSceneUrl({
     ...getDefaultSceneUrlState(),
     ...state,

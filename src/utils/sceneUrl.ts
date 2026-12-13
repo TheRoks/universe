@@ -1,6 +1,7 @@
 import type { LightTarget, SignalAnchor } from './lightTravel';
 import { bodyCatalog } from '../data/bodyCatalog';
 import type { ViewMode } from '../hooks/useTime';
+import { readSceneViewOptions, viewOptionParameters, writeSceneViewOptions, type SceneViewOptions } from './sceneViewOptions';
 
 const viewSlugs = {
   'solar-system': 'orbit',
@@ -25,6 +26,7 @@ interface SceneViewState {
   viewMode?: ViewMode;
   lightTarget?: LightTarget;
   lightAnchor?: SignalAnchor;
+  viewOptions?: SceneViewOptions;
 }
 
 export interface SceneUrlState extends SceneViewState {
@@ -66,6 +68,8 @@ export const parseSceneUrl = (search: string): SceneUrlState | null => {
   const state: SceneUrlState = { isLive: params.get('live') === '1' };
   const view = viewBySlug.get(params.get('view') ?? '');
   if (view) state.viewMode = view;
+  const viewOptions = readSceneViewOptions(view, params);
+  if (viewOptions) state.viewOptions = viewOptions;
   if (view === 'light-travel') {
     state.isLive = false;
     state.isPlaying = false;
@@ -115,13 +119,15 @@ export const parseSceneUrl = (search: string): SceneUrlState | null => {
 
 export const createSceneUrl = (state: CompleteSceneUrlState, currentUrl: string): string => {
   const url = new URL(currentUrl);
-  for (const name of SCENE_PARAMETERS) url.searchParams.delete(name);
+  for (const name of [...SCENE_PARAMETERS, ...viewOptionParameters]) url.searchParams.delete(name);
 
   if (state.viewMode && state.viewMode !== 'solar-system') url.searchParams.set('view', viewSlugs[state.viewMode]);
   if (state.viewMode === 'light-travel') {
     url.searchParams.set('signal', state.lightTarget ?? 'sun');
     url.searchParams.set('anchor', state.lightAnchor ?? 'emission');
   }
+
+  if (state.viewOptions && state.viewOptions.view === state.viewMode) writeSceneViewOptions(url.searchParams, state.viewOptions);
 
   if (state.isLive) url.searchParams.set('live', '1');
   else url.searchParams.set('date', state.date.toISOString());
