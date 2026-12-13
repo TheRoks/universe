@@ -27,9 +27,9 @@ export const observerSkyTargets: ObserverSkyTarget[] = [
   { id: 'neptune', name: 'Neptune', body: Body.Neptune }
 ];
 
-export const getHorizontalPosition = (body: Body, date: Date, observer: Observer) => {
+export const getHorizontalPosition = (body: Body, date: Date, observer: Observer, refract = true) => {
   const equatorial = Equator(body, date, observer, true, true);
-  return Horizon(date, observer, equatorial.ra, equatorial.dec, 'normal');
+  return Horizon(date, observer, equatorial.ra, equatorial.dec, refract ? 'normal' : undefined);
 };
 
 /** Calculate local horizontal coordinates and the next rise/set within seven days. */

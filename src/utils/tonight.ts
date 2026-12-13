@@ -15,15 +15,24 @@ const zonedFields = (date: Date, timeZone: string) => {
   return { year: result.year, month: result.month - 1, day: result.day, hour: result.hour, minute: result.minute };
 };
 
-export const getLocalNoon = (date: Date, timeZone: string, daysAfter = 0) => {
-  const { year, month, day } = zonedFields(date, timeZone);
-  const local = Date.UTC(year, month, day + daysAfter, 12);
+export const getCalendarNoon = (year: number, month: number, day: number, timeZone: string) => {
+  const local = Date.UTC(year, month, day, 12);
   let timestamp = local;
   for (let correction = 0; correction < 2; correction += 1) {
     const actual = zonedFields(new Date(timestamp), timeZone);
     timestamp += local - Date.UTC(actual.year, actual.month, actual.day, actual.hour, actual.minute);
   }
   return timestamp;
+};
+
+export const getLocalNoon = (date: Date, timeZone: string, daysAfter = 0) => {
+  const { year, month, day } = zonedFields(date, timeZone);
+  return getCalendarNoon(year, month, day + daysAfter, timeZone);
+};
+
+export const getObservingNight = (date: Date, timeZone: string) => {
+  const { year, month, day, hour } = zonedFields(date, timeZone);
+  return getCalendarNoon(year, month, hour < 12 ? day - 1 : day, timeZone);
 };
 
 export const getTonightPlan = (start: number, location: ObserverLocation) => {

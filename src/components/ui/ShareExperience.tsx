@@ -3,7 +3,7 @@ import { useTime } from '../../hooks/useTime';
 import { createShareableSceneUrl } from '../../utils/sceneUrl';
 import { SaveSceneButton } from './SaveSceneButton';
 
-export const ShareExperience = ({ timestamp }: { timestamp?: number }) => {
+export const ShareExperience = ({ timestamp, focus }: { timestamp?: number; focus?: string }) => {
   const { viewMode, timeRef, isLive, speed, focusedBody, isTrueScale, showLabels, showConstellations, showMissionTrajectories } = useTime();
   const [link, setLink] = useState('');
   const [status, setStatus] = useState('');
@@ -14,7 +14,7 @@ export const ShareExperience = ({ timestamp }: { timestamp?: number }) => {
     date: new Date(timestamp ?? (isLive ? Date.now() : timeRef.current.getTime())),
     isPlaying: false,
     speed,
-    focusedBody,
+    focusedBody: focus ?? focusedBody,
     isTrueScale,
     showLabels,
     showConstellations,

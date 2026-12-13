@@ -13,8 +13,8 @@ const formatLocalTime = (date: Date | null, timeZone: string) => date
   : 'No crossing in 7 days';
 
 export const ObserverSky = () => {
-  const { observerLocation, isLive, isPlaying, advanceTime, setObserverLocation } = useTime();
-  const [selectedTarget, setSelectedTarget] = useState<string | null>(null);
+  const { observerLocation, focusedBody, isLive, isPlaying, advanceTime, setObserverLocation } = useTime();
+  const [selectedTarget, setSelectedTarget] = useState<string | null>(focusedBody);
   const currentTime = useCurrentTime();
   const lastFrameRef = useRef<number | null>(null);
 
