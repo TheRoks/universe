@@ -64,6 +64,7 @@ export const InfoPanel = ({ isOpen, onClose, onCompare }: InfoPanelProps) => {
           {bodyData.id === 'earth' && <EarthDaylight currentTime={currentTime} onOpenSky={onClose} />}
 
           {bodyData.id === 'moon' && <LunarLandmarks />}
+          {bodyData.id === 'mars' && <button type="button" className="subtle-button" onClick={() => setViewMode('mars-terrain')}>Explore Olympus Mons</button>}
           {bodyData.id === 'mars' && <button type="button" className="subtle-button" onClick={() => {
             onClose();
             setViewMode('mars-horizon');
