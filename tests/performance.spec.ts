@@ -4,7 +4,7 @@ test('comprehensive memory and performance test', async ({ page }) => {
   test.setTimeout(90000); // 90 seconds to allow for 60s test + overhead
 
   // Navigate to the app
-  await page.goto('http://localhost:5173');
+  await page.goto('/?view=orbit');
 
   // Wait for the scene to load (look for canvas)
   await page.waitForSelector('canvas');

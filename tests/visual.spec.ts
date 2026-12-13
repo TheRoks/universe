@@ -17,7 +17,7 @@ async function focusOnBody(page: Page, bodyId: string) {
 
 test.describe('Visual Regression Tests', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('http://localhost:5173');
+    await page.goto('/?view=orbit');
     await waitForSceneReady(page);
   });
 
