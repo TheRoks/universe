@@ -4,7 +4,8 @@ import { Line, OrbitControls } from '@react-three/drei';
 import { Vector3 } from 'three';
 import type { ObserverLocation } from '../../hooks/useTime';
 import { mapDirection } from '../../utils/planetOrientation';
-import { eclipseStart, eclipseEnd, getEclipseVectors, getShadowCenter, moonRadiusInEarthRadii, sunRadiusInEarthRadii } from '../../utils/eclipseReplay';
+import { getEclipseVectors, getShadowCenter, moonRadiusInEarthRadii, sunRadiusInEarthRadii } from '../../utils/eclipseReplay';
+import type { EclipseEdition } from '../../data/eclipseEvents';
 import { surfaceMaps } from '../../data/surfaces';
 import { useColorTexture } from './useColorTexture';
 
@@ -45,18 +46,18 @@ const fragmentShader = `
   }
 `;
 
-const GlobeSurface = ({ date, location }: { date: Date; location: ObserverLocation }) => {
+const GlobeSurface = ({ date, location, edition }: { date: Date; location: ObserverLocation; edition: EclipseEdition }) => {
   const map = useColorTexture(surfaceMaps.earthClose);
   const vectors = useMemo(() => getEclipseVectors(date), [date]);
   const path = useMemo(() => {
     const points = [];
-    for (let timestamp = eclipseStart; timestamp <= eclipseEnd; timestamp += 120_000) {
+    for (let timestamp = edition.start; timestamp <= edition.end; timestamp += 120_000) {
       const { sun, moon } = getEclipseVectors(new Date(timestamp));
       const center = getShadowCenter(sun, moon);
       if (center) points.push(center.multiplyScalar(1.002));
     }
     return points;
-  }, []);
+  }, [edition]);
   const pin = mapDirection(location.latitude, location.longitude, new Vector3()).multiplyScalar(1.014);
   const uniforms = useMemo(() => ({
     earthMap: { value: map },
@@ -81,10 +82,10 @@ const GlobeSurface = ({ date, location }: { date: Date; location: ObserverLocati
   );
 };
 
-export const EclipseGlobe = ({ date, location }: { date: Date; location: ObserverLocation }) => (
+export const EclipseGlobe = ({ date, location, edition }: { date: Date; location: ObserverLocation; edition: EclipseEdition }) => (
   <Canvas aria-label="Rotatable Earth with the moving eclipse shadow" frameloop="demand" dpr={[1, 1.5]}
     camera={{ position: [2.95, 1.15, -0.75], fov: 48, near: 0.01, far: 20 }}>
-    <Suspense fallback={null}><GlobeSurface date={date} location={location} /></Suspense>
+    <Suspense fallback={null}><GlobeSurface date={date} location={location} edition={edition} /></Suspense>
     <OrbitControls enablePan={false} minDistance={1.45} maxDistance={5} />
   </Canvas>
 );
