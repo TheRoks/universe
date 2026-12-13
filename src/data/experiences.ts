@@ -12,6 +12,7 @@ export const experiences: readonly {
   { mode: 'solar-system', name: 'Orbit', description: 'Travel from the Sun to planets, moons and missions.', category: 'Solar system', mark: '◌', color: '#347d99' },
   { mode: 'observed-earth', name: 'Observed Earth', description: 'Watch recent infrared imagery from three geostationary satellites.', category: 'Solar system', mark: '◉', color: '#3e9b91', keywords: 'cloud weather live' },
   { mode: 'mars-horizon', name: 'Mars horizon', description: 'Look for Earth and the Moon from Gale Crater.', category: 'Solar system', mark: '◠', color: '#c48167', keywords: 'curiosity rover mastcam' },
+  { mode: 'mars-terrain', name: 'Olympus Mons', description: 'Measure the Martian shield volcano in 3D from MOLA elevations.', category: 'Solar system', mark: '◭', color: '#c27b58', keywords: 'mars mountain terrain caldera atlas altimetry' },
   { mode: 'lunar-terrain', name: 'Lunar terrain', description: 'Read elevation and lighting across Tycho crater.', category: 'Solar system', mark: '◔', color: '#929ebe', keywords: 'moon atlas lola' },
   { mode: 'world-comparison', name: 'World comparison', description: 'Compare globes at a common physical scale.', category: 'Solar system', mark: '◍', color: '#4b89c1', keywords: 'size gravity diameter day' },
   { mode: 'observer-sky', name: 'Observer sky', description: 'Find what is above your horizon and plan tonight.', category: 'Observing', mark: '✳', color: '#7368bb', keywords: 'location planets stargazing' },

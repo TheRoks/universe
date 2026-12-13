@@ -1458,3 +1458,16 @@ canvas { display: block; touch-action: none; }
 .earth-infrared-ticks span:last-child {
   right: 0;
 }
+
+.olympus-terrain {
+  height: clamp(280px, 52vh, 545px);
+  background: radial-gradient(ellipse at 48% 42%, #30212d, #070a14 76%);
+}
+
+.olympus-sun-time {
+  margin-block: 9px;
+}
+
+.olympus-profile text {
+  font-size: 11px;
+}

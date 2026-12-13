@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { LunarTerrainCanvas } from '../3d/LunarTerrainCanvas';
 import { useCurrentTime, useTime } from '../../hooks/useTime';
 import { lunarProfile, lunarSun, readLunarHeights, type TerrainPoint } from '../../utils/lunarTerrain';
+import { TerrainProfileInputs } from './TerrainProfileInputs';
 
 const day = 86_400_000;
 
@@ -88,22 +89,7 @@ const AtlasAt = ({ initialTime }: { initialTime: number }) => {
             <button type="button" className="subtle-button" aria-pressed={pickEnd === 'b'} onClick={() => setPickEnd('b')}>Place B</button>
           </div>
           <p className="source-note">Click the terrain to place A or B, or adjust the coordinates below.</p>
-          <div className="lunar-profile-inputs">
-            {([
-              { label: 'A', point: from, set: setFrom },
-              { label: 'B', point: to, set: setTo },
-            ] as const).map(({ label, point, set }) => (
-              <fieldset key={label}>
-                <legend className="field-label">Point {label}</legend>
-                {[0, 1].map((index) => <label className="field-label" key={index}>{index === 0 ? 'West to east' : 'North to south'}
-                  <input aria-label={label + (index === 0 ? ' west to east' : ' north to south')} type="range" min="0" max="1" step="0.005" value={point[index]} onChange={(event) => {
-                    const value = Number(event.target.value);
-                    set(index === 0 ? [value, point[1]] : [point[0], value]);
-                  }} />
-                </label>)}
-              </fieldset>
-            ))}
-          </div>
+          <TerrainProfileInputs from={from} to={to} setFrom={setFrom} setTo={setTo} />
           <figure className="lunar-profile">
             <svg viewBox="0 0 640 86" role="img" aria-label="Measured elevation profile between points A and B">
               <path d="M37 18H622 M37 62H622" stroke="#304958" />
