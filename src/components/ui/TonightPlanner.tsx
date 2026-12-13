@@ -75,6 +75,7 @@ export const TonightPlanner = ({ date, location, selected, onSelect }: {
           min={start} max={plan.end} step={15 * 60_000} value={selectedTime} onChange={(event) => goTo(Number(event.target.value))} />
         {target.best && <button className="subtle-button" type="button" onClick={() => goTo(target.best!.timestamp)}>Best time</button>}
       </div>
+      {target.id === 'moon' && <button type="button" className="subtle-button" onClick={() => setViewMode('moon-perspectives')}>Compare lunar perspectives</button>}
       {target.id === 'jupiter' && <button type="button" className="subtle-button" onClick={() => setViewMode('jupiter-telescope')}>Open Jupiter telescope</button>}
       <div className="tonight-navigation">
         <button className="subtle-button" type="button" onClick={() => setChosenNight(getLocalNoon(new Date(start), location.timeZone, -1))}>Previous night</button>
