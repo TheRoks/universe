@@ -113,12 +113,14 @@ const SolarSystemExperience = () => {
   }
 
   return (
-    <div className={`app-shell${viewMode === 'augmented-sky' ? ' is-augmented' : ''}${isPlanetStage ? ' is-planet-stage' : ''}${viewMode === 'observer-sky' ? ' is-sky-stage' : ''}${featured ? ' is-featured-stage' : ''}`}>
-      <main className="scene-stage" aria-label={viewMode === 'observer-sky' ? 'Observer sky' : viewMode === 'augmented-sky' ? 'Augmented sky' : 'Solar system model'}>
-        <Suspense fallback={<div className="augmented-loading" role="status">Loading {viewMode === 'observer-sky' ? 'observer sky' : viewMode === 'augmented-sky' ? 'augmented sky' : 'orbit'}…</div>}>
-          {viewMode === 'observer-sky' ? <ObserverSky /> : viewMode === 'augmented-sky' ? <AugmentedSky /> : <Scene />}
-        </Suspense>
-      </main>
+    <div className={`app-shell${viewMode === 'augmented-sky' ? ' is-augmented' : ''}${isPlanetStage ? ' is-planet-stage' : ''}${viewMode === 'observer-sky' ? ' is-sky-stage' : ''}`}>
+      {featured && !eventExplorerOpen ? <main className="featured-stage"><FeaturedScenes onDismiss={() => setShowFeatured(false)} /></main> : (
+        <main className="scene-stage" aria-label={viewMode === 'observer-sky' ? 'Observer sky' : viewMode === 'augmented-sky' ? 'Augmented sky' : 'Solar system model'}>
+          <Suspense fallback={<div className="augmented-loading" role="status">Loading {viewMode === 'observer-sky' ? 'observer sky' : viewMode === 'augmented-sky' ? 'augmented sky' : 'orbit'}…</div>}>
+            {viewMode === 'observer-sky' ? <ObserverSky /> : viewMode === 'augmented-sky' ? <AugmentedSky /> : <Scene />}
+          </Suspense>
+        </main>
+      )}
 
       <header className="app-header">
         <div className="brand-lockup" aria-label="Solar System Explorer">
@@ -135,7 +137,7 @@ const SolarSystemExperience = () => {
           </span>
         </div>
 
-        {viewMode !== 'augmented-sky' && (
+        {!featured && viewMode !== 'augmented-sky' && (
           <nav className="compact-panel-nav" aria-label="Open panels">
             <button type="button" aria-pressed={compactPanel === 'explore'} aria-controls="explore-panel" onClick={() => togglePanel('explore')}>
               <span aria-hidden="true">⌕</span> Explore
@@ -147,27 +149,25 @@ const SolarSystemExperience = () => {
         )}
 
         <div className="header-trailing">
-          <span className="model-status">
+          {!featured && <span className="model-status">
             {viewMode === 'augmented-sky' || isLive ? <><span className="status-dot" /> Live model</> : 'Simulation'}
-          </span>
+          </span>}
           <ExperienceLibrary onChoose={openExperience} />
           <div className="view-switch" role="group" aria-label="View mode">
-            <button type="button" aria-pressed={viewMode === 'solar-system'} onClick={() => setViewMode('solar-system')}>
+            <button type="button" aria-pressed={!featured && viewMode === 'solar-system'} onClick={() => { setShowFeatured(false); setViewMode('solar-system'); }}>
               <span aria-hidden="true">◌</span><span>Orbit</span>
             </button>
-            <button type="button" aria-pressed={viewMode === 'observer-sky'} onClick={() => setViewMode('observer-sky')}>
+            <button type="button" aria-pressed={viewMode === 'observer-sky'} onClick={() => openExperience('observer-sky')}>
               <span aria-hidden="true">✳</span><span>Sky</span>
             </button>
-            <button type="button" aria-pressed={viewMode === 'augmented-sky'} onClick={() => setViewMode('augmented-sky')}>
+            <button type="button" aria-pressed={viewMode === 'augmented-sky'} onClick={() => openExperience('augmented-sky')}>
               <span aria-hidden="true">⌖</span><span>AR</span>
             </button>
           </div>
         </div>
       </header>
 
-      {featured && !eventExplorerOpen && <FeaturedScenes onDismiss={() => setShowFeatured(false)} />}
-
-      {viewMode !== 'augmented-sky' && (
+      {!featured && viewMode !== 'augmented-sky' && (
         <>
           <Suspense fallback={null}>
             <FocusControls
