@@ -4,7 +4,7 @@ import { getDefaultSceneUrlState, parseSceneUrl, type SceneUrlState } from '../u
 import { readOrbitQuality, saveOrbitQuality, type OrbitQuality } from '../utils/orbitQuality';
 import type { LightTarget, SignalAnchor } from '../utils/lightTravel';
 
-export type ViewMode = 'solar-system' | 'observer-sky' | 'augmented-sky' | 'eclipse-replay' | 'world-comparison' | 'light-travel' | 'jupiter-telescope' | 'mars-horizon' | 'lunar-terrain' | 'observed-earth' | 'stellar-neighborhood' | 'apophis-flyby';
+export type ViewMode = 'solar-system' | 'observer-sky' | 'augmented-sky' | 'eclipse-replay' | 'world-comparison' | 'light-travel' | 'jupiter-telescope' | 'mars-horizon' | 'lunar-terrain' | 'observed-earth' | 'stellar-neighborhood' | 'apophis-flyby' | 'planet-visibility';
 
 interface TimeContextType {
   timeRef: React.RefObject<Date>;

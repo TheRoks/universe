@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTime, type ObserverLocation } from '../../hooks/useTime';
-import { compassDirection, getLocalNoon, getTonightPlan } from '../../utils/tonight';
+import { compassDirection, getLocalNoon, getObservingNight, getTonightPlan } from '../../utils/tonight';
 
 const clock = (timestamp: number, timeZone: string) => new Intl.DateTimeFormat(undefined, {
   timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
@@ -17,7 +17,7 @@ export const TonightPlanner = ({ date, location, selected, onSelect }: {
 }) => {
   const { setIsPlaying, setSimulationTime, setViewMode } = useTime();
   const [chosenNight, setChosenNight] = useState<number | null>(null);
-  const start = chosenNight ?? getLocalNoon(date, location.timeZone);
+  const start = chosenNight ?? getObservingNight(date, location.timeZone);
   const plan = useMemo(() => getTonightPlan(start, location), [start, location]);
   const target = plan.targets.find(({ id }) => id === selected) ?? plan.targets[0];
   const recommendations = plan.targets.filter(({ best }) => best).slice(0, 4);
@@ -42,6 +42,7 @@ export const TonightPlanner = ({ date, location, selected, onSelect }: {
       <div className="tonight-phase">
         <span>{plan.moonPhase}</span>
         <button type="button" className="subtle-button" onClick={() => setViewMode('augmented-sky')}>Open live AR</button>
+        <button type="button" className="subtle-button" onClick={() => setViewMode('planet-visibility')}>Planet visibility calendar</button>
       </div>
       {recommendations.length ? (
         <div className="tonight-targets" role="group" aria-label="Recommended observing targets">
