@@ -505,6 +505,7 @@ canvas { display: block; touch-action: none; }
 .tonight-heading h2 { margin: 0; font: 600 1.15rem var(--font-display); }
 .tonight-heading span, .tonight-phase span { color: var(--muted); font-size: 0.75rem; }
 .tonight-phase { margin: 0.5rem 0; }
+.tonight-forecast { display: grid; justify-items: start; gap: 5px; margin-block: 8px; }
 .tonight-targets { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin-bottom: 0.64rem; }
 .tonight-targets button { display: grid; gap: 3px; justify-items: start; text-align: left; }
 .tonight-targets button[aria-pressed='true'] { border-color: var(--cyan); color: var(--cyan-bright); }

@@ -40,11 +40,13 @@ export const getTonightPlan = (start: number, location: ObserverLocation) => {
   const observer = new Observer(location.latitude, location.longitude, 0);
   const timestamps = Array.from({ length: Math.round((end - start) / (hour / 4)) + 1 }, (_, index) => start + index * hour / 4);
   const daylight = timestamps.map((stamp) => getHorizontalPosition(Body.Sun, new Date(stamp), observer).altitude > -6);
+  const moonPositions = timestamps.map((stamp) => getHorizontalPosition(Body.Moon, new Date(stamp), observer));
   const targets = nightTargets.map((target) => {
     const samples = timestamps.map((stamp, index) => ({
       timestamp: stamp,
       ...getHorizontalPosition(target.body, new Date(stamp), observer),
       twilight: daylight[index],
+      moon: moonPositions[index],
     }));
     const best = samples.reduce<(typeof samples)[number] | null>((previous, sample) => {
       if (sample.twilight || sample.altitude < 10) return previous;
@@ -55,6 +57,17 @@ export const getTonightPlan = (start: number, location: ObserverLocation) => {
   const phase = MoonPhase(new Date(start + 9 * hour));
   const moonPhases = ['New Moon', 'Waxing crescent', 'First quarter', 'Waxing gibbous', 'Full Moon', 'Waning gibbous', 'Last quarter', 'Waning crescent'];
   return { start, end, daylight, targets, moonPhase: moonPhases[Math.round(phase / 45) % moonPhases.length] };
+};
+
+export const describeMoonInterference = (sample: { timestamp: number; altitude: number; azimuth: number; moon: { altitude: number; azimuth: number } }) => {
+  if (sample.moon.altitude <= 0) return 'Moon below horizon';
+  const radians = Math.PI / 180;
+  const altitude = sample.altitude * radians;
+  const moonAltitude = sample.moon.altitude * radians;
+  const dot = Math.sin(altitude) * Math.sin(moonAltitude) + Math.cos(altitude) * Math.cos(moonAltitude) * Math.cos((sample.azimuth - sample.moon.azimuth) * radians);
+  const separation = Math.acos(Math.max(-1, Math.min(1, dot))) / radians;
+  const illumination = (1 - Math.cos(MoonPhase(new Date(sample.timestamp)) * radians)) * 50;
+  return `Moon ${Math.round(separation)}° away · ${Math.round(illumination)}% lit`;
 };
 
 export const compassDirection = (azimuth: number) => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(azimuth / 45) % 8];

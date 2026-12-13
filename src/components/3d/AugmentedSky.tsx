@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
 import type { Quaternion } from 'three';
-import { getObserverSkyPositions, type ObserverSkyPosition } from '../../utils/observerSky';
+import { getObserverSkyPositions, observerSkyTargets, type ObserverSkyPosition } from '../../utils/observerSky';
 import { useAugmentedSky } from '../../hooks/useAugmentedSky';
 import {
   applyHeadingCorrection,
@@ -202,14 +202,15 @@ const AugmentedCanvas = ({
 export const AugmentedSky = () => {
   const augmented = useAugmentedSky();
   const { isActive, observerLocation } = augmented;
-  const { viewMode } = useTime();
+  const { viewMode, focusedBody } = useTime();
+  const planned = observerSkyTargets.find(({ id }) => id === focusedBody);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [catalog, setCatalog] = useState<BrightStarCatalog | null>(null);
   const [catalogError, setCatalogError] = useState('');
   const [now, setNow] = useState(() => new Date());
   const [magnitudeLimit, setMagnitudeLimit] = useState(8);
   const [horizontalFieldOfView, setHorizontalFieldOfView] = useState(60);
-  const [selectedTarget, setSelectedTarget] = useState<SkyTarget | null>(null);
+  const [selectedTarget, setSelectedTarget] = useState<SkyTarget | null | undefined>(undefined);
   const [alignmentMessage, setAlignmentMessage] = useState('');
 
   useEffect(() => {
@@ -254,6 +255,10 @@ export const AugmentedSky = () => {
       new Date(timeBucket * 60_000)
     )
     : [], [observerLocation, timeBucket]);
+  const liveTarget = planetPositions.find(({ id }) => id === planned?.id);
+  const currentTarget = selectedTarget === undefined && liveTarget
+    ? { ...liveTarget, type: 'planet' as const, magnitude: undefined }
+    : selectedTarget;
   const aboveHorizonStarCount = useMemo(() => starPositions.filter((star) => star.altitude >= 0 && star.magnitude <= magnitudeLimit).length, [magnitudeLimit, starPositions]);
 
   const handleTargetSelect = useCallback((target: SkyTarget | null) => setSelectedTarget(target), []);
@@ -278,7 +283,7 @@ export const AugmentedSky = () => {
           headingCorrection={augmented.headingCorrection}
           magnitudeLimit={magnitudeLimit}
           horizontalFieldOfView={horizontalFieldOfView}
-          selectedId={selectedTarget?.id ?? null}
+          selectedId={currentTarget?.id ?? null}
           onSelect={handleTargetSelect}
         />
       )}
@@ -287,6 +292,7 @@ export const AugmentedSky = () => {
         <section className="augmented-start-card">
           <div className="eyebrow">Live phone-aligned sky</div>
           <h1>Point your phone at the sky</h1>
+          {planned && <p>Selected target · <strong>{planned.name}</strong>. Positions use the live sky.</p>}
           <p>Augmented view uses your camera, current location, and compass/motion sensors to place stars and solar-system objects in the direction you point.</p>
           <ul>
             <li>Every valid Bright Star Catalogue entry, filtered by apparent magnitude.</li>
@@ -340,13 +346,13 @@ export const AugmentedSky = () => {
             </div>
           </section>
 
-          {selectedTarget && (
+          {currentTarget && (
             <section className="augmented-target-card" aria-live="polite">
               <button className="augmented-target-close" type="button" onClick={() => setSelectedTarget(null)} aria-label="Close selected object details">×</button>
-              <span className="eyebrow">{selectedTarget.type === 'star' ? `Bright Star Catalogue · HR ${selectedTarget.id.slice(3)}` : selectedTarget.type}</span>
-              <strong>{selectedTarget.name}</strong>
-              {selectedTarget.magnitude !== undefined && <span>Visual magnitude {selectedTarget.magnitude.toFixed(2)}</span>}
-              <span>Altitude {selectedTarget.altitude.toFixed(1)}° · Azimuth {selectedTarget.azimuth.toFixed(1)}°</span>
+              <span className="eyebrow">{currentTarget.type === 'star' ? `Bright Star Catalogue · HR ${currentTarget.id.slice(3)}` : 'Solar-system object'}</span>
+              <strong>{currentTarget.name}</strong>
+              {currentTarget.magnitude !== undefined && <span>Visual magnitude {currentTarget.magnitude.toFixed(2)}</span>}
+              <span>Altitude {currentTarget.altitude.toFixed(1)}° · Azimuth {currentTarget.azimuth.toFixed(1)}°</span>
             </section>
           )}
 
