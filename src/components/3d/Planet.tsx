@@ -1,13 +1,13 @@
 import { Suspense, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { ThreeEvent } from '@react-three/fiber';
-import { Vector4 } from 'three';
+import { Vector3, Vector4 } from 'three';
 import type { Group, Mesh, MeshStandardMaterial } from 'three';
 import { useTexture } from '@react-three/drei';
 import type { PlanetData } from '../../data/bodies';
 import { AU_SCALE, getMoonPosition, getPlanetPosition } from '../../utils/astronomy';
 import { useTime } from '../../hooks/useTime';
-import { mapCoordinates, setPlanetOrientation } from '../../utils/planetOrientation';
+import { mapCoordinates, mapDirection, setPlanetOrientation } from '../../utils/planetOrientation';
 import { Orbit } from './Orbit';
 import { Ring } from './Ring';
 import { createRingShadow } from './ringShadow';
@@ -23,6 +23,7 @@ import { setColorTexture } from './useColorTexture';
 import { applySolarShadow } from './solarShadow';
 
 // Readable limb profiles for the rendered globe sizes.
+const olympusMarker = mapDirection(18.65, -133.8, new Vector3());
 const atmosphereProfiles: Record<string, { thickness: number; density: number; twilight?: string }> = {
   venus: { thickness: 0.075, density: 5.2 },
   earth: { thickness: 0.02, density: 10.3, twilight: '#f99b59' },
@@ -33,7 +34,7 @@ export const Planet = ({ data }: { data: PlanetData }) => {
   const groupRef = useRef<Group>(null);
   const orientationRef = useRef<Group>(null);
   const orientationTime = useRef<number | null>(null);
-  const { timeRef, isTrueScale, setFocusedBody, focusedBody, showLabels, showSunDirection, setObserverLocation } = useTime();
+  const { timeRef, isTrueScale, setFocusedBody, focusedBody, showLabels, showSunDirection, setObserverLocation, setViewMode } = useTime();
   const isFocused = focusedBody === data.id;
   const casters = useMemo(() => (data.moons ?? []).map(() => new Vector4()), [data.moons]);
 
@@ -73,6 +74,14 @@ export const Planet = ({ data }: { data: PlanetData }) => {
       <group ref={groupRef}>
         <group ref={orientationRef} onClick={handlePlanetClick}>
           <PlanetSurface data={data} size={size} isFocused={isFocused} casters={casters} />
+
+          {data.id === 'mars' && isFocused && <mesh position={olympusMarker.clone().multiplyScalar(size * 1.025)} onClick={(event) => {
+            event.stopPropagation();
+            if (event.delta <= 5) setViewMode('mars-terrain');
+          }}>
+            <octahedronGeometry args={[size * 0.024]} />
+            <meshBasicMaterial color="#f6cf93" toneMapped={false} />
+          </mesh>}
 
           {data.id === 'earth' && isFocused && <Suspense fallback={null}><EarthLayers radius={size} /></Suspense>}
 

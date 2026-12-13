@@ -5,6 +5,7 @@ import { useCurrentTime, useTime } from '../../hooks/useTime';
 import { marsProfile, olympus, olympusCaldera, olympusMeasurements, olympusSun, readMarsHeights } from '../../utils/marsTerrain';
 import { nearestProfileIndex, terrainDimensions, type TerrainPoint } from '../../utils/terrainGrid';
 import { ShareExperience } from './ShareExperience';
+import { TerrainFieldGuide } from './TerrainFieldGuide';
 import { TerrainProfile } from './TerrainProfile';
 import { TerrainProfileInputs } from './TerrainProfileInputs';
 
@@ -29,6 +30,7 @@ const OlympusAt = ({ initial }: { initial: number }) => {
   const [exaggerated, setExaggerated] = useState(true);
   const [sceneLight, setSceneLight] = useState(false);
   const [pickEnd, setPickEnd] = useState<'a' | 'b' | 'inspect'>('inspect');
+  const [showContours, setShowContours] = useState(false);
   const [profileIndex, setProfileIndex] = useState(48);
   const profile = useMemo(() => heights ? marsProfile(heights, from, to) : null, [from, heights, to]);
   const terrain = useMemo(() => heights ? olympusMeasurements(heights) : null, [heights]);
@@ -91,14 +93,22 @@ const OlympusAt = ({ initial }: { initial: number }) => {
             </label>
             <span className="source-note">Sun altitude {(Math.asin(sun.y) * 180 / Math.PI).toFixed(1)}°</span>
           </div>}
+          <div className="comparison-switches" role="group" aria-label="Field guide view">
+            <button type="button" className="subtle-button" aria-pressed={!showContours} onClick={() => setShowContours(false)}>3D terrain</button>
+            <button type="button" className="subtle-button" aria-pressed={showContours} onClick={() => setShowContours(true)}>Contours</button>
+          </div>
           <div className="terrain-and-profile">
-          <div className="lunar-atlas-scene olympus-terrain">
+            {!showContours && <div className="lunar-atlas-scene olympus-terrain">
             <TerrainCanvas grid={olympus} heights={heights} profile={profile.points} profileIndex={profileIndex} sun={sun} exaggeration={exaggerated ? 5 : 1}
               sceneScale={scale} palette={palette} summit={terrain.summit} onPick={selectPoint} />
-          </div>
+            </div>}
+            {showContours && <TerrainFieldGuide site="olympus" timestamp={stamp} heights={heights} from={from} to={to}
+              active={profile.points[profileIndex].point} onPick={selectPoint} showContours />}
           <TerrainProfile profile={profile} index={profileIndex} onInspect={setProfileIndex} className="olympus-profile"
             label="Measured Olympus Mons profile between points A and B" reference="Elevations are relative to the Martian reference surface." />
           </div>
+          {!showContours && <TerrainFieldGuide site="olympus" timestamp={stamp} heights={heights} from={from} to={to}
+            active={profile.points[profileIndex].point} onPick={selectPoint} showContours={false} />}
           <div className="comparison-switches" role="group" aria-label="Elevation profile controls">
             <button type="button" className="subtle-button" onClick={() => setTransect(olympusCaldera)}>Cross the caldera</button>
             <button type="button" className="subtle-button" onClick={() => setTransect(terrain.summit.point)}>Cross the summit</button>

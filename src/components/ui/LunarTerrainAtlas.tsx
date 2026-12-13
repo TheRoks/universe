@@ -4,6 +4,7 @@ import { LunarTerrainCanvas } from '../3d/LunarTerrainCanvas';
 import { useCurrentTime, useTime } from '../../hooks/useTime';
 import { lunarProfile, lunarSun, readLunarHeights, tycho, type TerrainPoint } from '../../utils/lunarTerrain';
 import { nearestProfileIndex } from '../../utils/terrainGrid';
+import { TerrainFieldGuide } from './TerrainFieldGuide';
 import { TerrainProfile } from './TerrainProfile';
 import { TerrainProfileInputs } from './TerrainProfileInputs';
 
@@ -15,7 +16,7 @@ export const LunarTerrainAtlas = () => {
 };
 
 const AtlasAt = ({ initialTime }: { initialTime: number }) => {
-  const { setViewMode, setSimulationTime, setFocusedBody, setIsPlaying } = useTime();
+  const { setViewMode, setSimulationTime, setFocusedBody, setLunarLandmark, setIsPlaying } = useTime();
   const [heights, setHeights] = useState<Float32Array | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [stamp, setStamp] = useState(initialTime);
@@ -25,6 +26,7 @@ const AtlasAt = ({ initialTime }: { initialTime: number }) => {
   const [from, setFrom] = useState<TerrainPoint>([0.21, 0.51]);
   const [to, setTo] = useState<TerrainPoint>([0.76, 0.51]);
   const [pickEnd, setPickEnd] = useState<'a' | 'b' | 'inspect'>('inspect');
+  const [showContours, setShowContours] = useState(false);
   const [profileIndex, setProfileIndex] = useState(48);
   const profile = useMemo(() => heights ? lunarProfile(heights, from, to) : null, [from, heights, to]);
   const sun = useMemo(() => lunarSun(new Date(stamp)), [stamp]);
@@ -57,6 +59,16 @@ const AtlasAt = ({ initialTime }: { initialTime: number }) => {
     }
   };
 
+  const selectPoint = (point: TerrainPoint) => {
+    if (pickEnd === 'inspect') {
+      if (profile) setProfileIndex(nearestProfileIndex(tycho, profile.points, point));
+      return;
+    }
+    if (pickEnd === 'a') setFrom(point);
+    else setTo(point);
+    setPickEnd(pickEnd === 'a' ? 'b' : 'a');
+  };
+
   return (
     <section className="eclipse-replay lunar-atlas" aria-labelledby="lunar-atlas-title">
       <header className="replay-header">
@@ -65,6 +77,7 @@ const AtlasAt = ({ initialTime }: { initialTime: number }) => {
           setIsPlaying(false);
           setSimulationTime(new Date(stamp));
           setFocusedBody('moon');
+          setLunarLandmark('tycho');
           setViewMode('solar-system');
         }}>Open Moon in Orbit</button>
       </header>
@@ -75,18 +88,22 @@ const AtlasAt = ({ initialTime }: { initialTime: number }) => {
             <button type="button" className="subtle-button" aria-pressed={!colored} onClick={() => setColored(false)}>Natural color</button>
             <button type="button" className="subtle-button" aria-pressed={exaggerated} onClick={() => setExaggerated(!exaggerated)}>3× vertical relief</button>
           </div>
-          <div className="terrain-and-profile">
-          <div className="lunar-atlas-scene">
-            <LunarTerrainCanvas heights={heights} profile={profile.points} profileIndex={profileIndex} sun={sun} exaggeration={exaggerated ? 3 : 1}
-              colored={colored} onPick={(point) => {
-                if (pickEnd === 'inspect') setProfileIndex(nearestProfileIndex(tycho, profile.points, point));
-                else if (pickEnd === 'a') { setFrom(point); setPickEnd('b'); }
-                else { setTo(point); setPickEnd('a'); }
-              }} />
+          <div className="comparison-switches" role="group" aria-label="Field guide view">
+            <button type="button" className="subtle-button" aria-pressed={!showContours} onClick={() => setShowContours(false)}>3D terrain</button>
+            <button type="button" className="subtle-button" aria-pressed={showContours} onClick={() => setShowContours(true)}>Contours</button>
           </div>
+          <div className="terrain-and-profile">
+            {!showContours && <div className="lunar-atlas-scene">
+            <LunarTerrainCanvas heights={heights} profile={profile.points} profileIndex={profileIndex} sun={sun} exaggeration={exaggerated ? 3 : 1}
+              colored={colored} onPick={selectPoint} />
+            </div>}
+            {showContours && <TerrainFieldGuide site="tycho" timestamp={stamp} heights={heights} from={from} to={to}
+              active={profile.points[profileIndex].point} onPick={selectPoint} showContours />}
           <TerrainProfile profile={profile} index={profileIndex} onInspect={setProfileIndex}
             label="Measured elevation profile between points A and B" reference="Elevations are relative to the 1,737.4 km lunar reference radius." />
           </div>
+          {!showContours && <TerrainFieldGuide site="tycho" timestamp={stamp} heights={heights} from={from} to={to}
+            active={profile.points[profileIndex].point} onPick={selectPoint} showContours={false} />}
           <div className="comparison-switches" role="group" aria-label="Profile point to place on terrain">
             <button type="button" className="subtle-button" aria-pressed={pickEnd === 'inspect'} onClick={() => setPickEnd('inspect')}>Inspect profile</button>
             <button type="button" className="subtle-button" aria-pressed={pickEnd === 'a'} onClick={() => setPickEnd('a')}>Place A</button>

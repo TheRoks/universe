@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { marsProfile, olympusCaldera, olympusMeasurements, olympusSun, readMarsHeights } from '../src/utils/marsTerrain';
+import { terrainContours } from '../src/utils/terrainContours';
 import { nearestProfileIndex } from '../src/utils/terrainGrid';
 import { olympus } from '../src/utils/marsTerrain';
 import { supplyTestTextures } from './support/textures';
@@ -17,6 +18,10 @@ test('preserves the published MOLA summit cell and profile units', async () => {
 
   const crossing = marsProfile(map, [0.1, olympusCaldera[1]], [0.9, olympusCaldera[1]]);
   expect(nearestProfileIndex(olympus, crossing.points, crossing.points[33].point)).toBe(33);
+  const contours = terrainContours(olympus, map, 2);
+  const summitContour = contours.find(({ level }) => level === 20);
+  expect(summitContour?.segments.length).toBeGreaterThan(0);
+  expect(summitContour?.segments.flat(2).every((coordinate) => coordinate >= 0 && coordinate <= 1)).toBe(true);
   expect(crossing.distance).toBeGreaterThan(700);
   expect(crossing.distance).toBeLessThan(800);
   expect(Math.max(...crossing.points.map(({ height }) => height))).toBeGreaterThan(19);
@@ -49,4 +54,10 @@ test('opens the Mars atlas and changes relief, lighting and the transect', async
   await page.getByRole('button', { name: 'Sun at scene time' }).click();
   await expect(page.getByRole('slider', { name: 'Mars sunlight time' })).toBeVisible();
   await expect(page.getByText(/^Sun altitude -?\d+\.\d°$/)).toBeVisible();
+  await page.getByRole('button', { name: 'Contours' }).click();
+  await expect(page.getByRole('img', { name: /Olympus Mons contour map/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Geologic context' }).click();
+  await expect(page.getByRole('link', { name: /Published USGS geologic map/ })).toBeVisible();
+  await page.getByRole('button', { name: /Open Tycho crater at this instant/ }).click();
+  await expect(page.getByRole('heading', { name: 'Tycho crater' })).toBeVisible();
 });
