@@ -1,7 +1,7 @@
 import { Body, Equator, GeoVector, Horizon, Observer, SearchGlobalSolarEclipse, SearchLocalSolarEclipse } from 'astronomy-engine';
 import { MathUtils, Quaternion, Vector3 } from 'three';
 import type { ObserverLocation } from '../hooks/useTime';
-import { setPlanetOrientation } from './planetOrientation';
+import { mapCoordinates, setPlanetOrientation } from './planetOrientation';
 
 export const eclipseStart = Date.UTC(2027, 7, 2, 7, 30);
 export const eclipseEnd = Date.UTC(2027, 7, 2, 13);
@@ -46,6 +46,12 @@ export const getShadowCenter = (sun: Vector3, moon: Vector3) => {
   const projection = moon.dot(direction);
   const discriminant = projection * projection - moon.lengthSq() + 1;
   return discriminant >= 0 ? direction.multiplyScalar(-projection - Math.sqrt(discriminant)).add(moon) : null;
+};
+
+export const getShadowCoordinates = (date: Date) => {
+  const { sun, moon } = getEclipseVectors(date);
+  const shadow = getShadowCenter(sun, moon);
+  return shadow && mapCoordinates(shadow);
 };
 
 export const getEclipseDisks = (date: Date, location: ObserverLocation) => {

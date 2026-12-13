@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { eclipsePath, eclipsePathSource } from '../../data/eclipse2027Path';
 import { surfaceMaps } from '../../data/surfaces';
 import type { ObserverLocation } from '../../hooks/useTime';
-import { eclipseLocations, getLocalReplayEclipse } from '../../utils/eclipseReplay';
+import { getShadowCoordinates, eclipseLocations, getLocalReplayEclipse } from '../../utils/eclipseReplay';
 
 type Pin = ObserverLocation & { name: string };
 const mapPoint = (latitude: number, longitude: number) => [(longitude + 180) * 2, (90 - latitude) * 2];
@@ -45,11 +45,13 @@ const downloadCalendar = (pin: Pin, eclipse: NonNullable<ReturnType<typeof getLo
   window.setTimeout(() => URL.revokeObjectURL(url), 5000);
 };
 
-export const EclipsePlanner = ({ onGround }: { onGround: (pin: Pin, date: Date) => void }) => {
-  const [pins, setPins] = useState<[Pin, Pin]>([eclipseLocations[0], eclipseLocations[1]]);
+export const EclipsePlanner = ({ date, initialPin, onGround }: { date: Date; initialPin: Pin | null; onGround: (pin: Pin, date?: Date) => void }) => {
+  const [pins, setPins] = useState<[Pin, Pin]>([initialPin ?? eclipseLocations[0], eclipseLocations[1]]);
   const [active, setActive] = useState<0 | 1>(0);
   const [zoom, setZoom] = useState(1.6);
   const [mapCenter, setMapCenter] = useState(() => mapPoint(22, 24));
+  const shadow = getShadowCoordinates(date);
+  const shadowPoint = shadow && mapPoint(shadow.latitude, shadow.longitude);
   const [first, second] = pins;
   const localA = useMemo(() => getLocalReplayEclipse(first), [first]);
   const localB = useMemo(() => getLocalReplayEclipse(second), [second]);
@@ -90,6 +92,7 @@ export const EclipsePlanner = ({ onGround }: { onGround: (pin: Pin, date: Date) 
         <image href={surfaceMaps.earth} width="720" height="360" opacity=".8" />
         <polygon points={boundaries} fill="#f3bd6c" fillOpacity=".53" stroke="#ffd288" strokeWidth=".75" vectorEffect="non-scaling-stroke" />
         <polyline points={centerLine} fill="none" stroke="#fff1b7" strokeWidth="1.15" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+        {shadowPoint && <circle cx={shadowPoint[0]} cy={shadowPoint[1]} r={5 / zoom} fill="none" stroke="#fff" strokeWidth="2" vectorEffect="non-scaling-stroke" />}
         {pins.map((location, index) => {
           const [px, py] = mapPoint(location.latitude, location.longitude);
           return <g key={pinLabels[index]}>
@@ -125,6 +128,7 @@ export const EclipsePlanner = ({ onGround }: { onGround: (pin: Pin, date: Date) 
           return <article className="eclipse-pin" key={pinLabels[index]}>
             <h2>{pinLabels[index]} · {location.name}</h2>
             <p className="source-note">{location.latitude.toFixed(3)}°, {location.longitude.toFixed(3)}° · {location.timeZone}</p>
+            <button type="button" className="subtle-button" onClick={() => onGround(location)}>View current instant from pin {pinLabels[index]}</button>
             {local ? (
               <>
                 <dl>
@@ -146,7 +150,7 @@ export const EclipsePlanner = ({ onGround }: { onGround: (pin: Pin, date: Date) 
           </article>;
         })}
       </div>
-      <p className="source-note">The gold band shows the predicted path of totality. The local estimates use Astronomy Engine and terrain is omitted.</p>
+      <p className="source-note">The gold band shows the predicted path of totality. The white ring marks where the shadow axis meets Earth at the replay time. Local estimates use Astronomy Engine and a clear horizon.</p>
       <a className="source-note" href={eclipsePathSource} target="_blank" rel="noreferrer">Eclipse Predictions by Fred Espenak, NASA’s GSFC ↗</a>
     </section>
   );

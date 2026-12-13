@@ -30,3 +30,22 @@ test('compares locations, exports a calendar event, and opens pin peak on the gr
   await page.getByRole('button', { name: 'Plan on map' }).click();
   await expect(page.getByRole('heading', { name: 'B · Amsterdam' })).toBeVisible();
 });
+
+test('shares the selected moment and site across map, ground and Orbit', async ({ page }) => {
+  await supplyTestTextures(page);
+  await page.goto('/?view=eclipse-replay&date=2027-08-02T10:06:38Z&play=0');
+  const replayTime = page.getByLabel('Replay time');
+  await page.getByRole('button', { name: 'Plan on map' }).click();
+  await page.getByLabel('Pin B', { exact: true }).check();
+  await page.getByLabel('City preset').selectOption({ label: 'Amsterdam' });
+  await page.getByRole('button', { name: 'View current instant from pin B' }).click();
+  await expect(page.getByRole('img', { name: /disks from Amsterdam/ })).toBeVisible();
+  await expect(replayTime).toHaveAttribute('aria-valuetext', '10:06:38 UTC');
+  await page.getByRole('button', { name: 'Open instant in Orbit' }).click();
+  const timeline = page.getByRole('region', { name: 'Simulation timeline' });
+  await expect(timeline.locator('time')).toHaveAttribute('datetime', '2027-08-02T10:06:38.000Z');
+  await expect(page).not.toHaveURL(/Amsterdam|latitude|longitude/);
+  await timeline.getByRole('button', { name: /Amsterdam · 2027 solar eclipse/ }).click();
+  await expect(page.getByLabel('Observer location').locator('option:checked')).toHaveText('Amsterdam');
+  await expect(replayTime).toHaveAttribute('aria-valuetext', '10:06:38 UTC');
+});

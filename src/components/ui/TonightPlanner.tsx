@@ -15,7 +15,7 @@ export const TonightPlanner = ({ date, location, selected, onSelect }: {
   selected: string | null;
   onSelect: (id: string) => void;
 }) => {
-  const { setIsPlaying, setSimulationTime, setViewMode } = useTime();
+  const { setIsPlaying, setSimulationTime, setViewMode, setFocusedBody } = useTime();
   const [chosenNight, setChosenNight] = useState<number | null>(null);
   const start = chosenNight ?? getObservingNight(date, location.timeZone);
   const plan = useMemo(() => getTonightPlan(start, location), [start, location]);
@@ -76,7 +76,7 @@ export const TonightPlanner = ({ date, location, selected, onSelect }: {
         {target.best && <button className="subtle-button" type="button" onClick={() => goTo(target.best!.timestamp)}>Best time</button>}
       </div>
       {target.id === 'moon' && <button type="button" className="subtle-button" onClick={() => setViewMode('moon-perspectives')}>Compare lunar perspectives</button>}
-      {target.id === 'jupiter' && <button type="button" className="subtle-button" onClick={() => setViewMode('jupiter-telescope')}>Open Jupiter telescope</button>}
+      {target.id === 'jupiter' && <button type="button" className="subtle-button" onClick={() => { goTo(selectedTime); setFocusedBody('jupiter'); setViewMode('jupiter-telescope'); }}>Open Jupiter telescope</button>}
       <div className="tonight-navigation">
         <button className="subtle-button" type="button" onClick={() => setChosenNight(getLocalNoon(new Date(start), location.timeZone, -1))}>Previous night</button>
         <button className="subtle-button" type="button" onClick={() => setChosenNight(plan.end)}>Next night</button>
