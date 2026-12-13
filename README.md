@@ -8,6 +8,7 @@ A browser-based solar-system sandbox built with React, TypeScript, Vite, React T
 - Follow the device clock in Live mode, or set the simulation date and playback rate, pause and reverse time.
 - Focus Earth and pin a city or click the globe to inspect daylight, local sunrise and sunset, or open the sky from that location at the same instant.
 - Inspect physical properties with units and links to their JPL/NASA sources; see modeled distances, speeds, and illumination for the selected date.
+- Explore one TESS transit of WASP-18 b with measured flux, uncertainties, and a fitted schematic. [NASA TESS GI Office corrected data](https://github.com/tessgi/JWST-ERS-Support/tree/597c8471cc1b547fd2322a0d50a968f667a81675/lightcurve_data) use the bundled MIT notice. The fit uses the [Wong et al. transit ephemeris](https://ntrs.nasa.gov/citations/20210011500). Regenerate the bins with `python3 scripts/prepare-wasp18-transit.py <csv>`.
 - Replay the May 2024 solar storm using NASA event observations, definitive GFZ Kp intervals, and tagged archive images. Request a separate recent NOAA estimate from the experience.
 - Replay Apophis’s April 2029 flyby. Compare its predicted path with a straight-line continuation and the geostationary orbit radius. Scrub or share an instant from the close approach.
 - Trace the Big Dipper from Earth, then orbit its measured 3D pattern. Explore 48 nearby Gaia sources, inspect their parallaxes and distance ranges, and see the approximate year their light left relative to the scene clock.
