@@ -632,6 +632,8 @@ canvas { display: block; touch-action: none; }
 }
 
 .eclipse-perspectives { margin-bottom: 12px; }
+.eclipse-edition-picker { display: grid; width: fit-content; gap: 5px; margin-block: 10px; }
+.eclipse-edition-picker select { padding: 6px; max-width: 100%; }
 .eclipse-map-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 13px; margin-block: 9px; }
 .eclipse-map-controls fieldset { display: flex; gap: 9px; align-items: center; margin: 0; border: 0; padding: 0; }
 .eclipse-map-controls fieldset label { display: flex; gap: 3px; align-items: center; font-size: 0.79rem; }

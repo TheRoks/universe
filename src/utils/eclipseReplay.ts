@@ -1,22 +1,15 @@
 import { Body, Equator, GeoVector, Horizon, Observer, SearchGlobalSolarEclipse, SearchLocalSolarEclipse } from 'astronomy-engine';
 import { MathUtils, Quaternion, Vector3 } from 'three';
+import { defaultEclipseEdition, type EclipseEdition } from '../data/eclipseEvents';
 import type { ObserverLocation } from '../hooks/useTime';
 import { mapCoordinates, setPlanetOrientation } from './planetOrientation';
 
-export const eclipseStart = Date.UTC(2027, 7, 2, 7, 30);
-export const eclipseEnd = Date.UTC(2027, 7, 2, 13);
-export const eclipseSource = 'https://eclipse.gsfc.nasa.gov/SEbeselm/SEbeselm2001/SE2027Aug02Tbeselm.html';
-export const eclipseLocations: readonly (ObserverLocation & { name: string })[] = [
-  { name: 'Luxor', latitude: 25.6872, longitude: 32.6396, timeZone: 'Africa/Cairo' },
-  { name: 'Gibraltar', latitude: 36.1408, longitude: -5.3536, timeZone: 'Europe/Gibraltar' },
-  { name: 'Amsterdam', latitude: 52.3676, longitude: 4.9041, timeZone: 'Europe/Amsterdam' },
-];
+export const getGlobalReplayEclipse = (edition: EclipseEdition = defaultEclipseEdition) => SearchGlobalSolarEclipse(new Date(edition.start - 86_400_000));
 
-export const getGlobalReplayEclipse = () => SearchGlobalSolarEclipse(new Date(eclipseStart - 86_400_000));
-
-export const getLocalReplayEclipse = (location: ObserverLocation) => {
-  const local = SearchLocalSolarEclipse(new Date(eclipseStart - 86_400_000), new Observer(location.latitude, location.longitude, 0));
-  return local.peak.time.date.getTime() <= eclipseEnd ? local : null;
+export const getLocalReplayEclipse = (location: ObserverLocation, edition: EclipseEdition = defaultEclipseEdition) => {
+  const local = SearchLocalSolarEclipse(new Date(edition.start - 86_400_000), new Observer(location.latitude, location.longitude, 0));
+  const peak = local.peak.time.date.getTime();
+  return peak >= edition.start && peak <= edition.end ? local : null;
 };
 
 const auKm = 149_597_870.7;
@@ -67,4 +60,14 @@ export const getEclipseDisks = (date: Date, location: ObserverLocation) => {
     sunRadius: MathUtils.radToDeg(Math.atan(sunRadiusKm / (sun.dist * auKm))),
     sunAltitude: sunDirection.altitude,
   };
+};
+
+
+export const eclipseObscuration = ({ x, y, sunRadius: sun, moonRadius: moon }: ReturnType<typeof getEclipseDisks>) => {
+  const distance = Math.hypot(x, y);
+  if (distance >= sun + moon) return 0;
+  if (distance <= Math.abs(sun - moon)) return Math.min(1, (moon / sun) ** 2);
+  const sunSector = Math.acos((distance ** 2 + sun ** 2 - moon ** 2) / (2 * distance * sun));
+  const moonSector = Math.acos((distance ** 2 + moon ** 2 - sun ** 2) / (2 * distance * moon));
+  return (sun ** 2 * (sunSector - Math.sin(2 * sunSector) / 2) + moon ** 2 * (moonSector - Math.sin(2 * moonSector) / 2)) / (Math.PI * sun ** 2);
 };
